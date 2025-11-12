@@ -4,27 +4,42 @@ services:
   postgres:
     image: postgres:15-alpine
     environment:
-      POSTGRES_USER: beaute
-      POSTGRES_PASSWORD: beaute_password
-      POSTGRES_DB: beaute_suisse
+      # Ces variables sont lues depuis le fichier .env
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U beaute"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        # L'argument de build est CORRECT ici si votre frontend (Vite/React)
+        # est construit dans le Dockerfile. Il rend la clé publique
+        # disponible UNIQUEMENT pendant le `npm run build` du frontend.
+        VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY}
     ports:
       - "5000:5000"
+    # env_file: .env # Cette ligne charge toutes les variables du .env dans le conteneur.
+                    # C'est une alternative à la déclaration explicite ci-dessous.
     environment:
+      # Ces variables sont disponibles pour votre application Node.js au RUNTIME.
       NODE_ENV: production
-      DATABASE_URL: postgres://beaute:beaute_password@postgres:5432/beaute_suisse
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET environment variable must be set}
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY} # <= LA VOILÀ !
+      # Vous pouvez aussi ajouter la clé publique ici si votre backend doit la connaître
+      # (par exemple pour la rendre disponible via une API).
+      VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY}
+
     depends_on:
       postgres:
         condition: service_healthy

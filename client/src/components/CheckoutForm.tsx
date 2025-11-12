@@ -47,6 +47,7 @@ export default function CheckoutForm() {
       }
 
       if (paymentIntent && paymentIntent.status === "succeeded") {
+        elements.getElement(PaymentElement)?.destroy();
         const response = await apiRequest("POST", "/api/confirm-order", {
           paymentIntentId: paymentIntent.id,
         });
@@ -69,6 +70,7 @@ export default function CheckoutForm() {
           setIsProcessing(false);
         }
       } else if (paymentIntent && paymentIntent.status === "requires_action") {
+        elements.getElement(PaymentElement)?.destroy();
         const { error: confirmError } = await stripe.confirmPayment({
           elements,
           confirmParams: {
