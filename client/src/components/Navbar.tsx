@@ -28,21 +28,21 @@ export default function Navbar() {
           </h1>
         </Link>
 
-        <nav className="flex items-center gap-4">
+        <nav className="flex items-center gap-1 sm:gap-2 md:gap-4">
           <Link href="/products">
-            <Button variant="ghost" data-testid="link-products">
+            <Button variant="ghost" size="sm" className="text-xs sm:text-sm" data-testid="link-products">
               {t("nav.products")}
             </Button>
           </Link>
           <Link href="/support">
-            <Button variant="ghost" data-testid="link-support">
+            <Button variant="ghost" size="sm" className="text-xs sm:text-sm" data-testid="link-support">
               {t("nav.support")}
             </Button>
           </Link>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" data-testid="button-language">
+              <Button variant="outline" size="sm" className="text-xs" data-testid="button-language">
                 {language.toUpperCase()}
               </Button>
             </DropdownMenuTrigger>
@@ -59,24 +59,26 @@ export default function Navbar() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative"
-            onClick={() => setCartOpen(true)}
-            data-testid="button-cart"
-          >
-            <ShoppingCart className="w-5 h-5" />
-            {totalItems > 0 && (
-              <Badge
-                variant="destructive"
-                className="absolute -top-1 -right-1 h-5 min-w-5 flex items-center justify-center rounded-full px-1 text-xs"
-                data-testid="badge-cart-count"
-              >
-                {totalItems}
-              </Badge>
-            )}
-          </Button>
+          {user && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative"
+              onClick={() => setCartOpen(true)}
+              data-testid="button-cart"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              {totalItems > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-1 -right-1 h-5 min-w-5 flex items-center justify-center rounded-full px-1 text-xs"
+                  data-testid="badge-cart-count"
+                >
+                  {totalItems}
+                </Badge>
+              )}
+            </Button>
+          )}
 
           {user ? (
             <DropdownMenu>
@@ -114,18 +116,11 @@ export default function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <>
-              <Link href="/login">
-                <Button variant="ghost" data-testid="link-login">
-                  {t("nav.login")}
-                </Button>
-              </Link>
-              <Link href="/register">
-                <Button data-testid="link-register">
-                  {t("nav.register")}
-                </Button>
-              </Link>
-            </>
+            <Link href="/login">
+              <Button variant="ghost" size="sm" className="text-xs sm:text-sm" data-testid="link-login">
+                {t("nav.login")}
+              </Button>
+            </Link>
           )}
         </nav>
       </div>
