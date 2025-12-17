@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { 
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -34,6 +34,7 @@ export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("products");
 
   useEffect(() => {
     if (!user || !isAdmin) {
@@ -61,7 +62,7 @@ export default function AdminDashboard() {
           </Link>
         </div>
 
-        <Tabs defaultValue="products" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList>
             <TabsTrigger value="products" data-testid="tab-products">
               <Package className="w-4 h-4 mr-2" />
@@ -84,24 +85,24 @@ export default function AdminDashboard() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="products">
-            <ProductsTab />
+          <TabsContent value="products" key="products-tab">
+            {activeTab === "products" && <ProductsTab />}
           </TabsContent>
 
-          <TabsContent value="discounts">
-            <DiscountsTab />
+          <TabsContent value="discounts" key="discounts-tab">
+            {activeTab === "discounts" && <DiscountsTab />}
           </TabsContent>
 
-          <TabsContent value="orders">
-            <OrdersTab />
+          <TabsContent value="orders" key="orders-tab">
+            {activeTab === "orders" && <OrdersTab />}
           </TabsContent>
 
-          <TabsContent value="stats">
-            <StatsTab />
+          <TabsContent value="stats" key="stats-tab">
+            {activeTab === "stats" && <StatsTab />}
           </TabsContent>
 
-          <TabsContent value="settings">
-            <SettingsTab />
+          <TabsContent value="settings" key="settings-tab">
+            {activeTab === "settings" && <SettingsTab />}
           </TabsContent>
         </Tabs>
       </div>
@@ -591,6 +592,7 @@ function OrdersTab() {
   const [dateFilter, setDateFilter] = useState<string>("ALL");
   const [updatingOrder, setUpdatingOrder] = useState<Order | null>(null);
   const [trackingNumber, setTrackingNumber] = useState("");
+  const isMountedRef = useRef(true);
 
   const { data: orders, isLoading } = useQuery<(Order & { userName: string; userEmail: string })[]>({
     queryKey: ["/api/orders"],
@@ -604,12 +606,23 @@ function OrdersTab() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
-      toast({ title: "Commande mise à jour avec succès" });
-      setUpdatingOrder(null);
-      setTrackingNumber("");
+      if (isMountedRef.current) {
+        queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+        toast({ title: "Commande mise à jour avec succès" });
+        setUpdatingOrder(null);
+        setTrackingNumber("");
+      }
     },
   });
+
+  // Cleanup pour éviter les mises à jour après démontage
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      // Ne pas modifier les états dans le cleanup pour éviter les erreurs DOM
+    };
+  }, []);
 
   const filteredOrders = orders?.filter((order) => {
     if (statusFilter !== "ALL" && order.status !== statusFilter) return false;
@@ -724,9 +737,17 @@ function OrdersTab() {
                 </div>
               </CardHeader>
               <CardContent>
-                <Dialog open={updatingOrder?.id === order.id} onOpenChange={(open) => !open && setUpdatingOrder(null)}>
+                <Dialog open={updatingOrder?.id === order.id} onOpenChange={(open) => {
+                  if (!open) {
+                    setUpdatingOrder(null);
+                    setTrackingNumber("");
+                  }
+                }}>
                   <DialogTrigger asChild>
-                    <Button onClick={() => setUpdatingOrder(order)} data-testid={`button-update-status-${order.id}`}>
+                    <Button onClick={() => {
+                      setUpdatingOrder(order);
+                      setTrackingNumber(order.trackingNumber || "");
+                    }} data-testid={`button-update-status-${order.id}`}>
                       Mettre à jour le statut
                     </Button>
                   </DialogTrigger>
@@ -739,32 +760,10 @@ function OrdersTab() {
                     </DialogHeader>
                     <div className="space-y-4">
                       <div className="space-y-2">
-                        <Label>Nouveau statut</Label>
-                        <Select
-                          defaultValue={order.status}
-                          onValueChange={(status) => {
-                            if (status !== "SHIPPED") {
-                              updateOrderStatus.mutate({ orderId: order.id, status });
-                            } else {
-                              setTrackingNumber("");
-                            }
-                          }}
-                        >
-                          <SelectTrigger data-testid="select-new-status">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="PENDING">En attente</SelectItem>
-                            <SelectItem value="CONFIRMED">Confirmée</SelectItem>
-                            <SelectItem value="PROCESSING">En traitement</SelectItem>
-                            <SelectItem value="SHIPPED">Expédiée</SelectItem>
-                            <SelectItem value="DELIVERED">Livrée</SelectItem>
-                            <SelectItem value="CANCELLED">Annulée</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <Label>Statut actuel: {getStatusLabel(order.status)}</Label>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="tracking">Numéro de suivi (facultatif pour "Expédiée")</Label>
+                        <Label htmlFor="tracking">Numéro de suivi (facultatif)</Label>
                         <Input
                           id="tracking"
                           value={trackingNumber}
@@ -773,17 +772,74 @@ function OrdersTab() {
                           data-testid="input-tracking"
                         />
                       </div>
-                      <Button
-                        onClick={() => updateOrderStatus.mutate({ 
-                          orderId: order.id, 
-                          status: "SHIPPED",
-                          trackingNumber: trackingNumber || undefined
-                        })}
-                        disabled={updateOrderStatus.isPending}
-                        data-testid="button-confirm-update"
-                      >
-                        {updateOrderStatus.isPending ? "Mise à jour..." : "Marquer comme expédiée"}
-                      </Button>
+                      <div className="flex flex-col gap-2">
+                        <Button
+                          onClick={() => {
+                            updateOrderStatus.mutate({
+                              orderId: order.id,
+                              status: "CONFIRMED",
+                              trackingNumber: trackingNumber || undefined
+                            });
+                          }}
+                          disabled={updateOrderStatus.isPending || order.status === "CONFIRMED"}
+                          variant={order.status === "CONFIRMED" ? "secondary" : "default"}
+                        >
+                          Marquer comme Confirmée
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            updateOrderStatus.mutate({
+                              orderId: order.id,
+                              status: "PROCESSING",
+                              trackingNumber: trackingNumber || undefined
+                            });
+                          }}
+                          disabled={updateOrderStatus.isPending || order.status === "PROCESSING"}
+                          variant={order.status === "PROCESSING" ? "secondary" : "default"}
+                        >
+                          Marquer comme En traitement
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            updateOrderStatus.mutate({
+                              orderId: order.id,
+                              status: "SHIPPED",
+                              trackingNumber: trackingNumber || undefined
+                            });
+                          }}
+                          disabled={updateOrderStatus.isPending || order.status === "SHIPPED"}
+                          variant={order.status === "SHIPPED" ? "secondary" : "default"}
+                          data-testid="button-confirm-update"
+                        >
+                          Marquer comme Expédiée
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            updateOrderStatus.mutate({
+                              orderId: order.id,
+                              status: "DELIVERED",
+                              trackingNumber: trackingNumber || undefined
+                            });
+                          }}
+                          disabled={updateOrderStatus.isPending || order.status === "DELIVERED"}
+                          variant={order.status === "DELIVERED" ? "secondary" : "default"}
+                        >
+                          Marquer comme Livrée
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            updateOrderStatus.mutate({
+                              orderId: order.id,
+                              status: "CANCELLED",
+                              trackingNumber: trackingNumber || undefined
+                            });
+                          }}
+                          disabled={updateOrderStatus.isPending || order.status === "CANCELLED"}
+                          variant="destructive"
+                        >
+                          Annuler la commande
+                        </Button>
+                      </div>
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -877,13 +933,13 @@ function SettingsTab() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
-      toast({ 
+      toast({
         title: t("admin.settingsUpdated") || "Paramètres mis à jour avec succès",
         description: t("admin.settingsUpdatedDesc") || "La langue par défaut du site a été modifiée"
       });
     },
     onError: () => {
-      toast({ 
+      toast({
         title: t("common.error") || "Erreur",
         description: t("admin.settingsUpdateError") || "Impossible de mettre à jour les paramètres",
         variant: "destructive"
@@ -926,7 +982,7 @@ function SettingsTab() {
               {t("admin.defaultLanguageDesc")}
             </p>
           </div>
-          <Button 
+          <Button
             onClick={handleSave}
             disabled={updateSettings.isPending || selectedLanguage === settings?.defaultLanguage}
             data-testid="button-save-settings"

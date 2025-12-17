@@ -6,6 +6,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Link } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 
+// Fonction pour formater les messages d'erreur
+function formatErrorMessage(error: string): string {
+  if (error.includes("Invalid credentials") || error.includes("401")) {
+    return "Email ou mot de passe incorrect. Veuillez réessayer.";
+  }
+  if (error.includes("Network") || error.includes("fetch")) {
+    return "Erreur de connexion. Vérifiez votre connexion internet.";
+  }
+  return "Une erreur est survenue. Veuillez réessayer.";
+}
+
 interface LoginFormProps {
   onSubmit: (email: string, password: string) => void;
   error?: string;
@@ -37,7 +48,7 @@ export default function LoginForm({ onSubmit, error, isLoading }: LoginFormProps
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" data-testid="text-error">
-                {error}
+                {formatErrorMessage(error)}
               </div>
             )}
             <div className="space-y-2">
@@ -54,7 +65,14 @@ export default function LoginForm({ onSubmit, error, isLoading }: LoginFormProps
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">{t("auth.password")}</Label>
+              <div className="flex justify-between items-center">
+                <Label htmlFor="password">{t("auth.password")}</Label>
+                <Link href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}>
+                  <span className="text-xs text-orange-500 hover:text-orange-600 cursor-pointer">
+                    Mot de passe oublié ?
+                  </span>
+                </Link>
+              </div>
               <Input
                 id="password"
                 type="password"

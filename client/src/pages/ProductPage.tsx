@@ -87,25 +87,19 @@ export default function ProductPage() {
                           {[1, 2, 3, 4, 5].map((star) => (
                             <Star
                               key={star}
-                              className={`w-4 h-4 ${
-                                star <= Math.round(reviewsData.stats.average)
-                                  ? "fill-yellow-400 text-yellow-400"
-                                  : "text-gray-300 dark:text-gray-600"
-                              }`}
+                              className={`w-4 h-4 ${star <= Math.round(reviewsData.stats.averageRating)
+                                ? "fill-yellow-400 text-yellow-400"
+                                : "text-gray-300 dark:text-gray-600"
+                                }`}
                             />
                           ))}
                         </div>
                         <span className="text-sm text-muted-foreground">
-                          {reviewsData.stats.average.toFixed(1)} {t("reviews.basedOn")} {reviewsData.stats.count} {reviewsData.stats.count === 1 ? t("reviews.review") : t("reviews.reviews")}
+                          {reviewsData.stats.averageRating.toFixed(1)} {t("reviews.basedOn")} {reviewsData.stats.totalReviews} {reviewsData.stats.totalReviews === 1 ? t("reviews.review") : t("reviews.reviews")}
                         </span>
                       </div>
                     )}
                   </div>
-                  {user && (
-                    <Button onClick={() => setReviewDialogOpen(true)} data-testid="button-leave-review">
-                      {t("reviews.leaveReview")}
-                    </Button>
-                  )}
                 </div>
               </CardHeader>
               <CardContent>
@@ -126,11 +120,10 @@ export default function ProductPage() {
                                     {[1, 2, 3, 4, 5].map((star) => (
                                       <Star
                                         key={star}
-                                        className={`w-3 h-3 ${
-                                          star <= review.rating
-                                            ? "fill-yellow-400 text-yellow-400"
-                                            : "text-gray-300 dark:text-gray-600"
-                                        }`}
+                                        className={`w-3 h-3 ${star <= review.rating
+                                          ? "fill-yellow-400 text-yellow-400"
+                                          : "text-gray-300 dark:text-gray-600"
+                                          }`}
                                       />
                                     ))}
                                   </div>

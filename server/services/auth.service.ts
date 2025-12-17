@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { UserRepository } from "../repositories/user.repository";
 import type { InsertUser, User } from "@shared/schema";
+import fs from "fs";
 
 export class AuthService {
   private userRepository: UserRepository;
@@ -9,19 +10,27 @@ export class AuthService {
 
   constructor(userRepository: UserRepository) {
     this.userRepository = userRepository;
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET environment variable is required");
+
+    // Lire JWT_SECRET depuis Docker secret si disponible
+    const secretPath = "/run/secrets/jwt_secret";
+    if (fs.existsSync(secretPath)) {
+      this.jwtSecret = fs.readFileSync(secretPath, "utf8").trim();
+    } else if (process.env.JWT_SECRET) {
+      this.jwtSecret = process.env.JWT_SECRET;
+    } else {
+      throw new Error("JWT_SECRET environment variable or secret file is required");
     }
-    this.jwtSecret = process.env.JWT_SECRET;
   }
 
   async register(data: InsertUser): Promise<{ user: Omit<User, "password">; token: string }> {
     const existingUser = await this.userRepository.findByEmail(data.email);
     if (existingUser) {
-      throw new Error("Email already exists");
+      // Message générique pour éviter l'énumération d'emails
+      throw new Error("Invalid credentials");
     }
 
-    const hashedPassword = await bcrypt.hash(data.password, 10);
+    // Augmenter bcrypt rounds à 12 pour plus de sécurité
+    const hashedPassword = await bcrypt.hash(data.password, 12);
     const user = await this.userRepository.create({
       ...data,
       password: hashedPassword,
@@ -63,7 +72,7 @@ export class AuthService {
     return jwt.sign(
       { userId: user.id, role: user.role },
       this.jwtSecret,
-      { expiresIn: "7d" }
+      { expiresIn: "1h" } // Réduit de 7d à 1h pour plus de sécurité
     );
   }
 }

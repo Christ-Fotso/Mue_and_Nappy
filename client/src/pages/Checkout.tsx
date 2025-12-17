@@ -14,13 +14,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Loader2, Plus, MapPin } from "lucide-react";
 
 const stripePromise = loadStripe(
   import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "",
 );
 
 interface ShippingAddress {
+  id?: string;
   firstName: string;
   lastName: string;
   address: string;
@@ -28,6 +30,30 @@ interface ShippingAddress {
   city: string;
   postalCode: string;
   country: string;
+  label?: string;
+  isDefault?: boolean;
+}
+
+interface SavedAddress {
+  id: string;
+  label: string | null;
+  firstName: string;
+  lastName: string;
+  address: string;
+  addressLine2: string | null;
+  city: string;
+  postalCode: string;
+  country: string;
+  isDefault: boolean;
+}
+
+interface ShippingRate {
+  carrier: string;
+  service: string;
+  amount: string;
+  currency: string;
+  estimatedDays: number;
+  rateId: string;
 }
 
 export default function Checkout() {
@@ -39,7 +65,13 @@ export default function Checkout() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
   const [showPayment, setShowPayment] = useState(false);
-  
+
+  // Gestion des adresses
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [loadingAddresses, setLoadingAddresses] = useState(true);
+  const [useNewAddress, setUseNewAddress] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>("");
+
   const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
     firstName: "",
     lastName: "",
@@ -49,6 +81,14 @@ export default function Checkout() {
     postalCode: "",
     country: "CH",
   });
+
+  // Gestion des options de livraison Shippo
+  const [shippingRates, setShippingRates] = useState<ShippingRate[]>([]);
+  const [loadingRates, setLoadingRates] = useState(false);
+  const [selectedRate, setSelectedRate] = useState<ShippingRate | null>(null);
+
+  // Gestion des étapes du checkout
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
 
   useEffect(() => {
     if (!user) {
@@ -60,7 +100,71 @@ export default function Checkout() {
       setLocation("/");
       return;
     }
+
+    // Charger les adresses sauvegardées
+    loadSavedAddresses();
   }, [user, cartItems, setLocation]);
+
+  const loadSavedAddresses = async () => {
+    try {
+      const response = await apiRequest("GET", "/api/shipping-addresses");
+      const addresses = await response.json();
+      setSavedAddresses(addresses);
+
+      // Sélectionner l'adresse par défaut si elle existe
+      const defaultAddress = addresses.find((addr: SavedAddress) => addr.isDefault);
+      if (defaultAddress) {
+        setSelectedAddressId(defaultAddress.id);
+      } else if (addresses.length > 0) {
+        setSelectedAddressId(addresses[0].id);
+      } else {
+        // Aucune adresse sauvegardée, utiliser le formulaire
+        setUseNewAddress(true);
+      }
+    } catch (err) {
+      console.error("Error loading addresses:", err);
+      setUseNewAddress(true);
+    } finally {
+      setLoadingAddresses(false);
+    }
+  };
+
+  const fetchShippingRates = async (address: ShippingAddress | SavedAddress) => {
+    try {
+      setLoadingRates(true);
+      setError("");
+
+      const shippingAddr = {
+        name: `${address.firstName} ${address.lastName}`,
+        street1: address.address,
+        city: address.city,
+        zip: address.postalCode,
+        country: address.country,
+      };
+
+      const response = await apiRequest("POST", "/api/shipping/rates", {
+        address: shippingAddr,
+        itemCount: cartItems.length,
+      });
+
+      const data = await response.json();
+      console.log('Shipping rates response:', data);
+
+      // Le serveur retourne directement un tableau
+      const rates = Array.isArray(data) ? data : (data.rates || []);
+      setShippingRates(rates);
+
+      // Sélectionner automatiquement l'option la moins chère
+      if (rates && rates.length > 0) {
+        setSelectedRate(rates[0]);
+      }
+    } catch (err: any) {
+      console.error("Error fetching shipping rates:", err);
+      setError("Impossible de calculer les frais de livraison. Veuillez réessayer.");
+    } finally {
+      setLoadingRates(false);
+    }
+  };
 
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -68,23 +172,55 @@ export default function Checkout() {
   );
 
   const handleContinueToPayment = async () => {
-    if (!shippingAddress.firstName || !shippingAddress.lastName || !shippingAddress.address || !shippingAddress.city || !shippingAddress.postalCode) {
-      setError(t("checkout.addressRequired"));
+    let addressData;
+    let addressId;
+
+    if (useNewAddress) {
+      // Valider la nouvelle adresse
+      if (!shippingAddress.firstName || !shippingAddress.lastName || !shippingAddress.address || !shippingAddress.city || !shippingAddress.postalCode) {
+        setError(t("checkout.addressRequired"));
+        return;
+      }
+      addressData = shippingAddress;
+    } else {
+      // Utiliser une adresse existante
+      if (!selectedAddressId) {
+        setError("Veuillez sélectionner une adresse");
+        return;
+      }
+      addressId = selectedAddressId;
+    }
+
+    // Vérifier qu'un transporteur est sélectionné
+    if (!selectedRate) {
+      setError("Veuillez sélectionner une option de livraison");
       return;
     }
 
     try {
       setLoading(true);
-      const response = await apiRequest("POST", "/api/create-payment-intent", {
+      const payload: any = {
         items: cartItems.map((item) => ({
           id: item.id,
           quantity: item.quantity,
         })),
-        shippingAddress,
-      });
+        shippingCost: selectedRate.amount,
+        shippingCarrier: selectedRate.carrier,
+        shippingService: selectedRate.service,
+        estimatedDeliveryDays: selectedRate.estimatedDays,
+      };
+
+      if (addressId) {
+        payload.shippingAddressId = addressId;
+      } else {
+        payload.shippingAddress = addressData;
+      }
+
+      const response = await apiRequest("POST", "/api/create-payment-intent", payload);
       const data = await response.json();
       setClientSecret(data.clientSecret);
       setShowPayment(true);
+      setCurrentStep(3); // Passer à l'étape 3
     } catch (err: any) {
       setError(err.message || "Failed to initialize payment");
     } finally {
@@ -97,8 +233,19 @@ export default function Checkout() {
     appearance: {
       theme: 'stripe' as const,
     },
-    payment_method_save: 'enabled' as const,
   };
+
+  if (loadingAddresses) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-1 container max-w-4xl mx-auto px-4 py-8 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin" />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -114,136 +261,294 @@ export default function Checkout() {
                 <CardDescription>{t("checkout.enterShippingDetails")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="firstName">{t("checkout.firstName")}</Label>
-                    <Input
-                      id="firstName"
-                      value={shippingAddress.firstName}
-                      onChange={(e) => setShippingAddress({ ...shippingAddress, firstName: e.target.value })}
-                      placeholder={t("checkout.firstNamePlaceholder")}
-                      disabled={showPayment}
-                      data-testid="input-first-name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="lastName">{t("checkout.lastName")}</Label>
-                    <Input
-                      id="lastName"
-                      value={shippingAddress.lastName}
-                      onChange={(e) => setShippingAddress({ ...shippingAddress, lastName: e.target.value })}
-                      placeholder={t("checkout.lastNamePlaceholder")}
-                      disabled={showPayment}
-                      data-testid="input-last-name"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="address">{t("checkout.address")}</Label>
-                  <Input
-                    id="address"
-                    value={shippingAddress.address}
-                    onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
-                    placeholder={t("checkout.addressPlaceholder")}
-                    disabled={showPayment}
-                    data-testid="input-address"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="addressLine2">{t("checkout.addressLine2")}</Label>
-                  <Input
-                    id="addressLine2"
-                    value={shippingAddress.addressLine2}
-                    onChange={(e) => setShippingAddress({ ...shippingAddress, addressLine2: e.target.value })}
-                    placeholder={t("checkout.addressLine2Placeholder")}
-                    disabled={showPayment}
-                    data-testid="input-address-line-2"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="postalCode">{t("checkout.postalCode")}</Label>
-                    <Input
-                      id="postalCode"
-                      value={shippingAddress.postalCode}
-                      onChange={(e) => setShippingAddress({ ...shippingAddress, postalCode: e.target.value })}
-                      placeholder={t("checkout.postalCodePlaceholder")}
-                      disabled={showPayment}
-                      data-testid="input-postal-code"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="city">{t("checkout.city")}</Label>
-                    <Input
-                      id="city"
-                      value={shippingAddress.city}
-                      onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
-                      placeholder={t("checkout.cityPlaceholder")}
-                      disabled={showPayment}
-                      data-testid="input-city"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="country">{t("checkout.country")}</Label>
-                  <Select
-                    value={shippingAddress.country}
-                    onValueChange={(value) => setShippingAddress({ ...shippingAddress, country: value })}
-                    disabled={showPayment}
+                {/* Sélection adresse existante ou nouvelle */}
+                {savedAddresses.length > 0 && currentStep === 1 && (
+                  <RadioGroup
+                    value={useNewAddress ? "new" : "existing"}
+                    onValueChange={(value) => setUseNewAddress(value === "new")}
                   >
-                    <SelectTrigger id="country" data-testid="select-country">
-                      <SelectValue placeholder={t("checkout.selectCountry")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="CH">🇨🇭 Suisse / Schweiz / Switzerland</SelectItem>
-                      <SelectItem value="FR">🇫🇷 France</SelectItem>
-                      <SelectItem value="DE">🇩🇪 Deutschland / Germany</SelectItem>
-                      <SelectItem value="IT">🇮🇹 Italia / Italy</SelectItem>
-                      <SelectItem value="AT">🇦🇹 Österreich / Austria</SelectItem>
-                      <SelectItem value="BE">🇧🇪 Belgique / België / Belgium</SelectItem>
-                      <SelectItem value="LU">🇱🇺 Luxembourg</SelectItem>
-                      <SelectItem value="NL">🇳🇱 Nederland / Netherlands</SelectItem>
-                      <SelectItem value="ES">🇪🇸 España / Spain</SelectItem>
-                      <SelectItem value="PT">🇵🇹 Portugal</SelectItem>
-                      <SelectItem value="GB">🇬🇧 United Kingdom</SelectItem>
-                      <SelectItem value="IE">🇮🇪 Ireland</SelectItem>
-                      <SelectItem value="SE">🇸🇪 Sverige / Sweden</SelectItem>
-                      <SelectItem value="NO">🇳🇴 Norge / Norway</SelectItem>
-                      <SelectItem value="DK">🇩🇰 Danmark / Denmark</SelectItem>
-                      <SelectItem value="FI">🇫🇮 Suomi / Finland</SelectItem>
-                      <SelectItem value="PL">🇵🇱 Polska / Poland</SelectItem>
-                      <SelectItem value="CZ">🇨🇿 Česko / Czech Republic</SelectItem>
-                      <SelectItem value="OTHER">🌍 {t("checkout.otherCountry")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {error && (
-                  <p className="text-sm text-destructive" data-testid="text-error">
-                    {error}
-                  </p>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="existing" id="existing" />
+                      <Label htmlFor="existing">Utiliser une adresse existante</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="new" id="new" />
+                      <Label htmlFor="new">Nouvelle adresse</Label>
+                    </div>
+                  </RadioGroup>
                 )}
 
-                {!showPayment && (
-                  <Button
-                    onClick={handleContinueToPayment}
-                    disabled={loading}
-                    className="w-full"
-                    data-testid="button-continue-payment"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        {t("checkout.processing")}
-                      </>
-                    ) : (
-                      t("checkout.continueToPayment")
+                {/* Liste des adresses sauvegardées */}
+                {!useNewAddress && savedAddresses.length > 0 && currentStep === 1 && (
+                  <div className="space-y-3">
+                    {savedAddresses.map((addr) => (
+                      <div
+                        key={addr.id}
+                        className={`p-4 border rounded-lg cursor-pointer transition-colors ${selectedAddressId === addr.id
+                          ? "border-primary bg-primary/5"
+                          : "border-gray-200 hover:border-primary/50"
+                          }`}
+                        onClick={() => setSelectedAddressId(addr.id)}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start space-x-3">
+                            <MapPin className="w-5 h-5 mt-0.5 text-primary" />
+                            <div>
+                              {addr.label && (
+                                <p className="font-medium text-sm">{addr.label}</p>
+                              )}
+                              <p className="text-sm">
+                                {addr.firstName} {addr.lastName}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                {addr.address}
+                                {addr.addressLine2 && `, ${addr.addressLine2}`}
+                              </p>
+                              <p className="text-sm text-muted-foreground">
+                                {addr.postalCode} {addr.city}, {addr.country}
+                              </p>
+                            </div>
+                          </div>
+                          {addr.isDefault && (
+                            <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                              Par défaut
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Formulaire nouvelle adresse */}
+                {useNewAddress && currentStep === 1 && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="firstName">{t("checkout.firstName")}</Label>
+                        <Input
+                          id="firstName"
+                          value={shippingAddress.firstName}
+                          onChange={(e) => setShippingAddress({ ...shippingAddress, firstName: e.target.value })}
+                          placeholder={t("checkout.firstNamePlaceholder")}
+                          data-testid="input-first-name"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="lastName">{t("checkout.lastName")}</Label>
+                        <Input
+                          id="lastName"
+                          value={shippingAddress.lastName}
+                          onChange={(e) => setShippingAddress({ ...shippingAddress, lastName: e.target.value })}
+                          placeholder={t("checkout.lastNamePlaceholder")}
+                          data-testid="input-last-name"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="address">{t("checkout.address")}</Label>
+                      <Input
+                        id="address"
+                        value={shippingAddress.address}
+                        onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
+                        placeholder={t("checkout.addressPlaceholder")}
+                        data-testid="input-address"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="addressLine2">{t("checkout.addressLine2")}</Label>
+                      <Input
+                        id="addressLine2"
+                        value={shippingAddress.addressLine2}
+                        onChange={(e) => setShippingAddress({ ...shippingAddress, addressLine2: e.target.value })}
+                        placeholder={t("checkout.addressLine2Placeholder")}
+                        data-testid="input-address-line-2"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="postalCode">{t("checkout.postalCode")}</Label>
+                        <Input
+                          id="postalCode"
+                          value={shippingAddress.postalCode}
+                          onChange={(e) => setShippingAddress({ ...shippingAddress, postalCode: e.target.value })}
+                          placeholder={t("checkout.postalCodePlaceholder")}
+                          data-testid="input-postal-code"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="city">{t("checkout.city")}</Label>
+                        <Input
+                          id="city"
+                          value={shippingAddress.city}
+                          onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
+                          placeholder={t("checkout.cityPlaceholder")}
+                          data-testid="input-city"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="country">{t("checkout.country")}</Label>
+                      <select
+                        id="country"
+                        value={shippingAddress.country}
+                        onChange={(e) => setShippingAddress({ ...shippingAddress, country: e.target.value })}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        data-testid="select-country"
+                        required
+                      >
+                        <option value="CH">🇨🇭 Suisse / Schweiz / Switzerland</option>
+                        <option value="FR">🇫🇷 France</option>
+                        <option value="DE">🇩🇪 Deutschland / Germany</option>
+                        <option value="IT">🇮🇹 Italia / Italy</option>
+                        <option value="AT">🇦🇹 Österreich / Austria</option>
+                        <option value="BE">🇧🇪 Belgique / België / Belgium</option>
+                        <option value="LU">🇱🇺 Luxembourg</option>
+                        <option value="NL">🇳🇱 Nederland / Netherlands</option>
+                        <option value="ES">🇪🇸 España / Spain</option>
+                        <option value="PT">🇵🇹 Portugal</option>
+                        <option value="GB">🇬🇧 United Kingdom</option>
+                        <option value="IE">🇮🇪 Ireland</option>
+                      </select>
+                    </div>
+                  </>
+                )}
+
+                {/* Afficher seulement à l'étape 1 */}
+                {currentStep === 1 && (
+                  <>
+                    {error && (
+                      <p className="text-sm text-destructive" data-testid="text-error">
+                        {error}
+                      </p>
                     )}
-                  </Button>
+
+                    {/* Bouton Suivant - Étape 1 */}
+                    <Button
+                      onClick={async () => {
+                        const address = useNewAddress
+                          ? shippingAddress
+                          : savedAddresses.find(a => a.id === selectedAddressId);
+
+                        if (!address) {
+                          setError("Veuillez sélectionner ou renseigner une adresse");
+                          return;
+                        }
+
+                        if (!address.firstName || !address.lastName || !address.address || !address.city || !address.postalCode) {
+                          setError(t("checkout.addressRequired"));
+                          return;
+                        }
+
+                        setError("");
+                        await fetchShippingRates(address);
+                        setCurrentStep(2);
+                      }}
+                      disabled={loadingRates}
+                      className="w-full"
+                    >
+                      {loadingRates ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Calcul en cours...
+                        </>
+                      ) : (
+                        "Suivant"
+                      )}
+                    </Button>
+                  </>
+                )}
+
+                {/* Étape 2: Options de livraison */}
+                {currentStep === 2 && (
+                  <>
+                    {/* Récapitulatif de l'adresse */}
+                    <div className="space-y-2 pb-4 border-b">
+                      <h3 className="font-semibold">Adresse de livraison</h3>
+                      {(() => {
+                        const address = useNewAddress
+                          ? shippingAddress
+                          : savedAddresses.find(a => a.id === selectedAddressId);
+                        return address ? (
+                          <div className="text-sm text-muted-foreground">
+                            <p className="font-medium text-foreground">{address.firstName} {address.lastName}</p>
+                            <p>{address.address}</p>
+                            {address.addressLine2 && <p>{address.addressLine2}</p>}
+                            <p>{address.postalCode} {address.city}, {address.country}</p>
+                          </div>
+                        ) : null;
+                      })()}
+                    </div>
+
+                    {/* Options de livraison */}
+                    <div className="space-y-4">
+                      <h3 className="font-semibold">Choisissez votre mode de livraison</h3>
+                      {loadingRates ? (
+                        <div className="flex items-center justify-center py-4">
+                          <Loader2 className="w-6 h-6 animate-spin" />
+                        </div>
+                      ) : shippingRates.length > 0 ? (
+                        <div className="space-y-2">
+                          {shippingRates.map((rate) => (
+                            <div
+                              key={rate.rateId}
+                              onClick={() => setSelectedRate(rate)}
+                              className={`p-4 border rounded-lg cursor-pointer transition-colors ${selectedRate?.rateId === rate.rateId
+                                ? 'border-primary bg-primary/5'
+                                : 'border-border hover:border-primary/50'
+                                }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="flex-1">
+                                  <div className="font-medium">{rate.carrier} - {rate.service}</div>
+                                  <div className="text-sm text-muted-foreground">
+                                    Livraison estimée: {rate.estimatedDays} {rate.estimatedDays === 1 ? 'jour' : 'jours'}
+                                  </div>
+                                </div>
+                                <div className="text-lg font-bold">
+                                  CHF {parseFloat(rate.amount).toFixed(2)}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">Aucune option de livraison disponible</p>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {/* Boutons Étape 2 */}
+                {currentStep === 2 && (
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => setCurrentStep(1)}
+                      variant="outline"
+                      className="flex-1"
+                    >
+                      Retour
+                    </Button>
+                    <Button
+                      onClick={handleContinueToPayment}
+                      disabled={!selectedRate || loading}
+                      className="flex-1"
+                      data-testid="button-continue-payment"
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          {t("checkout.processing")}
+                        </>
+                      ) : (
+                        t("checkout.continueToPayment")
+                      )}
+                    </Button>
+                  </div>
                 )}
               </CardContent>
             </Card>
@@ -256,7 +561,11 @@ export default function Checkout() {
                 </CardHeader>
                 <CardContent>
                   {clientSecret && (
-                    <Elements options={options} stripe={stripePromise}>
+                    <Elements
+                      key={clientSecret}
+                      options={options}
+                      stripe={stripePromise}
+                    >
                       <CheckoutForm />
                     </Elements>
                   )}

@@ -7,11 +7,14 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { CartProvider, useCart } from "@/contexts/CartContext";
 import ShoppingCart from "@/components/ShoppingCart";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import Home from "@/pages/Home";
 import Products from "@/pages/Products";
 import ProductPage from "@/pages/ProductPage";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
 import Support from "@/pages/Support";
 import Legal from "@/pages/Legal";
 import AdminDashboard from "@/pages/AdminDashboard";
@@ -47,9 +50,15 @@ function Router() {
         <Route path="/product/:id" component={ProductPage} />
         <Route path="/login" component={Login} />
         <Route path="/register" component={Register} />
+        <Route path="/forgot-password" component={ForgotPassword} />
+        <Route path="/reset-password/:token" component={ResetPassword} />
         <Route path="/support" component={Support} />
         <Route path="/legal" component={Legal} />
-        <Route path="/admin" component={AdminDashboard} />
+        <Route path="/admin">
+          <ErrorBoundary>
+            <AdminDashboard />
+          </ErrorBoundary>
+        </Route>
         <Route path="/admin/discounts" component={DiscountManagement} />
         <Route path="/checkout" component={Checkout} />
         <Route path="/checkout-success" component={CheckoutSuccess} />

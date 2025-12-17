@@ -4,6 +4,16 @@ import { ProductRepository } from "../repositories/product.repository";
 import { DiscountService } from "./discount.service";
 import type { Order } from "@shared/schema";
 
+// Enum pour les statuts de commande (sécurité et maintenabilité)
+enum OrderStatus {
+  PENDING = "PENDING",
+  CONFIRMED = "CONFIRMED",
+  PROCESSING = "PROCESSING",
+  SHIPPED = "SHIPPED",
+  DELIVERED = "DELIVERED",
+  CANCELLED = "CANCELLED",
+}
+
 interface OrderItem {
   productId: string;
   quantity: number;
@@ -45,7 +55,12 @@ export class OrderService {
           throw new Error(`Insufficient stock for product ${product.titleEn}`);
         }
 
+        // Validation parseFloat avec fallback
         const price = parseFloat(product.price);
+        if (isNaN(price) || price < 0) {
+          throw new Error(`Invalid price for product ${product.titleEn}`);
+        }
+
         subtotal += price * item.quantity;
         validatedItems.push({ productId: item.productId, quantity: item.quantity, price });
       }
@@ -106,8 +121,9 @@ export class OrderService {
       throw new Error("Order not found");
     }
 
-    const validStatuses = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
-    if (!validStatuses.includes(status)) {
+    // Utiliser l'enum pour validation
+    const validStatuses = Object.values(OrderStatus);
+    if (!validStatuses.includes(status as OrderStatus)) {
       throw new Error("Invalid status");
     }
 

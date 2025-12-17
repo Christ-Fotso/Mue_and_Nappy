@@ -41,6 +41,34 @@ export class ReviewRepository {
     });
   }
 
+  async findById(id: string): Promise<Review | undefined> {
+    return await db.query.reviews.findFirst({
+      where: eq(reviews.id, id),
+    });
+  }
+
+  /**
+   * Vérifie si l'utilisateur a reçu le produit (commande avec status DELIVERED)
+   */
+  async userHasReceivedProduct(userId: string, productId: string): Promise<boolean> {
+    const result = await db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(orderItems)
+      .innerJoin(orders, eq(orderItems.orderId, orders.id))
+      .where(
+        and(
+          eq(orders.userId, userId),
+          eq(orderItems.productId, productId),
+          eq(orders.status, 'DELIVERED')
+        )
+      );
+
+    return result[0]?.count > 0;
+  }
+
+  /**
+   * Vérifie si l'utilisateur a acheté le produit (commande confirmée)
+   */
   async userHasPurchasedProduct(userId: string, productId: string): Promise<boolean> {
     const result = await db
       .select({ count: sql<number>`COUNT(*)` })
@@ -57,18 +85,18 @@ export class ReviewRepository {
     return result[0]?.count > 0;
   }
 
-  async getProductRatingStats(productId: string): Promise<{ average: number; count: number }> {
+  async getProductRatingStats(productId: string): Promise<{ averageRating: number; totalReviews: number }> {
     const result = await db
       .select({
-        average: sql<number>`COALESCE(ROUND(AVG(${reviews.rating})::numeric, 1), 0)`,
-        count: sql<number>`COALESCE(COUNT(${reviews.id}), 0)`,
+        averageRating: sql<number>`COALESCE(ROUND(AVG(${reviews.rating})::numeric, 2), 0)`,
+        totalReviews: sql<number>`COALESCE(COUNT(${reviews.id}), 0)`,
       })
       .from(reviews)
       .where(eq(reviews.productId, productId));
 
     return {
-      average: Number(result[0]?.average || 0),
-      count: Number(result[0]?.count || 0),
+      averageRating: Number(result[0]?.averageRating || 0),
+      totalReviews: Number(result[0]?.totalReviews || 0),
     };
   }
 

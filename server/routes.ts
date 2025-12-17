@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
 import Stripe from "stripe";
+import fs from "fs";
+import { z } from "zod";
 import { AuthService } from "./services/auth.service";
 import { ProductService } from "./services/product.service";
 import { DiscountService } from "./services/discount.service";
@@ -16,11 +18,25 @@ import { OrderRepository } from "./repositories/order.repository";
 import { SettingsRepository } from "./repositories/settings.repository";
 import { ReviewRepository } from "./repositories/review.repository";
 import { authenticate, requireAdmin, type AuthRequest } from "./middleware/auth.middleware";
-import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertSiteSettingsSchema, insertReviewSchema } from "@shared/schema";
+import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertSiteSettingsSchema, insertReviewSchema, insertShippingAddressSchema } from "@shared/schema";
 import { AdminService } from "./services/admin.service";
 import { UserService, updateProfileSchema, changePasswordSchema } from "./services/user.service";
+import { authRateLimiter, uploadRateLimiter, validateMimeType } from "./middleware/security.middleware";
+import { ShippingAddressRepository } from "./repositories/shipping-address.repository";
+import { ShippingAddressService } from "./services/shipping-address.service";
+import { shippingService } from "./services/shipping.service";
+import { emailService } from "./services/email.service";
+import crypto from "crypto";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+
+// Lire la clé Stripe depuis Docker secret si disponible
+let stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+const stripeSecretPath = "/run/secrets/stripe_secret";
+if (fs.existsSync(stripeSecretPath)) {
+  stripeSecretKey = fs.readFileSync(stripeSecretPath, "utf8").trim();
+}
+
+const stripe = new Stripe(stripeSecretKey!, {
   apiVersion: "2025-10-29.clover",
 });
 
@@ -56,6 +72,7 @@ const discountRepo = new DiscountRepository();
 const orderRepo = new OrderRepository();
 const settingsRepo = new SettingsRepository();
 const reviewRepo = new ReviewRepository();
+const shippingAddressRepo = new ShippingAddressRepository();
 
 const authService = new AuthService(userRepo);
 const productService = new ProductService(productRepo);
@@ -64,11 +81,21 @@ const orderService = new OrderService(orderRepo, productRepo, discountService);
 const adminService = new AdminService();
 const userService = new UserService(userRepo);
 const settingsService = new SettingsService(settingsRepo);
-const reviewService = new ReviewService(reviewRepo);
+const reviewService = new ReviewService(reviewRepo, productRepo);
+const shippingAddressService = new ShippingAddressService(shippingAddressRepo);
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  
-  app.post("/api/auth/register", async (req, res) => {
+
+  // Schéma de validation pour les items de commande
+  const createOrderItemsSchema = z.object({
+    items: z.array(z.object({
+      productId: z.string().uuid(),
+      quantity: z.number().int().min(1).max(100)
+    })).min(1),
+    discountCode: z.string().optional()
+  });
+
+  app.post("/api/auth/register", authRateLimiter, async (req, res) => {
     try {
       const data = insertUserSchema.parse(req.body);
       const result = await authService.register(data);
@@ -78,7 +105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/auth/login", async (req, res) => {
+  app.post("/api/auth/login", authRateLimiter, async (req, res) => {
     try {
       const { email, password } = req.body;
       const result = await authService.login(email, password);
@@ -88,7 +115,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/upload", authenticate, requireAdmin, upload.single("image"), (req, res) => {
+  // Mot de passe oublié - Envoie un email avec un lien de réinitialisation
+  app.post("/api/auth/forgot-password", authRateLimiter, async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ error: "Email requis" });
+      }
+
+      // Vérifier si l'utilisateur existe
+      const user = await userRepo.findByEmail(email);
+
+      // Pour des raisons de sécurité, on retourne toujours succès même si l'email n'existe pas
+      if (!user) {
+        return res.json({ message: "Si cet email existe, un lien de réinitialisation a été envoyé" });
+      }
+
+      // Générer un token sécurisé
+      const resetToken = crypto.randomBytes(32).toString("hex");
+      const resetExpires = new Date(Date.now() + 3600000); // 1 heure
+
+      // Sauvegarder le token dans la base de données
+      const { db } = await import("./db");
+      const { users } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+
+      await db.update(users)
+        .set({
+          resetPasswordToken: resetToken,
+          resetPasswordExpires: resetExpires,
+        })
+        .where(eq(users.id, user.id));
+
+      // Envoyer l'email
+      await emailService.sendPasswordResetEmail(email, resetToken);
+
+      res.json({ message: "Si cet email existe, un lien de réinitialisation a été envoyé" });
+    } catch (error: any) {
+      console.error("Error in forgot-password:", error);
+      res.status(500).json({ error: "Une erreur est survenue" });
+    }
+  });
+
+  // Réinitialiser le mot de passe avec le token
+  app.post("/api/auth/reset-password/:token", authRateLimiter, async (req, res) => {
+    try {
+      const { token } = req.params;
+      const { password } = req.body;
+
+      if (!password || password.length < 6) {
+        return res.status(400).json({ error: "Le mot de passe doit contenir au moins 6 caractères" });
+      }
+
+      // Chercher l'utilisateur avec ce token
+      const { db } = await import("./db");
+      const { users } = await import("@shared/schema");
+      const { eq, and, gt } = await import("drizzle-orm");
+
+      const [user] = await db.select()
+        .from(users)
+        .where(
+          and(
+            eq(users.resetPasswordToken, token),
+            gt(users.resetPasswordExpires, new Date())
+          )
+        )
+        .limit(1);
+
+      if (!user) {
+        return res.status(400).json({ error: "Le lien de réinitialisation est invalide ou expiré" });
+      }
+
+      // Hasher le nouveau mot de passe
+      const bcrypt = await import("bcryptjs");
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Mettre à jour le mot de passe et supprimer le token
+      await db.update(users)
+        .set({
+          password: hashedPassword,
+          resetPasswordToken: null,
+          resetPasswordExpires: null,
+        })
+        .where(eq(users.id, user.id));
+
+      res.json({ message: "Mot de passe réinitialisé avec succès" });
+    } catch (error: any) {
+      console.error("Error in reset-password:", error);
+      res.status(500).json({ error: "Une erreur est survenue" });
+    }
+  });
+
+  app.post("/api/upload", authenticate, requireAdmin, uploadRateLimiter, upload.single("image"), validateMimeType, (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
@@ -243,17 +362,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/orders/my-orders", authenticate, async (req: AuthRequest, res) => {
     try {
-      console.log("[my-orders] Route called, req.user:", req.user);
       if (!req.user || !req.user.userId) {
-        console.log("[my-orders] No user or userId, returning 401");
         return res.status(401).json({ error: "Authentication required" });
       }
-      console.log("[my-orders] Calling getUserOrdersWithDetails with userId:", req.user.userId);
       const orders = await orderRepo.getUserOrdersWithDetails(req.user.userId);
-      console.log("[my-orders] Got orders, count:", orders?.length);
       res.json(orders);
     } catch (error: any) {
-      console.error("[my-orders] Error:", error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -276,11 +390,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/orders/:id/status", authenticate, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const { status, trackingNumber } = req.body;
-      console.log("[UPDATE STATUS] Order ID:", req.params.id, "Status:", status, "Tracking:", trackingNumber);
       const order = await orderService.updateOrderStatus(req.params.id, status, trackingNumber);
       res.json(order);
     } catch (error: any) {
-      console.error("[UPDATE STATUS ERROR]", error.message);
       if (error.message === "Order not found") {
         return res.status(404).json({ error: error.message });
       }
@@ -345,18 +457,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Routes pour les adresses de livraison
+  app.get("/api/shipping-addresses", authenticate, async (req: AuthRequest, res) => {
+    try {
+      const addresses = await shippingAddressService.getUserAddresses(req.user!.userId);
+      res.json(addresses);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/shipping-addresses/default", authenticate, async (req: AuthRequest, res) => {
+    try {
+      const address = await shippingAddressService.getDefaultAddress(req.user!.userId);
+      if (!address) {
+        return res.status(404).json({ error: "No default address found" });
+      }
+      res.json(address);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/shipping-addresses", authenticate, async (req: AuthRequest, res) => {
+    try {
+      const data = insertShippingAddressSchema.parse(req.body);
+      const address = await shippingAddressService.createAddress(req.user!.userId, data);
+      res.status(201).json(address);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/shipping-addresses/:id", authenticate, async (req: AuthRequest, res) => {
+    try {
+      const data = insertShippingAddressSchema.partial().parse(req.body);
+      const address = await shippingAddressService.updateAddress(req.params.id, req.user!.userId, data);
+      res.json(address);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/shipping-addresses/:id", authenticate, async (req: AuthRequest, res) => {
+    try {
+      await shippingAddressService.deleteAddress(req.params.id, req.user!.userId);
+      res.status(204).send();
+    } catch (error: any) {
+      res.status(404).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/shipping-addresses/:id/set-default", authenticate, async (req: AuthRequest, res) => {
+    try {
+      const address = await shippingAddressService.setDefaultAddress(req.params.id, req.user!.userId);
+      res.json(address);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
   app.post("/api/create-payment-intent", authenticate, async (req: AuthRequest, res) => {
     try {
-      const { items, shippingAddress } = req.body;
+      const { items, shippingAddress, shippingAddressId } = req.body;
+
+      console.log('📦 Payment Intent Request:', {
+        itemsCount: items?.length,
+        hasShippingAddress: !!shippingAddress,
+        hasShippingAddressId: !!shippingAddressId,
+        shippingAddressId,
+      });
 
       if (!items || !Array.isArray(items) || items.length === 0) {
         return res.status(400).json({ error: "Cart items are required" });
       }
 
-      if (!shippingAddress || !shippingAddress.firstName || !shippingAddress.lastName || 
-          !shippingAddress.address || !shippingAddress.city || !shippingAddress.postalCode) {
+      // Vérifier qu'on a soit une adresse complète, soit un ID d'adresse
+      if (!shippingAddressId && (!shippingAddress || !shippingAddress.firstName || !shippingAddress.lastName ||
+        !shippingAddress.address || !shippingAddress.city || !shippingAddress.postalCode)) {
+        console.log('❌ Validation failed - Missing address data');
         return res.status(400).json({ error: "Shipping address is required" });
       }
+
+      console.log('✅ Address validation passed');
 
       const user = await userRepo.findById(req.user!.userId);
       if (!user) {
@@ -369,7 +552,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           email: user.email,
           limit: 1,
         });
-        
+
         if (existingCustomers.data.length > 0) {
           stripeCustomerId = existingCustomers.data[0].id;
         } else {
@@ -407,6 +590,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })
       );
 
+      // Ajouter les frais de livraison au total
+      const shippingCost = parseFloat(req.body.shippingCost || "0");
+      totalAmount += shippingCost;
+
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(totalAmount * 100),
         currency: "chf",
@@ -418,11 +605,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         metadata: {
           userId: req.user!.userId,
           items: JSON.stringify(productDetails),
-          shippingAddress: JSON.stringify(shippingAddress),
+          ...(shippingAddressId
+            ? { shippingAddressId }
+            : { shippingAddress: JSON.stringify(shippingAddress) }
+          ),
+          shippingCost: req.body.shippingCost || "0",
+          shippingCarrier: req.body.shippingCarrier || "",
+          shippingService: req.body.shippingService || "",
+          estimatedDeliveryDays: req.body.estimatedDeliveryDays?.toString() || "0",
         },
       });
 
-      res.json({ 
+      res.json({
         clientSecret: paymentIntent.client_secret,
         totalAmount: totalAmount.toFixed(2),
       });
@@ -442,7 +636,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const existingOrder = await orderRepo.findByPaymentIntentId(paymentIntentId);
       if (existingOrder) {
-        return res.json({ 
+        return res.json({
           success: true,
           orderId: existingOrder.id,
           message: "Order already exists",
@@ -459,8 +653,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      const items = JSON.parse(paymentIntent.metadata.items);
-      const shippingAddress = JSON.parse(paymentIntent.metadata.shippingAddress || "{}");
+      // Sécuriser JSON.parse avec try/catch
+      let items, shippingAddress;
+      try {
+        items = JSON.parse(paymentIntent.metadata.items);
+
+        console.log('📦 Payment metadata:', {
+          hasShippingAddressId: !!paymentIntent.metadata.shippingAddressId,
+          hasShippingAddress: !!paymentIntent.metadata.shippingAddress,
+          shippingAddressId: paymentIntent.metadata.shippingAddressId,
+        });
+
+        // Vérifier si on a un shippingAddressId
+        const shippingAddressId = paymentIntent.metadata.shippingAddressId;
+        if (shippingAddressId) {
+          console.log('🔍 Fetching address from DB:', shippingAddressId);
+          // Récupérer l'adresse depuis la base de données
+          const savedAddress = await shippingAddressService.getAddressById(shippingAddressId, req.user!.userId);
+          console.log('✅ Address fetched:', savedAddress);
+          if (!savedAddress) {
+            return res.status(400).json({ error: "Shipping address not found" });
+          }
+          shippingAddress = {
+            firstName: savedAddress.firstName,
+            lastName: savedAddress.lastName,
+            address: savedAddress.address,
+            addressLine2: savedAddress.addressLine2,
+            city: savedAddress.city,
+            postalCode: savedAddress.postalCode,
+            country: savedAddress.country,
+          };
+          console.log('📍 Using saved address:', shippingAddress);
+        } else {
+          // Utiliser l'adresse depuis les metadata
+          shippingAddress = JSON.parse(paymentIntent.metadata.shippingAddress || "{}");
+          console.log('📍 Using metadata address:', shippingAddress);
+        }
+      } catch (parseError) {
+        return res.status(400).json({ error: "Invalid payment metadata" });
+      }
+
       const totalAmount = (paymentIntent.amount / 100).toFixed(2);
 
       const order = await orderRepo.create({
@@ -476,6 +708,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         city: shippingAddress.city,
         postalCode: shippingAddress.postalCode,
         country: shippingAddress.country || "CH",
+        // Informations de livraison Shippo
+        shippingCost: paymentIntent.metadata.shippingCost || null,
+        shippingCarrier: paymentIntent.metadata.shippingCarrier || null,
+        shippingService: paymentIntent.metadata.shippingService || null,
+        estimatedDeliveryDays: paymentIntent.metadata.estimatedDeliveryDays
+          ? parseInt(paymentIntent.metadata.estimatedDeliveryDays)
+          : null,
       });
 
       for (const item of items) {
@@ -487,13 +726,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      res.json({ 
+      res.json({
         success: true,
         orderId: order.id,
       });
     } catch (error: any) {
-      console.error("Confirm order error:", error);
       res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Shipping routes
+  app.post("/api/shipping/rates", authenticate, async (req: AuthRequest, res) => {
+    try {
+      console.log('📦 Shipping rates request received');
+      console.log('  Body:', JSON.stringify(req.body, null, 2));
+
+      const { address, itemCount } = req.body;
+
+      if (!address || !address.name || !address.street1 || !address.city || !address.zip || !address.country) {
+        console.log('  ❌ Invalid address');
+        return res.status(400).json({ error: "Complete shipping address is required" });
+      }
+
+      if (!itemCount || itemCount < 1) {
+        console.log('  ❌ Invalid item count');
+        return res.status(400).json({ error: "Item count is required" });
+      }
+
+      console.log('  ✅ Calling shippingService.getShippingRates...');
+      const rates = await shippingService.getShippingRates(address, itemCount);
+      console.log('  ✅ Rates received:', rates.length);
+      res.json(rates);
+    } catch (error: any) {
+      console.error("❌ Shipping rates error:", error);
+      res.status(500).json({ error: error.message || "Failed to get shipping rates" });
     }
   });
 
@@ -504,7 +770,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await reviewService.getProductReviews(productId);
       res.json(result);
     } catch (error: any) {
-      console.error("Get reviews error:", error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -515,8 +780,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const review = await reviewService.createReview(req.user!.userId, data);
       res.json(review);
     } catch (error: any) {
-      console.error("Create review error:", error);
       res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Vérifier si l'utilisateur a déjà laissé un avis pour ce produit
+  app.get("/api/reviews/:productId/user-review", authenticate, async (req: AuthRequest, res) => {
+    try {
+      const review = await reviewRepo.findByUserAndProduct(req.user!.userId, req.params.productId);
+      res.json({ hasReview: !!review, review });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
   });
 

@@ -12,7 +12,12 @@ export const updateProfileSchema = z.object({
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: z.string().min(6, "New password must be at least 6 characters"),
+  newPassword: z.string()
+    .min(12, "Password must be at least 12 characters")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(/[0-9]/, "Password must contain at least one number")
+    .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character"),
 });
 
 export type UpdateProfileData = z.infer<typeof updateProfileSchema>;
@@ -38,7 +43,8 @@ export class UserService {
     if (data.email) {
       const existingUser = await this.userRepository.findByEmail(data.email);
       if (existingUser && existingUser.id !== userId) {
-        throw new Error("Email already in use");
+        // Message générique pour éviter l'énumération d'emails
+        throw new Error("Invalid request");
       }
     }
 
@@ -62,7 +68,8 @@ export class UserService {
       throw new Error("Current password is incorrect");
     }
 
-    const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+    // Utiliser bcrypt rounds 12 pour plus de sécurité
+    const hashedPassword = await bcrypt.hash(data.newPassword, 12);
     await this.userRepository.update(userId, { password: hashedPassword });
   }
 }

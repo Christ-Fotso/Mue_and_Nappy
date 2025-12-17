@@ -49,6 +49,39 @@ export default function MyOrders() {
     enabled: !!user,
   });
 
+  // Récupérer tous les avis de l'utilisateur pour tous les produits
+  const { data: userReviews } = useQuery<Record<string, boolean>>({
+    queryKey: ["/api/user-reviews", orders],
+    enabled: !!user && !!orders && orders.length > 0,
+    queryFn: async () => {
+      if (!orders || orders.length === 0) return {};
+      const productIds = Array.from(new Set(orders.flatMap(o => o.items.map(i => i.productId))));
+      console.log('🔍 Checking reviews for products:', productIds);
+      const reviewsMap: Record<string, boolean> = {};
+
+      await Promise.all(
+        productIds.map(async (productId) => {
+          try {
+            const response = await fetch(`/api/reviews/${productId}/user-review`, {
+              headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              }
+            });
+            const data = await response.json();
+            console.log(`📝 Product ${productId}: hasReview =`, data.hasReview);
+            reviewsMap[productId] = data.hasReview;
+          } catch (error) {
+            console.error(`❌ Error checking review for ${productId}:`, error);
+            reviewsMap[productId] = false;
+          }
+        })
+      );
+
+      console.log('✅ Final reviews map:', reviewsMap);
+      return reviewsMap;
+    },
+  });
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "CONFIRMED":
@@ -138,13 +171,13 @@ export default function MyOrders() {
                               {t("checkout.quantity")}: {item.quantity} × CHF {item.priceAtPurchase}
                             </p>
                           </div>
-                          {order.status === "DELIVERED" && (
+                          {order.status === "DELIVERED" && !userReviews?.[item.productId] && (
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => setReviewProduct({ 
-                                productId: item.productId, 
-                                productTitle: getProductTitle(item) 
+                              onClick={() => setReviewProduct({
+                                productId: item.productId,
+                                productTitle: getProductTitle(item)
                               })}
                               data-testid={`button-review-${item.productId}`}
                             >

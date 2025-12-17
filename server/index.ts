@@ -1,8 +1,24 @@
+import "dotenv/config";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import {
+  helmetConfig,
+  globalRateLimiter,
+  hppProtection,
+  disableLogsInProduction,
+  sanitizeLog,
+} from "./middleware/security.middleware";
 
 const app = express();
+
+// Désactiver les logs en production (SÉCURITÉ)
+disableLogsInProduction();
+
+// Middlewares de sécurité
+app.use(helmetConfig); // Headers de sécurité HTTP
+app.use(globalRateLimiter); // Rate limiting global
+app.use(hppProtection); // Protection HTTP Parameter Pollution
 
 declare module 'http' {
   interface IncomingMessage {
@@ -12,9 +28,10 @@ declare module 'http' {
 app.use(express.json({
   verify: (req, _res, buf) => {
     req.rawBody = buf;
-  }
+  },
+  limit: '10mb', // Limite de taille de payload
 }));
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
 app.use('/uploads', express.static('uploads'));
 
@@ -33,8 +50,11 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+
+      // Sanitizer les logs pour ne pas exposer de données sensibles
+      if (capturedJsonResponse && process.env.NODE_ENV === "development") {
+        const sanitized = sanitizeLog(capturedJsonResponse);
+        logLine += ` :: ${sanitized}`;
       }
 
       if (logLine.length > 80) {
@@ -55,8 +75,16 @@ app.use((req, res, next) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
 
+    // Logger l'erreur de manière sécurisée
+    if (process.env.NODE_ENV === "development") {
+      console.error("Error:", err);
+    } else {
+      // En production, ne logger que le message, pas la stack trace
+      console.error(`Error ${status}: ${message}`);
+    }
+
     res.status(status).json({ message });
-    throw err;
+    // NE PAS throw après avoir envoyé la réponse
   });
 
   // importantly only setup vite in development and after
@@ -73,11 +101,7 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
+  server.listen(port, "0.0.0.0", () => {
     log(`serving on port ${port}`);
   });
 })();

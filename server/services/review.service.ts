@@ -1,33 +1,42 @@
 import { ReviewRepository } from "../repositories/review.repository";
+import { ProductRepository } from "../repositories/product.repository";
 import { type InsertReview } from "@shared/schema";
 
 export class ReviewService {
-  constructor(private reviewRepo: ReviewRepository) {}
+  constructor(
+    private reviewRepo: ReviewRepository,
+    private productRepo: ProductRepository
+  ) { }
 
   async createReview(userId: string, data: InsertReview) {
-    // Check if user already reviewed this product
+    // Vérifier si l'utilisateur a déjà noté ce produit
     const existingReview = await this.reviewRepo.findByUserAndProduct(userId, data.productId);
     if (existingReview) {
       throw new Error("You have already reviewed this product");
     }
 
-    // Check if user has purchased this product
-    const hasPurchased = await this.reviewRepo.userHasPurchasedProduct(userId, data.productId);
-    if (!hasPurchased) {
-      throw new Error("You can only review products you have purchased");
+    // Vérifier si l'utilisateur a reçu ce produit (status DELIVERED)
+    const hasReceivedProduct = await this.reviewRepo.userHasReceivedProduct(userId, data.productId);
+    if (!hasReceivedProduct) {
+      throw new Error("You can only review products you have received");
     }
 
-    // Create the review
-    return await this.reviewRepo.create({
+    // Créer le review
+    const review = await this.reviewRepo.create({
       ...data,
       userId,
     });
+
+    // Mettre à jour les statistiques du produit
+    await this.updateProductStats(data.productId);
+
+    return review;
   }
 
   async getProductReviews(productId: string) {
     const reviews = await this.reviewRepo.findByProductId(productId);
     const stats = await this.reviewRepo.getProductRatingStats(productId);
-    
+
     return {
       reviews,
       stats,
@@ -35,11 +44,43 @@ export class ReviewService {
   }
 
   async deleteReview(reviewId: string, userId: string) {
-    const review = await this.reviewRepo.findByUserAndProduct(userId, "");
-    if (!review || review.id !== reviewId) {
+    const review = await this.reviewRepo.findById(reviewId);
+    if (!review || review.userId !== userId) {
       throw new Error("Review not found or unauthorized");
     }
-    
-    return await this.reviewRepo.delete(reviewId);
+
+    const productId = review.productId;
+    await this.reviewRepo.delete(reviewId);
+
+    // Mettre à jour les statistiques du produit
+    await this.updateProductStats(productId);
+
+    return true;
+  }
+
+  /**
+   * Met à jour les statistiques du produit (note moyenne et nombre de reviews)
+   */
+  private async updateProductStats(productId: string) {
+    const stats = await this.reviewRepo.getProductRatingStats(productId);
+
+    await this.productRepo.update(productId, {
+      averageRating: stats.averageRating.toString(),
+      reviewCount: stats.totalReviews,
+    });
+  }
+
+  /**
+   * Vérifie si un utilisateur peut noter un produit
+   */
+  async canUserReviewProduct(userId: string, productId: string): Promise<boolean> {
+    // Vérifier si déjà noté
+    const existingReview = await this.reviewRepo.findByUserAndProduct(userId, productId);
+    if (existingReview) {
+      return false;
+    }
+
+    // Vérifier si le produit a été reçu
+    return await this.reviewRepo.userHasReceivedProduct(userId, productId);
   }
 }

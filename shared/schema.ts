@@ -17,6 +17,8 @@ export const users = pgTable("users", {
   city: text("city"),
   postalCode: text("postal_code"),
   country: text("country").default("CH"),
+  resetPasswordToken: text("reset_password_token"),
+  resetPasswordExpires: timestamp("reset_password_expires"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -25,6 +27,23 @@ export const brands = pgTable("brands", {
   name: text("name").notNull().unique(),
   description: text("description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Table pour stocker les adresses de livraison des utilisateurs
+export const shippingAddresses = pgTable("shipping_addresses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  label: text("label"), // Ex: "Maison", "Bureau", etc.
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  address: text("address").notNull(),
+  addressLine2: text("address_line_2"),
+  city: text("city").notNull(),
+  postalCode: text("postal_code").notNull(),
+  country: text("country").notNull().default("CH"),
+  isDefault: boolean("is_default").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const products = pgTable("products", {
@@ -44,6 +63,10 @@ export const products = pgTable("products", {
   altTextFr: text("alt_text_fr").notNull(),
   altTextDe: text("alt_text_de").notNull(),
   altTextEn: text("alt_text_en").notNull(),
+  // Statistiques pour affichage
+  averageRating: decimal("average_rating", { precision: 3, scale: 2 }).default("0"),
+  reviewCount: integer("review_count").notNull().default(0),
+  orderCount: integer("order_count").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -61,12 +84,14 @@ export const discountCodes = pgTable("discount_codes", {
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
+  shippingAddressId: varchar("shipping_address_id").references(() => shippingAddresses.id), // Référence à l'adresse utilisée
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
   discountAmount: decimal("discount_amount", { precision: 10, scale: 2 }).default("0"),
   discountCodeId: varchar("discount_code_id"),
   paymentIntentId: text("payment_intent_id").unique(),
   status: text("status").notNull().default("PENDING"),
   trackingNumber: text("tracking_number"),
+  // Copie de l'adresse au moment de la commande (pour historique)
   firstName: text("first_name"),
   lastName: text("last_name"),
   address: text("address"),
@@ -74,6 +99,11 @@ export const orders = pgTable("orders", {
   city: text("city"),
   postalCode: text("postal_code"),
   country: text("country"),
+  // Informations de livraison Shippo
+  shippingCost: decimal("shipping_cost", { precision: 10, scale: 2 }),
+  shippingCarrier: text("shipping_carrier"),
+  shippingService: text("shipping_service"),
+  estimatedDeliveryDays: integer("estimated_delivery_days"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -108,10 +138,19 @@ export const siteSettings = pgTable("site_settings", {
 export const usersRelations = relations(users, ({ many }) => ({
   orders: many(orders),
   reviews: many(reviews),
+  shippingAddresses: many(shippingAddresses),
 }));
 
 export const brandsRelations = relations(brands, ({ many }) => ({
   products: many(products),
+}));
+
+export const shippingAddressesRelations = relations(shippingAddresses, ({ one, many }) => ({
+  user: one(users, {
+    fields: [shippingAddresses.userId],
+    references: [users.id],
+  }),
+  orders: many(orders),
 }));
 
 export const productsRelations = relations(products, ({ one, many }) => ({
@@ -131,6 +170,10 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
   user: one(users, {
     fields: [orders.userId],
     references: [users.id],
+  }),
+  shippingAddress: one(shippingAddresses, {
+    fields: [orders.shippingAddressId],
+    references: [shippingAddresses.id],
   }),
   discountCode: one(discountCodes, {
     fields: [orders.discountCodeId],
@@ -205,6 +248,23 @@ export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({
   updatedAt: true,
 });
 
+export const insertShippingAddressSchema = createInsertSchema(shippingAddresses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  userId: true, // Sera ajouté automatiquement depuis le token
+}).extend({
+  label: z.string().min(1).max(50).optional(),
+  firstName: z.string().min(2).max(100),
+  lastName: z.string().min(2).max(100),
+  address: z.string().min(5).max(200),
+  addressLine2: z.string().max(200).optional(),
+  city: z.string().min(2).max(100),
+  postalCode: z.string().min(4).max(10),
+  country: z.string().length(2), // Code pays ISO 2 lettres
+  isDefault: z.boolean().optional(),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Brand = typeof brands.$inferSelect;
@@ -221,3 +281,5 @@ export type Review = typeof reviews.$inferSelect;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type SiteSettings = typeof siteSettings.$inferSelect;
 export type InsertSiteSettings = z.infer<typeof insertSiteSettingsSchema>;
+export type ShippingAddress = typeof shippingAddresses.$inferSelect;
+export type InsertShippingAddress = z.infer<typeof insertShippingAddressSchema>;
