@@ -23,8 +23,10 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Link href="/">
-          <h1 className="text-2xl font-serif cursor-pointer" data-testid="link-home">
-            Nappy & Müe
+          <h1 className="text-lg sm:text-xl md:text-2xl font-serif cursor-pointer leading-tight" data-testid="link-home">
+            <span className="block sm:inline">Nappy</span>
+            <span className="hidden sm:inline"> & </span>
+            <span className="block sm:inline">Müe</span>
           </h1>
         </Link>
 
