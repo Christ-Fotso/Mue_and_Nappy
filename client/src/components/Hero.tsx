@@ -10,7 +10,7 @@ interface HeroProps {
 }
 
 export default function Hero({
-  title = "Müe & Nappy",
+  title = "Nappy & Müe",
   subtitle = "Découvrez notre collection de produits de beauté premium",
   ctaText = "Découvrir la collection",
   ctaLink = "/products",

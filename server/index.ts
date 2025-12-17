@@ -69,6 +69,17 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Initialize database tables on startup (production only)
+  if (process.env.NODE_ENV === 'production') {
+    try {
+      const { initializeDatabase } = await import('./db/init-database.js');
+      await initializeDatabase();
+    } catch (error) {
+      console.error('Failed to initialize database:', error);
+      // Continue anyway - tables might already exist
+    }
+  }
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

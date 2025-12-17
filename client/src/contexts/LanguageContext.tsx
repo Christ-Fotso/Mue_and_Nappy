@@ -18,12 +18,12 @@ const translations = {
     "nav.logout": "Déconnexion",
     "nav.profile": "Profil",
     "nav.admin": "Administration",
-    
+
     // Home
-    "home.title": "Müe & Nappy",
+    "home.title": "Nappy & Müe",
     "home.subtitle": "Découvrez notre collection de produits de beauté premium",
     "home.cta": "Découvrir la collection",
-    
+
     // Auth
     "auth.login": "Connexion",
     "auth.register": "Créer un compte",
@@ -37,7 +37,7 @@ const translations = {
     "auth.signIn": "Se connecter",
     "auth.signUp": "S'inscrire",
     "auth.createAccount": "Créer votre compte",
-    
+
     // Products
     "products.title": "Nos Produits",
     "products.search": "Rechercher des produits...",
@@ -48,7 +48,7 @@ const translations = {
     "products.review": "avis",
     "products.reviews": "avis",
     "products.noReviews": "Aucun avis",
-    
+
     // Admin
     "admin.dashboard": "Tableau de bord",
     "admin.products": "Produits",
@@ -65,7 +65,7 @@ const translations = {
     "admin.settingsUpdated": "Paramètres mis à jour",
     "admin.settingsUpdatedDesc": "Les paramètres du site ont été enregistrés avec succès",
     "admin.settingsUpdateError": "Erreur lors de la mise à jour des paramètres",
-    
+
     // Common
     "common.loading": "Chargement...",
     "common.error": "Erreur",
@@ -74,7 +74,7 @@ const translations = {
     "common.save": "Enregistrer",
     "common.delete": "Supprimer",
     "common.edit": "Modifier",
-    
+
     // Support
     "support.title": "Support Client",
     "support.contactUs": "Contactez-nous",
@@ -93,7 +93,7 @@ const translations = {
     "support.faq2A": "Vous pouvez retourner tout produit dans les 30 jours suivant la réception. Contactez-nous pour obtenir un numéro de retour.",
     "support.faq3Q": "Les produits sont-ils authentiques ?",
     "support.faq3A": "Tous nos produits sont 100% authentiques et proviennent directement des fabricants.",
-    
+
     // Legal
     "legal.title": "Mentions Légales",
     "legal.companyInfo": "Informations sur l'entreprise",
@@ -117,7 +117,7 @@ const translations = {
     "legal.privacy2Text": "Vos données sont utilisées uniquement pour le traitement de vos commandes et ne sont jamais partagées avec des tiers sans votre consentement.",
     "legal.privacy3Title": "Sécurité",
     "legal.privacy3Text": "Nous mettons en œuvre des mesures de sécurité appropriées pour protéger vos données personnelles.",
-    
+
     // Cart
     "cart.title": "Panier",
     "cart.empty": "Votre panier est vide",
@@ -129,7 +129,7 @@ const translations = {
     "cart.checkout": "Passer la commande",
     "cart.authRequired": "Authentification requise",
     "cart.pleaseLogin": "Veuillez vous connecter pour passer la commande",
-    
+
     // Payment
     "checkout.title": "Paiement",
     "checkout.orderSummary": "Récapitulatif de la commande",
@@ -212,7 +212,7 @@ const translations = {
     "payment.cancel.message": "Votre panier a été conservé. Vous pouvez réessayer quand vous voulez.",
     "payment.cancel.backToHome": "Retour à l'accueil",
     "payment.cancel.continueShopping": "Retourner au panier",
-    
+
     // Footer
     "footer.tagline": "Votre destination pour les produits de beauté premium en Suisse",
     "footer.quickLinks": "Liens Rapides",
@@ -233,12 +233,12 @@ const translations = {
     "nav.logout": "Abmelden",
     "nav.profile": "Profil",
     "nav.admin": "Verwaltung",
-    
+
     // Home
-    "home.title": "Müe & Nappy",
+    "home.title": "Nappy & Müe",
     "home.subtitle": "Entdecken Sie unsere Premium-Schönheitsprodukte",
     "home.cta": "Kollektion entdecken",
-    
+
     // Auth
     "auth.login": "Anmelden",
     "auth.register": "Registrieren",
@@ -252,7 +252,7 @@ const translations = {
     "auth.signIn": "Einloggen",
     "auth.signUp": "Registrieren",
     "auth.createAccount": "Konto erstellen",
-    
+
     // Products
     "products.title": "Unsere Produkte",
     "products.search": "Produkte suchen...",
@@ -263,7 +263,7 @@ const translations = {
     "products.review": "Bewertung",
     "products.reviews": "Bewertungen",
     "products.noReviews": "Keine Bewertungen",
-    
+
     // Admin
     "admin.dashboard": "Dashboard",
     "admin.products": "Produkte",
@@ -280,7 +280,7 @@ const translations = {
     "admin.settingsUpdated": "Einstellungen aktualisiert",
     "admin.settingsUpdatedDesc": "Die Website-Einstellungen wurden erfolgreich gespeichert",
     "admin.settingsUpdateError": "Fehler beim Aktualisieren der Einstellungen",
-    
+
     // Common
     "common.loading": "Laden...",
     "common.error": "Fehler",
@@ -289,7 +289,7 @@ const translations = {
     "common.save": "Speichern",
     "common.delete": "Löschen",
     "common.edit": "Bearbeiten",
-    
+
     // Support
     "support.title": "Kundensupport",
     "support.contactUs": "Kontaktieren Sie uns",
@@ -308,7 +308,7 @@ const translations = {
     "support.faq2A": "Sie können jedes Produkt innerhalb von 30 Tagen nach Erhalt zurückgeben. Kontaktieren Sie uns für eine Rücksendenummer.",
     "support.faq3Q": "Sind die Produkte authentisch?",
     "support.faq3A": "Alle unsere Produkte sind 100% authentisch und stammen direkt vom Hersteller.",
-    
+
     // Legal
     "legal.title": "Rechtliche Hinweise",
     "legal.companyInfo": "Unternehmensinformationen",
@@ -332,7 +332,7 @@ const translations = {
     "legal.privacy2Text": "Ihre Daten werden nur zur Bearbeitung Ihrer Bestellungen verwendet und niemals ohne Ihre Zustimmung an Dritte weitergegeben.",
     "legal.privacy3Title": "Sicherheit",
     "legal.privacy3Text": "Wir setzen angemessene Sicherheitsmaßnahmen zum Schutz Ihrer persönlichen Daten um.",
-    
+
     // Cart
     "cart.title": "Warenkorb",
     "cart.empty": "Ihr Warenkorb ist leer",
@@ -344,7 +344,7 @@ const translations = {
     "cart.checkout": "Zur Kasse",
     "cart.authRequired": "Authentifizierung erforderlich",
     "cart.pleaseLogin": "Bitte melden Sie sich an, um fortzufahren",
-    
+
     // Payment
     "checkout.title": "Bezahlung",
     "checkout.orderSummary": "Bestellübersicht",
@@ -427,7 +427,7 @@ const translations = {
     "payment.cancel.message": "Ihr Warenkorb wurde gespeichert. Sie können es jederzeit erneut versuchen.",
     "payment.cancel.backToHome": "Zurück zur Startseite",
     "payment.cancel.continueShopping": "Zurück zum Warenkorb",
-    
+
     // Footer
     "footer.tagline": "Ihr Ziel für Premium-Schönheitsprodukte in der Schweiz",
     "footer.quickLinks": "Schnelllinks",
@@ -448,12 +448,12 @@ const translations = {
     "nav.logout": "Logout",
     "nav.profile": "Profile",
     "nav.admin": "Admin",
-    
+
     // Home
-    "home.title": "Müe & Nappy",
+    "home.title": "Nappy & Müe",
     "home.subtitle": "Discover our premium beauty products collection",
     "home.cta": "Discover the collection",
-    
+
     // Auth
     "auth.login": "Login",
     "auth.register": "Sign Up",
@@ -467,7 +467,7 @@ const translations = {
     "auth.signIn": "Sign In",
     "auth.signUp": "Sign Up",
     "auth.createAccount": "Create your account",
-    
+
     // Products
     "products.title": "Our Products",
     "products.search": "Search products...",
@@ -478,7 +478,7 @@ const translations = {
     "products.review": "review",
     "products.reviews": "reviews",
     "products.noReviews": "No reviews",
-    
+
     // Admin
     "admin.dashboard": "Dashboard",
     "admin.products": "Products",
@@ -495,7 +495,7 @@ const translations = {
     "admin.settingsUpdated": "Settings Updated",
     "admin.settingsUpdatedDesc": "Site settings have been saved successfully",
     "admin.settingsUpdateError": "Error updating settings",
-    
+
     // Common
     "common.loading": "Loading...",
     "common.error": "Error",
@@ -504,7 +504,7 @@ const translations = {
     "common.save": "Save",
     "common.delete": "Delete",
     "common.edit": "Edit",
-    
+
     // Support
     "support.title": "Customer Support",
     "support.contactUs": "Contact Us",
@@ -523,7 +523,7 @@ const translations = {
     "support.faq2A": "You can return any product within 30 days of receipt. Contact us to get a return number.",
     "support.faq3Q": "Are the products authentic?",
     "support.faq3A": "All our products are 100% authentic and come directly from the manufacturers.",
-    
+
     // Legal
     "legal.title": "Legal Notice",
     "legal.companyInfo": "Company Information",
@@ -547,7 +547,7 @@ const translations = {
     "legal.privacy2Text": "Your data is used only for processing your orders and is never shared with third parties without your consent.",
     "legal.privacy3Title": "Security",
     "legal.privacy3Text": "We implement appropriate security measures to protect your personal data.",
-    
+
     // Cart
     "cart.title": "Shopping Cart",
     "cart.empty": "Your cart is empty",
@@ -559,7 +559,7 @@ const translations = {
     "cart.checkout": "Checkout",
     "cart.authRequired": "Authentication Required",
     "cart.pleaseLogin": "Please log in to proceed with checkout",
-    
+
     // Payment
     "checkout.title": "Checkout",
     "checkout.orderSummary": "Order Summary",
@@ -642,7 +642,7 @@ const translations = {
     "payment.cancel.message": "Your cart has been saved. You can try again whenever you're ready.",
     "payment.cancel.backToHome": "Back to Home",
     "payment.cancel.continueShopping": "Back to Cart",
-    
+
     // Footer
     "footer.tagline": "Your destination for premium beauty products in Switzerland",
     "footer.quickLinks": "Quick Links",

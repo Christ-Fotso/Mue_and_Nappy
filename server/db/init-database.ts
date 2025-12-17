@@ -189,7 +189,7 @@ export async function initializeDatabase() {
       INSERT INTO users (email, password, name, role)
       VALUES ($1, $2, $3, $4)
       ON CONFLICT (email) DO NOTHING
-    `, ['admin@muenappy.com', adminPassword, 'Admin Müe & Nappy', 'ADMIN']);
+    `, ['admin@muenappy.com', adminPassword, 'Admin Nappy & Müe', 'ADMIN']);
         console.log('👤 Admin créé');
 
         // Marque
@@ -198,7 +198,7 @@ export async function initializeDatabase() {
       VALUES ($1, $2)
       ON CONFLICT (name) DO UPDATE SET description = $2
       RETURNING id
-    `, ['Müe & Nappy', 'Produits naturels et bio pour bébés']);
+    `, ['Nappy & Müe', 'Produits naturels et bio pour bébés']);
         const brandId = brandResult.rows[0].id;
         console.log('🏷️  Marque créée');
 
