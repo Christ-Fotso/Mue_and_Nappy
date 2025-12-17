@@ -27,7 +27,7 @@ export const helmetConfig = helmet({
  */
 export const globalRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === 'production' ? 100 : 1000, // 1000 requêtes en dev, 100 en prod
+  max: process.env.NODE_ENV === 'production' ? 2000 : 10000, // 10000 requêtes en dev, 2000 en prod (x20)
   message: 'Too many requests from this IP, please try again later.',
   standardHeaders: true,
   legacyHeaders: false,
@@ -38,7 +38,7 @@ export const globalRateLimiter = rateLimit({
  */
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // 5 tentatives max
+  max: 100, // 100 tentatives max (x20)
   message: "Too many authentication attempts, please try again later.",
   skipSuccessfulRequests: true, // Ne compte que les échecs
   standardHeaders: true,
@@ -50,7 +50,7 @@ export const authRateLimiter = rateLimit({
  */
 export const uploadRateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 heure
-  max: 10,
+  max: 200, // 200 uploads max (x20)
   message: "Too many uploads, please try again later.",
   standardHeaders: true,
   legacyHeaders: false,

@@ -24,6 +24,13 @@ class EmailService {
     const emailUser = process.env.EMAIL_USER;
     const emailPassword = process.env.EMAIL_PASSWORD;
 
+    // TEMPORAIRE: Email désactivé sur Render (SMTP bloqué)
+    // TODO: Migrer vers Resend ou SendGrid pour la production
+    console.warn('⚠️  Email service DISABLED (SMTP blocked on Render). Use Resend/SendGrid for production.');
+    this.transporter = null;
+    return;
+
+    /* Code original commenté - à réactiver avec Resend/SendGrid
     if (!emailUser || !emailPassword) {
       console.warn('⚠️  Email credentials not configured. Email features will be disabled.');
       return;
@@ -41,15 +48,19 @@ class EmailService {
 
     this.transporter = nodemailer.createTransport(config);
 
-    // Verify connection
-    this.transporter.verify((error) => {
-      if (error) {
-        console.error('❌ Email service error:', error);
-        this.transporter = null;
-      } else {
-        console.log('✅ Email service ready');
-      }
-    });
+    // Verify connection asynchronously (don't block app startup)
+    setTimeout(() => {
+      this.transporter?.verify((error) => {
+        if (error) {
+          console.error('❌ Email service error:', error);
+          console.warn('⚠️  Email features will be disabled. App will continue running.');
+          this.transporter = null;
+        } else {
+          console.log('✅ Email service ready');
+        }
+      });
+    }, 5000); // Wait 5 seconds after app starts
+    */
   }
 
   /**
