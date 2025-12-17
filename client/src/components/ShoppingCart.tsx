@@ -64,7 +64,7 @@ export default function ShoppingCart({
       setShowAuthDialog(true);
       return;
     }
-    
+
     onClose();
     setLocation("/checkout");
   };
@@ -231,10 +231,10 @@ export default function ShoppingCart({
               onClick={() => {
                 setShowAuthDialog(false);
                 onClose();
-                setLocation("/");
+                setLocation("/login");
               }}
             >
-              {t("common.login")}
+              {t("nav.login")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
