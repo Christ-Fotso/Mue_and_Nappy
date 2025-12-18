@@ -40,13 +40,6 @@ const dashboardCards = [
     href: "/admin/orders",
     color: "text-orange-600"
   },
-  {
-    title: "Clients",
-    description: "Gérer les clients",
-    icon: Users,
-    href: "/admin/customers",
-    color: "text-pink-600"
-  },
 ];
 
 export default function AdminDashboard() {
