@@ -251,6 +251,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Routes admin pour gérer les marques
+  app.post("/api/admin/brands", authenticate, requireAdmin, async (req, res) => {
+    try {
+      const { name, description } = req.body;
+
+      if (!name) {
+        return res.status(400).json({ error: "Le nom de la marque est requis" });
+      }
+
+      const { db } = await import("./db");
+      const { brands } = await import("@shared/schema");
+
+      const [newBrand] = await db.insert(brands).values({
+        name,
+        description: description || null,
+      }).returning();
+
+      res.json(newBrand);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/admin/brands/:id", authenticate, requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { name, description } = req.body;
+
+      if (!name) {
+        return res.status(400).json({ error: "Le nom de la marque est requis" });
+      }
+
+      const { db } = await import("./db");
+      const { brands } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+
+      const [updatedBrand] = await db.update(brands)
+        .set({
+          name,
+          description: description || null,
+        })
+        .where(eq(brands.id, id))
+        .returning();
+
+      if (!updatedBrand) {
+        return res.status(404).json({ error: "Marque non trouvée" });
+      }
+
+      res.json(updatedBrand);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/admin/brands/:id", authenticate, requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      const { db } = await import("./db");
+      const { brands } = await import("@shared/schema");
+      const { eq } = await import("drizzle-orm");
+
+      const [deletedBrand] = await db.delete(brands)
+        .where(eq(brands.id, id))
+        .returning();
+
+      if (!deletedBrand) {
+        return res.status(404).json({ error: "Marque non trouvée" });
+      }
+
+      res.json({ success: true, message: "Marque supprimée" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.get("/api/products", async (req, res) => {
     try {
       const { search } = req.query;
