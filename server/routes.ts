@@ -770,6 +770,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Sauvegarder l'adresse pour la prochaine fois si c'était une nouvelle adresse
+      const shippingAddressId = paymentIntent.metadata.shippingAddressId;
+      if (!shippingAddressId && shippingAddress) {
+        try {
+          // Vérifier si cette adresse n'existe pas déjà
+          const existingAddresses = await shippingAddressService.getAddresses(req.user!.userId);
+          const addressExists = existingAddresses.some((addr: any) =>>
+            addr.address === shippingAddress.address &&
+            addr.city === shippingAddress.city &&
+            addr.postalCode === shippingAddress.postalCode
+          );
+
+          if (!addressExists) {
+            await shippingAddressService.createAddress({
+              userId: req.user!.userId,
+              firstName: shippingAddress.firstName,
+              lastName: shippingAddress.lastName,
+              address: shippingAddress.address,
+              addressLine2: shippingAddress.addressLine2 || null,
+              city: shippingAddress.city,
+              postalCode: shippingAddress.postalCode,
+              country: shippingAddress.country || "CH",
+              isDefault: existingAddresses.length === 0, // Première adresse = défaut
+            });
+            console.log('✅ Adresse sauvegardée pour la prochaine commande');
+          }
+        } catch (saveError) {
+          console.error('⚠️ Erreur sauvegarde adresse:', saveError);
+          // Ne pas bloquer la commande si la sauvegarde échoue
+        }
+      }
+
       res.json({
         success: true,
         orderId: order.id,
