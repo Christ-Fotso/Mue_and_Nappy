@@ -311,10 +311,7 @@ export default function Checkout() {
         <div className="grid gap-8 md:grid-cols-2">
           <div className="space-y-6">
             <Card>
-              <CardHeader>
-                <CardTitle>{t("checkout.shippingAddress")}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 pt-6">
                 {/* Sélection adresse existante ou nouvelle */}
                 {savedAddresses.length > 0 && currentStep === 1 && (
                   <RadioGroup
@@ -611,10 +608,7 @@ export default function Checkout() {
               <>
                 {/* Affichage de l'adresse de livraison sélectionnée */}
                 <Card className="mb-6">
-                  <CardHeader>
-                    <CardTitle>{t("checkout.shippingAddress")}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-6">
                     {selectedAddressId && savedAddresses.length > 0 ? (
                       (() => {
                         const addr = savedAddresses.find(a => a.id === selectedAddressId);
