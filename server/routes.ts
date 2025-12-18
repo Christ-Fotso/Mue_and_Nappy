@@ -776,7 +776,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           // Vérifier si cette adresse n'existe pas déjà
           const existingAddresses = await shippingAddressService.getAddresses(req.user!.userId);
-          const addressExists = existingAddresses.some((addr: any) =>>
+          const addressExists = existingAddresses.some((addr: any) =>
             addr.address === shippingAddress.address &&
             addr.city === shippingAddress.city &&
             addr.postalCode === shippingAddress.postalCode
