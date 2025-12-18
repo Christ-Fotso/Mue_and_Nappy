@@ -597,10 +597,22 @@ export default function Checkout() {
                     </p>
                   </div>
                 ))}
-                <div className="border-t pt-4">
-                  <div className="flex justify-between items-center font-bold text-lg">
+                <div className="border-t pt-4 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span>{t("checkout.subtotal")}</span>
+                    <span data-testid="subtotal-amount">CHF {subtotal.toFixed(2)}</span>
+                  </div>
+                  {selectedRate && (
+                    <div className="flex justify-between items-center">
+                      <span>{t("checkout.shipping")}</span>
+                      <span data-testid="shipping-amount">CHF {parseFloat(selectedRate.amount).toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center font-bold text-lg border-t pt-2">
                     <span>{t("checkout.total")}</span>
-                    <span data-testid="total-amount">CHF {subtotal.toFixed(2)}</span>
+                    <span data-testid="total-amount">
+                      CHF {(subtotal + (selectedRate ? parseFloat(selectedRate.amount) : 0)).toFixed(2)}
+                    </span>
                   </div>
                 </div>
               </CardContent>
