@@ -258,7 +258,6 @@ export default function Checkout() {
             <Card>
               <CardHeader>
                 <CardTitle>{t("checkout.shippingAddress")}</CardTitle>
-                <CardDescription>{t("checkout.enterShippingDetails")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Sélection adresse existante ou nouvelle */}
@@ -554,23 +553,53 @@ export default function Checkout() {
             </Card>
 
             {showPayment && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t("checkout.paymentDetails")}</CardTitle>
-                  <CardDescription>{t("checkout.securePayment")}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {clientSecret && (
-                    <Elements
-                      key={clientSecret}
-                      options={options}
-                      stripe={stripePromise}
-                    >
-                      <CheckoutForm />
-                    </Elements>
-                  )}
-                </CardContent>
-              </Card>
+              <>
+                {/* Affichage de l'adresse de livraison sélectionnée */}
+                <Card className="mb-6">
+                  <CardHeader>
+                    <CardTitle>{t("checkout.shippingAddress")}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {selectedAddressId && savedAddresses.length > 0 ? (
+                      (() => {
+                        const addr = savedAddresses.find(a => a.id === selectedAddressId);
+                        return addr ? (
+                          <div className="text-sm">
+                            <p className="font-medium">{addr.firstName} {addr.lastName}</p>
+                            <p className="text-muted-foreground">{addr.address}</p>
+                            {addr.addressLine2 && <p className="text-muted-foreground">{addr.addressLine2}</p>}
+                            <p className="text-muted-foreground">{addr.postalCode} {addr.city}, {addr.country}</p>
+                          </div>
+                        ) : null;
+                      })()
+                    ) : (
+                      <div className="text-sm">
+                        <p className="font-medium">{shippingAddress.firstName} {shippingAddress.lastName}</p>
+                        <p className="text-muted-foreground">{shippingAddress.address}</p>
+                        {shippingAddress.addressLine2 && <p className="text-muted-foreground">{shippingAddress.addressLine2}</p>}
+                        <p className="text-muted-foreground">{shippingAddress.postalCode} {shippingAddress.city}, {shippingAddress.country}</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t("checkout.paymentDetails")}</CardTitle>
+                    <CardDescription>{t("checkout.securePayment")}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {clientSecret && (
+                      <Elements
+                        key={clientSecret}
+                        options={options}
+                        stripe={stripePromise}
+                      >
+                        <CheckoutForm />
+                      </Elements>
+                    )}
+                  </CardContent>
+                </Card>
+              </>
             )}
           </div>
 
