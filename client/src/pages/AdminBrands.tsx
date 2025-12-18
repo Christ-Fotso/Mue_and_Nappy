@@ -19,7 +19,7 @@ interface Brand {
 }
 
 export default function AdminBrands() {
-    const [, setLocation] = useNavigate();
+    const [, setLocation] = useLocation();
     const { user } = useAuth();
     const { toast } = useToast();
 
@@ -30,7 +30,7 @@ export default function AdminBrands() {
     const [formData, setFormData] = useState({ name: "", description: "" });
 
     useEffect(() => {
-        if (!user || !user.isAdmin) {
+        if (!user || user.role !== 'admin') {
             setLocation("/");
             return;
         }
