@@ -601,6 +601,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         setup_future_usage: "off_session",
         automatic_payment_methods: {
           enabled: true,
+          allow_redirects: "never", // Désactive Amazon Pay et autres qui nécessitent redirections
         },
         metadata: {
           userId: req.user!.userId,
