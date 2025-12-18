@@ -207,6 +207,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Route pour les taux de change (multi-devises)
+  app.get("/api/exchange-rates", async (_req, res) => {
+    try {
+      // Taux statiques comme fallback (mis à jour régulièrement)
+      const staticRates = {
+        EUR: 1.08,  // 1 CHF ≈ 1.08 EUR
+        CHF: 1.00,  // Base
+        USD: 1.16,  // 1 CHF ≈ 1.16 USD
+        GBP: 0.93,  // 1 CHF ≈ 0.93 GBP
+      };
+
+      res.json({
+        rates: staticRates,
+        baseCurrency: 'CHF',
+        lastUpdate: new Date().toISOString(),
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch exchange rates" });
+    }
+  });
+
   app.post("/api/upload", authenticate, requireAdmin, uploadRateLimiter, upload.single("image"), validateMimeType, (req, res) => {
     try {
       if (!req.file) {
@@ -519,7 +540,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/create-payment-intent", authenticate, async (req: AuthRequest, res) => {
     try {
-      const { items, shippingAddress, shippingAddressId } = req.body;
+      const { items, shippingAddress, shippingAddressId, currency = 'CHF' } = req.body;
 
       console.log('📦 Payment Intent Request:', {
         itemsCount: items?.length,
@@ -592,11 +613,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Ajouter les frais de livraison au total
       const shippingCost = parseFloat(req.body.shippingCost || "0");
-      totalAmount += shippingCost;
+      const totalInCHF = totalAmount + shippingCost;
+
+      // Conversion selon la devise demandée
+      let finalAmount = totalInCHF;
+      let finalCurrency = (currency as string).toLowerCase();
+      let exchangeRate = 1.0;
+
+      if (currency !== 'CHF') {
+        try {
+          // Récupérer les taux de change
+          const baseUrl = process.env.NODE_ENV === 'production'
+            ? 'https://mue-and-nappy-1.onrender.com'
+            : 'http://localhost:5000';
+          const ratesResponse = await fetch(`${baseUrl}/api/exchange-rates`);
+          const { rates } = await ratesResponse.json();
+          exchangeRate = rates[currency] || 1.0;
+          finalAmount = totalInCHF * exchangeRate;
+        } catch (error) {
+          console.error('Failed to fetch exchange rates:', error);
+          // Fallback sur CHF en cas d'erreur
+          finalCurrency = 'chf';
+        }
+      }
 
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(totalAmount * 100),
-        currency: "chf",
+        amount: Math.round(finalAmount * 100),
+        currency: finalCurrency,
         customer: stripeCustomerId,
         setup_future_usage: "off_session",
         automatic_payment_methods: {

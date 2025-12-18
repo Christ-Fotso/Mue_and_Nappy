@@ -9,6 +9,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiRequest } from "@/lib/queryClient";
+import { useCurrencyConversion } from "@/hooks/useCurrencyConversion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -90,6 +91,29 @@ export default function Checkout() {
   // Gestion des étapes du checkout
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
 
+  // Gestion multi-devises
+  const [currency, setCurrency] = useState<'CHF' | 'EUR' | 'USD' | 'GBP'>('CHF');
+  const { convertPrice, getCurrencySymbol } = useCurrencyConversion();
+
+  // Fonction de détection automatique de devise selon le pays
+  const detectCurrencyFromCountry = (countryCode: string): 'CHF' | 'EUR' | 'USD' | 'GBP' => {
+    const currencyMap: Record<string, 'CHF' | 'EUR' | 'USD' | 'GBP'> = {
+      'CH': 'CHF',
+      'FR': 'EUR',
+      'DE': 'EUR',
+      'IT': 'EUR',
+      'ES': 'EUR',
+      'BE': 'EUR',
+      'NL': 'EUR',
+      'AT': 'EUR',
+      'PT': 'EUR',
+      'US': 'USD',
+      'GB': 'GBP',
+      'UK': 'GBP',
+    };
+    return currencyMap[countryCode.toUpperCase()] || 'EUR';
+  };
+
   useEffect(() => {
     if (!user) {
       setLocation("/");
@@ -104,6 +128,20 @@ export default function Checkout() {
     // Charger les adresses sauvegardées
     loadSavedAddresses();
   }, [user, cartItems, setLocation]);
+
+  // Détection automatique de la devise selon l'adresse
+  useEffect(() => {
+    if (selectedAddressId && savedAddresses.length > 0) {
+      const addr = savedAddresses.find(a => a.id === selectedAddressId);
+      if (addr) {
+        const detectedCurrency = detectCurrencyFromCountry(addr.country);
+        setCurrency(detectedCurrency);
+      }
+    } else if (shippingAddress.country && shippingAddress.country !== 'CH') {
+      const detectedCurrency = detectCurrencyFromCountry(shippingAddress.country);
+      setCurrency(detectedCurrency);
+    }
+  }, [selectedAddressId, shippingAddress.country, savedAddresses]);
 
   const loadSavedAddresses = async () => {
     try {
@@ -208,6 +246,7 @@ export default function Checkout() {
         shippingCarrier: selectedRate.carrier,
         shippingService: selectedRate.service,
         estimatedDeliveryDays: selectedRate.estimatedDays,
+        currency: currency, // Devise sélectionnée
       };
 
       if (addressId) {
@@ -251,7 +290,23 @@ export default function Checkout() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-1 container max-w-4xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8">{t("checkout.title")}</h1>
+        <h1 className="text-3xl font-bold mb-2">{t("checkout.title")}</h1>
+
+        {/* Sélecteur de devise */}
+        <div className="flex items-center gap-2 mb-6">
+          <Label htmlFor="currency-selector">Devise de paiement:</Label>
+          <Select value={currency} onValueChange={(val) => setCurrency(val as any)}>
+            <SelectTrigger id="currency-selector" className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="EUR">€ EUR</SelectItem>
+              <SelectItem value="CHF">CHF</SelectItem>
+              <SelectItem value="USD">$ USD</SelectItem>
+              <SelectItem value="GBP">£ GBP</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
         <div className="grid gap-8 md:grid-cols-2">
           <div className="space-y-6">
@@ -622,25 +677,32 @@ export default function Checkout() {
                       </p>
                     </div>
                     <p className="font-medium">
-                      CHF {(item.price * item.quantity).toFixed(2)}
+                      {getCurrencySymbol(currency)} {convertPrice(item.price * item.quantity, currency).toFixed(2)}
                     </p>
                   </div>
                 ))}
                 <div className="border-t pt-4 space-y-2">
                   <div className="flex justify-between items-center">
                     <span>{t("checkout.subtotal")}</span>
-                    <span data-testid="subtotal-amount">CHF {subtotal.toFixed(2)}</span>
+                    <span data-testid="subtotal-amount">
+                      {getCurrencySymbol(currency)} {convertPrice(subtotal, currency).toFixed(2)}
+                    </span>
                   </div>
                   {selectedRate && (
                     <div className="flex justify-between items-center">
                       <span>{t("checkout.shipping")}</span>
-                      <span data-testid="shipping-amount">CHF {parseFloat(selectedRate.amount).toFixed(2)}</span>
+                      <span data-testid="shipping-amount">
+                        {getCurrencySymbol(currency)} {convertPrice(parseFloat(selectedRate.amount), currency).toFixed(2)}
+                      </span>
                     </div>
                   )}
                   <div className="flex justify-between items-center font-bold text-lg border-t pt-2">
                     <span>{t("checkout.total")}</span>
                     <span data-testid="total-amount">
-                      CHF {(subtotal + (selectedRate ? parseFloat(selectedRate.amount) : 0)).toFixed(2)}
+                      {getCurrencySymbol(currency)} {convertPrice(
+                        subtotal + (selectedRate ? parseFloat(selectedRate.amount) : 0),
+                        currency
+                      ).toFixed(2)}
                     </span>
                   </div>
                 </div>
