@@ -9,7 +9,8 @@ import {
     Tag,
     Percent,
     Menu,
-    X
+    X,
+    ShoppingCart
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -19,6 +20,7 @@ interface AdminLayoutProps {
 const menuItems = [
     { icon: LayoutDashboard, label: "Tableau de bord", href: "/admin" },
     { icon: Package, label: "Produits", href: "/admin/products" },
+    { icon: ShoppingCart, label: "Commandes", href: "/admin/orders" },
     { icon: Tag, label: "Marques", href: "/admin/brands" },
     { icon: Percent, label: "Promotions", href: "/admin/discounts" },
 ];

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Pencil, Trash2, Plus } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -204,13 +205,55 @@ export default function AdminBrands() {
                                             )}
                                         </div>
                                         <div className="flex gap-2">
-                                            <Button
-                                                size="sm"
-                                                variant="ghost"
-                                                onClick={() => handleEdit(brand)}
-                                            >
-                                                <Pencil className="w-4 h-4" />
-                                            </Button>
+                                            <Dialog>
+                                                <DialogTrigger asChild>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        onClick={() => handleEdit(brand)}
+                                                    >
+                                                        <Pencil className="w-4 h-4" />
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Modifier la marque</DialogTitle>
+                                                        <DialogDescription>
+                                                            Modifiez les informations de la marque
+                                                        </DialogDescription>
+                                                    </DialogHeader>
+                                                    <form onSubmit={handleSubmit} className="space-y-4">
+                                                        <div>
+                                                            <Label htmlFor="edit-name">Nom de la marque *</Label>
+                                                            <Input
+                                                                id="edit-name"
+                                                                value={formData.name}
+                                                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                                                placeholder="Ex: L'Oréal"
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <Label htmlFor="edit-description">Description</Label>
+                                                            <Textarea
+                                                                id="edit-description"
+                                                                value={formData.description}
+                                                                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                                                placeholder="Description de la marque (optionnel)"
+                                                                rows={4}
+                                                            />
+                                                        </div>
+                                                        <div className="flex gap-2">
+                                                            <Button type="submit" className="flex-1">
+                                                                Modifier
+                                                            </Button>
+                                                            <Button type="button" variant="outline" onClick={handleCancelEdit}>
+                                                                Annuler
+                                                            </Button>
+                                                        </div>
+                                                    </form>
+                                                </DialogContent>
+                                            </Dialog>
                                             <Button
                                                 size="sm"
                                                 variant="ghost"

@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Edit } from "lucide-react";
 
 const createDiscountSchema = z.object({
   code: z.string().min(3, "Le code doit contenir au moins 3 caractères").toUpperCase(),
@@ -63,6 +63,7 @@ export default function DiscountManagement() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
+  const [editingDiscount, setEditingDiscount] = useState<DiscountCode | null>(null);
 
   const isAuthorized = !!(user && isAdmin);
 
@@ -115,8 +116,53 @@ export default function DiscountManagement() {
     },
   });
 
+  const updateDiscount = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: CreateDiscountForm }) => {
+      const payload = {
+        ...data,
+        value: data.value.toString(),
+      };
+      await apiRequest("PUT", `/api/discount/${id}`, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/discount"] });
+      toast({ title: "Code promo modifié avec succès" });
+      setEditingDiscount(null);
+      form.reset();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Impossible de modifier le code promo",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: CreateDiscountForm) => {
-    createDiscount.mutate(data);
+    if (editingDiscount) {
+      updateDiscount.mutate({ id: editingDiscount.id, data });
+    } else {
+      createDiscount.mutate(data);
+    }
+  };
+
+  const handleEdit = (discount: DiscountCode) => {
+    setEditingDiscount(discount);
+    form.reset({
+      code: discount.code,
+      type: discount.type as "PERCENTAGE" | "FIXED",
+      value: parseFloat(discount.value),
+      isSingleUse: discount.isSingleUse,
+      isActive: discount.isActive,
+    });
+    setShowForm(true);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingDiscount(null);
+    form.reset();
+    setShowForm(false);
   };
 
   useEffect(() => {
@@ -151,7 +197,7 @@ export default function DiscountManagement() {
         {showForm && (
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle>Créer un nouveau code promo</CardTitle>
+              <CardTitle>{editingDiscount ? "Modifier le code promo" : "Créer un nouveau code promo"}</CardTitle>
               <CardDescription>
                 Les codes peuvent être à usage unique ou réutilisables
               </CardDescription>
@@ -277,11 +323,20 @@ export default function DiscountManagement() {
 
                   <Button
                     type="submit"
-                    disabled={createDiscount.isPending}
+                    disabled={createDiscount.isPending || updateDiscount.isPending}
                     data-testid="button-create-discount"
                   >
-                    {createDiscount.isPending ? "Création..." : "Créer le Code"}
+                    {createDiscount.isPending || updateDiscount.isPending
+                      ? "Enregistrement..."
+                      : editingDiscount
+                        ? "Modifier le Code"
+                        : "Créer le Code"}
                   </Button>
+                  {editingDiscount && (
+                    <Button type="button" variant="outline" onClick={handleCancelEdit}>
+                      Annuler
+                    </Button>
+                  )}
                 </form>
               </Form>
             </CardContent>
@@ -314,15 +369,25 @@ export default function DiscountManagement() {
                             : `${discount.value} CHF de réduction`}
                         </CardDescription>
                       </div>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => deleteDiscount.mutate(discount.id)}
-                        disabled={deleteDiscount.isPending}
-                        data-testid={`button-delete-${discount.id}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      <div className="flex gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => handleEdit(discount)}
+                          data-testid={`button-edit-${discount.id}`}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => deleteDiscount.mutate(discount.id)}
+                          disabled={deleteDiscount.isPending}
+                          data-testid={`button-delete-${discount.id}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
                   </CardHeader>
                   <CardContent>

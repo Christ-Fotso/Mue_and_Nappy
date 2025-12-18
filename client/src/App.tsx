@@ -19,6 +19,8 @@ import Support from "@/pages/Support";
 import Legal from "@/pages/Legal";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminBrands from "@/pages/AdminBrands";
+import AdminProducts from "@/pages/AdminProducts";
+import AdminOrders from "@/pages/AdminOrders";
 import DiscountManagement from "@/pages/DiscountManagement";
 import Checkout from "@/pages/Checkout";
 import CheckoutSuccess from "@/pages/CheckoutSuccess";
@@ -60,7 +62,10 @@ function Router() {
             <AdminDashboard />
           </ErrorBoundary>
         </Route>
-        <Route path="/admin/discounts" component={DiscountManagement} />\r\n        <Route path="/admin/brands" component={AdminBrands} />
+        <Route path="/admin/products" component={AdminProducts} />
+        <Route path="/admin/orders" component={AdminOrders} />
+        <Route path="/admin/discounts" component={DiscountManagement} />
+        <Route path="/admin/brands" component={AdminBrands} />
         <Route path="/checkout" component={Checkout} />
         <Route path="/checkout-success" component={CheckoutSuccess} />
         <Route path="/my-orders" component={MyOrders} />
