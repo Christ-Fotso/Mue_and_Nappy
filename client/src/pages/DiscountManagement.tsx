@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocation } from "wouter";
+import AdminLayout from "@/layouts/AdminLayout";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -129,9 +130,9 @@ export default function DiscountManagement() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-between mb-8">
+    <AdminLayout>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">Gestion des Codes Promo</h1>
             <p className="text-muted-foreground mt-2">
@@ -350,6 +351,6 @@ export default function DiscountManagement() {
           )}
         </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }

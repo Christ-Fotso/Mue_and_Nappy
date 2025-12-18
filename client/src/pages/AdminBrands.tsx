@@ -30,7 +30,7 @@ export default function AdminBrands() {
     const [formData, setFormData] = useState({ name: "", description: "" });
 
     useEffect(() => {
-        if (!user || user.role !== 'admin') {
+        if (!user || user.role?.toUpperCase() !== 'ADMIN') {
             setLocation("/");
             return;
         }
@@ -127,108 +127,105 @@ export default function AdminBrands() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col">
-            <Navbar />
-            <main className="flex-1 container max-w-6xl mx-auto px-4 py-8">
-                <h1 className="text-3xl font-bold mb-8">Gestion des Marques</h1>
+        <AdminLayout>
+            <h1 className="text-3xl font-bold mb-8">Gestion des Marques</h1>
 
-                <div className="grid gap-8 md:grid-cols-2">
-                    {/* Formulaire */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>{editingBrand ? "Modifier la marque" : "Nouvelle marque"}</CardTitle>
-                            <CardDescription>
-                                {editingBrand ? "Modifiez les informations de la marque" : "Ajoutez une nouvelle marque"}
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={handleSubmit} className="space-y-4">
-                                <div>
-                                    <Label htmlFor="name">Nom de la marque *</Label>
-                                    <Input
-                                        id="name"
-                                        value={formData.name}
-                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        placeholder="Ex: L'Oréal"
-                                        required
-                                    />
-                                </div>
+            <div className="grid gap-8 md:grid-cols-2">
+                {/* Formulaire */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{editingBrand ? "Modifier la marque" : "Nouvelle marque"}</CardTitle>
+                        <CardDescription>
+                            {editingBrand ? "Modifiez les informations de la marque" : "Ajoutez une nouvelle marque"}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div>
+                                <Label htmlFor="name">Nom de la marque *</Label>
+                                <Input
+                                    id="name"
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                    placeholder="Ex: L'Oréal"
+                                    required
+                                />
+                            </div>
 
-                                <div>
-                                    <Label htmlFor="description">Description</Label>
-                                    <Textarea
-                                        id="description"
-                                        value={formData.description}
-                                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                        placeholder="Description de la marque (optionnel)"
-                                        rows={4}
-                                    />
-                                </div>
+                            <div>
+                                <Label htmlFor="description">Description</Label>
+                                <Textarea
+                                    id="description"
+                                    value={formData.description}
+                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                    placeholder="Description de la marque (optionnel)"
+                                    rows={4}
+                                />
+                            </div>
 
-                                <div className="flex gap-2">
-                                    <Button type="submit" className="flex-1">
-                                        {editingBrand ? "Modifier" : "Créer"}
+                            <div className="flex gap-2">
+                                <Button type="submit" className="flex-1">
+                                    {editingBrand ? "Modifier" : "Créer"}
+                                </Button>
+                                {editingBrand && (
+                                    <Button type="button" variant="outline" onClick={handleCancelEdit}>
+                                        Annuler
                                     </Button>
-                                    {editingBrand && (
-                                        <Button type="button" variant="outline" onClick={handleCancelEdit}>
-                                            Annuler
-                                        </Button>
-                                    )}
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
+                                )}
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
 
-                    {/* Liste des marques */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Marques existantes ({brands.length})</CardTitle>
-                            <CardDescription>Cliquez pour modifier ou supprimer</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {brands.length === 0 ? (
-                                <p className="text-muted-foreground text-center py-8">
-                                    Aucune marque pour le moment
-                                </p>
-                            ) : (
-                                <div className="space-y-2">
-                                    {brands.map((brand) => (
-                                        <div
-                                            key={brand.id}
-                                            className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent transition-colors"
-                                        >
-                                            <div className="flex-1">
-                                                <h3 className="font-semibold">{brand.name}</h3>
-                                                {brand.description && (
-                                                    <p className="text-sm text-muted-foreground line-clamp-1">
-                                                        {brand.description}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div className="flex gap-2">
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={() => handleEdit(brand)}
-                                                >
-                                                    <Pencil className="w-4 h-4" />
-                                                </Button>
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={() => setDeletingBrand(brand)}
-                                                >
-                                                    <Trash2 className="w-4 h-4 text-destructive" />
-                                                </Button>
-                                            </div>
+                {/* Liste des marques */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Marques existantes ({brands.length})</CardTitle>
+                        <CardDescription>Cliquez pour modifier ou supprimer</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {brands.length === 0 ? (
+                            <p className="text-muted-foreground text-center py-8">
+                                Aucune marque pour le moment
+                            </p>
+                        ) : (
+                            <div className="space-y-2">
+                                {brands.map((brand) => (
+                                    <div
+                                        key={brand.id}
+                                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent transition-colors"
+                                    >
+                                        <div className="flex-1">
+                                            <h3 className="font-semibold">{brand.name}</h3>
+                                            {brand.description && (
+                                                <p className="text-sm text-muted-foreground line-clamp-1">
+                                                    {brand.description}
+                                                </p>
+                                            )}
                                         </div>
-                                    ))}
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                </div>
-            </main>
+                                        <div className="flex gap-2">
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={() => handleEdit(brand)}
+                                            >
+                                                <Pencil className="w-4 h-4" />
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={() => setDeletingBrand(brand)}
+                                            >
+                                                <Trash2 className="w-4 h-4 text-destructive" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
 
             {/* Dialog de confirmation de suppression */}
             <AlertDialog open={!!deletingBrand} onOpenChange={() => setDeletingBrand(null)}>
@@ -248,8 +245,6 @@ export default function AdminBrands() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-
-            <Footer />
-        </div>
+        </AdminLayout>
     );
 }

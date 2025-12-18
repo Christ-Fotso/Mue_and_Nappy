@@ -54,7 +54,7 @@ export default function AdminDashboard() {
   const { user } = useAuth();
 
   useEffect(() => {
-    if (!user || user.role !== 'admin') {
+    if (!user || user.role?.toUpperCase() !== 'ADMIN') {
       setLocation("/");
     }
   }, [user, setLocation]);
