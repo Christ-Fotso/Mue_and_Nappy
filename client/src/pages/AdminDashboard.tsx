@@ -87,28 +87,6 @@ export default function AdminDashboard() {
             );
           })}
         </div>
-
-        {/* Statistiques rapides */}
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader>
-              <CardDescription>Commandes aujourd'hui</CardDescription>
-              <CardTitle className="text-3xl">0</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardDescription>Revenus du mois</CardDescription>
-              <CardTitle className="text-3xl">0 CHF</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardDescription>Produits actifs</CardDescription>
-              <CardTitle className="text-3xl">0</CardTitle>
-            </CardHeader>
-          </Card>
-        </div>
       </div>
     </AdminLayout>
   );
