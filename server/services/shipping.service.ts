@@ -24,16 +24,16 @@ interface ShippingRate {
 }
 
 export class ShippingService {
-    private apiKey: string;
+    private apiKey: string = '';
     private warehouseAddress: any;
 
     constructor() {
         const apiKey = process.env.SHIPPO_PRIVATE_KEY;
         if (!apiKey) {
-            throw new Error('SHIPPO_PRIVATE_KEY is not defined in environment variables');
+            console.warn('⚠️  SHIPPO_PRIVATE_KEY is not defined. Shipping rates will not be available.');
+        } else {
+            this.apiKey = apiKey;
         }
-
-        this.apiKey = apiKey;
 
         // Adresse d'expédition par défaut
         this.warehouseAddress = {
@@ -78,6 +78,10 @@ export class ShippingService {
         toAddress: ShippingAddress,
         itemCount: number
     ): Promise<ShippingRate[]> {
+        if (!this.apiKey) {
+            console.warn('📦 Shipping service - No API key, returning zero rates');
+            return [];
+        }
         try {
             console.log('🚚 Shippo API - Calculating shipping rates');
             console.log('  From:', this.warehouseAddress);
