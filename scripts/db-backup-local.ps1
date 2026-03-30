@@ -1,5 +1,4 @@
-$timestamp = Get-Date -Format "yyyyMMdd-HHmm"
-$filename = "backup-mue-$timestamp.sql"
+$filename = "migrations\backup.sql"
 
 Write-Host "📦 Initialisation de la sauvegarde de la base de données..." -ForegroundColor Cyan
 

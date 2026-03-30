@@ -1,15 +1,11 @@
 #!/bin/bash
 
 # Script de restauration de la base de données sur le VPS
-# Usage : ./db-restore-vps.sh mon-fichier-backup.sql
+# Usage : ./db-restore-vps.sh [fichier-backup.sql]
+# Par défaut : migrations/backup.sql
 
-if [ -z "$1" ]; then
-    echo "❌ Erreur : Veuillez spécifier le fichier .sql à importer."
-    echo "Exemple : ./db-restore-vps.sh backup-mue-20261030.sql"
-    exit 1
-fi
-
-FILE=$1
+DEFAULT_FILE="migrations/backup.sql"
+FILE=${1:-$DEFAULT_FILE}
 
 if [ ! -f "$FILE" ]; then
     echo "❌ Erreur : Le fichier $FILE est introuvable."
