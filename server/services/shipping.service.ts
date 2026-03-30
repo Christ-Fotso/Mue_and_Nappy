@@ -38,10 +38,10 @@ export class ShippingService {
         // Adresse d'expédition par défaut
         this.warehouseAddress = {
             name: 'BeautyShop',
-            street1: '4 rue Nelson Mandela',
-            city: 'Deuil-la-Barre',
-            zip: '95170',
-            country: 'FR',
+            street1: 'Pl. Numa-Droz 2',
+            city: 'Neuchâtel',
+            zip: '2000',
+            country: 'CH',
         };
     }
 

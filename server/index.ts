@@ -1,107 +1,108 @@
 import "dotenv/config";
-import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
-import { setupVite, serveStatic, log } from "./vite";
-import {
-  helmetConfig,
-  globalRateLimiter,
-  hppProtection,
-  disableLogsInProduction,
-  sanitizeLog,
-} from "./middleware/security.middleware";
+import { loadDockerSecrets, validateRequiredSecrets } from "./utils/secrets";
 
-const app = express();
+/**
+ * CHARGEMENT CRITIQUE DES SECRETS
+ * On doit charger les secrets Docker (ou variables d'env) AVANT d'importer
+ * les autres composants de l'application (routes, services), car certains
+ * lisent process.env lors de leur initialisation au niveau du module.
+ */
+loadDockerSecrets();
+validateRequiredSecrets();
 
-// Désactiver les logs en production (SÉCURITÉ)
-disableLogsInProduction();
+async function start() {
+  const express = (await import("express")).default;
+  const { registerRoutes } = await import("./routes");
+  const { setupVite, serveStatic, log } = await import("./vite");
+  const {
+      helmetConfig,
+      globalRateLimiter,
+      hppProtection,
+      disableLogsInProduction,
+      sanitizeLog,
+  } = await import("./middleware/security.middleware");
 
-// Middlewares de sécurité
-app.use(helmetConfig); // Headers de sécurité HTTP
-app.use(globalRateLimiter); // Rate limiting global
-app.use(hppProtection); // Protection HTTP Parameter Pollution
+  const app = express();
 
-declare module 'http' {
-  interface IncomingMessage {
-    rawBody: unknown
-  }
-}
-app.use(express.json({
-  verify: (req, _res, buf) => {
-    req.rawBody = buf;
-  },
-  limit: '10mb', // Limite de taille de payload
-}));
-app.use(express.urlencoded({ extended: false, limit: '10mb' }));
+  // Désactiver les logs en production (SÉCURITÉ)
+  disableLogsInProduction();
 
-app.use('/uploads', express.static('uploads'));
+  // Middlewares de sécurité
+  app.use(helmetConfig); // Headers de sécurité HTTP
+  app.use(globalRateLimiter); // Rate limiting global
+  app.use(hppProtection); // Protection HTTP Parameter Pollution
 
-app.use((req, res, next) => {
-  const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+  app.use(express.json({
+      verify: (req: any, _res, buf) => {
+          req.rawBody = buf;
+      },
+      limit: '10mb', // Limite de taille de payload
+  }));
+  app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
+  app.use('/uploads', express.static('uploads'));
 
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
+  app.use((req, res, next) => {
+      const start = Date.now();
+      const path = req.path;
+      let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
-      // Sanitizer les logs pour ne pas exposer de données sensibles
-      if (capturedJsonResponse && process.env.NODE_ENV === "development") {
-        const sanitized = sanitizeLog(capturedJsonResponse);
-        logLine += ` :: ${sanitized}`;
-      }
+      const originalResJson = res.json;
+      res.json = function (bodyJson, ...args) {
+          capturedJsonResponse = bodyJson;
+          return originalResJson.apply(this, [bodyJson, ...args]);
+      };
 
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
+      res.on("finish", () => {
+          const duration = Date.now() - start;
+          if (path.startsWith("/api")) {
+              let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
 
-      log(logLine);
-    }
+              // Sanitizer les logs pour ne pas exposer de données sensibles
+              if (capturedJsonResponse && process.env.NODE_ENV === "development") {
+                  const sanitized = sanitizeLog(capturedJsonResponse);
+                  logLine += ` :: ${sanitized}`;
+              }
+
+              if (logLine.length > 80) {
+                  logLine = logLine.slice(0, 79) + "…";
+              }
+
+              log(logLine);
+          }
+      });
+
+      next();
   });
 
-  next();
-});
-
-(async () => {
   const server = await registerRoutes(app);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+  app.use((err: any, _req: any, res: any, _next: any) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
 
-    // Logger l'erreur de manière sécurisée
-    if (process.env.NODE_ENV === "development") {
-      console.error("Error:", err);
-    } else {
-      // En production, ne logger que le message, pas la stack trace
-      console.error(`Error ${status}: ${message}`);
-    }
+      if (process.env.NODE_ENV === "development") {
+          console.error("Error:", err);
+      } else {
+          console.error(`Error ${status}: ${message}`);
+      }
 
-    res.status(status).json({ message });
-    // NE PAS throw après avoir envoyé la réponse
+      res.status(status).json({ message });
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
   if (app.get("env") === "development") {
-    await setupVite(app, server);
+      await setupVite(app, server);
   } else {
-    serveStatic(app);
+      serveStatic(app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || '5000', 10);
   server.listen(port, "0.0.0.0", () => {
-    log(`serving on port ${port}`);
+      log(`serving on port ${port}`);
   });
-})();
+}
+
+start().catch(err => {
+    console.error("⛔ CRITICAL STARTUP ERROR:", err);
+    process.exit(1);
+});

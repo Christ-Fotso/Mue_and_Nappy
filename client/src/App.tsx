@@ -17,6 +17,7 @@ import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import Support from "@/pages/Support";
 import Legal from "@/pages/Legal";
+import About from "@/pages/About";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminBrands from "@/pages/AdminBrands";
 import AdminProducts from "@/pages/AdminProducts";
@@ -57,6 +58,7 @@ function Router() {
         <Route path="/reset-password/:token" component={ResetPassword} />
         <Route path="/support" component={Support} />
         <Route path="/legal" component={Legal} />
+        <Route path="/about" component={About} />
         <Route path="/admin">
           <ErrorBoundary>
             <AdminDashboard />

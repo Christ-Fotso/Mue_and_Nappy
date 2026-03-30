@@ -1,11 +1,24 @@
 import "dotenv/config";
+import { loadDockerSecrets } from "../utils/secrets";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { products } from "@shared/schema";
 
+// Charger les secrets Docker si présents
+loadDockerSecrets();
+
 // Construire DATABASE_URL à partir des variables d'environnement si DATABASE_URL n'est pas défini
-const DATABASE_URL = process.env.DATABASE_URL || 
-  `postgres://${process.env.POSTGRES_USER || "beaute"}:${process.env.POSTGRES_PASSWORD || "beaute_password"}@${process.env.POSTGRES_HOST || "localhost"}:${process.env.POSTGRES_PORT || 5432}/${process.env.POSTGRES_DB || "beaute_suisse"}`;
+// ou si DATABASE_URL ne contient pas de mot de passe (cas Docker)
+let DATABASE_URL = process.env.DATABASE_URL;
+
+const dbPass = process.env.DB_PASSWORD;
+if (DATABASE_URL && dbPass && DATABASE_URL.includes("@postgres") && !DATABASE_URL.includes(`:${dbPass}@`)) {
+    DATABASE_URL = DATABASE_URL.replace("beaute@postgres", `beaute:${dbPass}@postgres`);
+}
+
+if (!DATABASE_URL) {
+    DATABASE_URL = `postgres://${process.env.POSTGRES_USER || "beaute"}:${process.env.POSTGRES_PASSWORD || "beaute_password"}@${process.env.POSTGRES_HOST || "localhost"}:${process.env.POSTGRES_PORT || 5432}/${process.env.POSTGRES_DB || "beaute_suisse"}`;
+}
 
 const sql = postgres(DATABASE_URL);
 const db = drizzle(sql);

@@ -13,6 +13,7 @@ const translations = {
     // Navigation
     "nav.products": "Produits",
     "nav.support": "Support",
+    "nav.about": "À Propos",
     "nav.login": "Connexion",
     "nav.register": "Créer un compte",
     "nav.logout": "Déconnexion",
@@ -225,11 +226,27 @@ const translations = {
     "footer.email": "Email",
     "footer.phone": "Téléphone",
     "footer.copyright": "Tous droits réservés.",
+    "footer.about": "À Propos",
+    
+    // About
+    "about.title": "À Propos de Müe & Nappy",
+    "about.mission": "Notre Mission",
+    "about.missionText": "Chez Müe & Nappy, notre mission est de sublimer la beauté naturelle de chaque femme en proposant des produits cosmétiques d'exception, alliant tradition et innovation.",
+    "about.story": "Notre Histoire",
+    "about.storyText": "Fondée au cœur de la Suisse, notre boutique est née d'une passion pour les soins capillaires et corporels de qualité supérieure. Nous sélectionnons rigoureusement chaque marque pour son engagement envers l'efficacité et l'éthique.",
+    "about.values": "Nos Valeurs",
+    "about.value1": "Excellence",
+    "about.value1Text": "Nous ne proposons que le meilleur pour votre peau et vos cheveux.",
+    "about.value2": "Authenticité",
+    "about.value2Text": "100% de nos produits sont certifiés et sourcés directement auprès des créateurs.",
+    "about.value3": "Proximité",
+    "about.value3Text": "Un service client basé en Suisse pour vous accompagner dans votre routine beauté.",
   },
   de: {
     // Navigation
     "nav.products": "Produkte",
     "nav.support": "Support",
+    "nav.about": "Über uns",
     "nav.login": "Anmelden",
     "nav.register": "Registrieren",
     "nav.logout": "Abmelden",
@@ -442,11 +459,27 @@ const translations = {
     "footer.email": "E-Mail",
     "footer.phone": "Telefon",
     "footer.copyright": "Alle Rechte vorbehalten.",
+    "footer.about": "Über uns",
+
+    // About
+    "about.title": "Über Müe & Nappy",
+    "about.mission": "Unsere Mission",
+    "about.missionText": "Bei Müe & Nappy ist es unsere Mission, die natürliche Schönheit jeder Frau durch außergewöhnliche Kosmetikprodukte zu unterstreichen, die Tradition und Innovation verbinden.",
+    "about.story": "Unsere Geschichte",
+    "about.storyText": "Gegründet im Herzen der Schweiz, entstand unser Shop aus der Leidenschaft für hochwertige Haar- und Körperpflege. Wir wählen jede Marke streng nach ihrem Engagement für Wirksamkeit und Ethik aus.",
+    "about.values": "Unsere Werte",
+    "about.value1": "Exzellenz",
+    "about.value1Text": "Wir bieten nur das Beste für Ihre Haut und Ihr Haar.",
+    "about.value2": "Authentizität",
+    "about.value2Text": "100% unserer Produkte sind zertifiziert und direkt von den Herstellern bezogen.",
+    "about.value3": "Nähe",
+    "about.value3Text": "Ein Kundenservice mit Sitz in der Schweiz, der Sie bei Ihrer Schönheitsroutine begleitet.",
   },
   en: {
     // Navigation
     "nav.products": "Products",
     "nav.support": "Support",
+    "nav.about": "About",
     "nav.login": "Login",
     "nav.register": "Sign Up",
     "nav.logout": "Logout",
@@ -659,6 +692,21 @@ const translations = {
     "footer.email": "Email",
     "footer.phone": "Phone",
     "footer.copyright": "All rights reserved.",
+    "footer.about": "About Us",
+
+    // About
+    "about.title": "About Müe & Nappy",
+    "about.mission": "Our Mission",
+    "about.missionText": "At Müe & Nappy, our mission is to enhance the natural beauty of every woman by offering exceptional cosmetic products that combine tradition and innovation.",
+    "about.story": "Our Story",
+    "about.storyText": "Founded in the heart of Switzerland, our shop was born from a passion for superior quality hair and body care. We rigorously select each brand for its commitment to effectiveness and ethics.",
+    "about.values": "Our Values",
+    "about.value1": "Excellence",
+    "about.value1Text": "We only offer the best for your skin and hair.",
+    "about.value2": "Authenticity",
+    "about.value2Text": "100% of our products are certified and sourced directly from creators.",
+    "about.value3": "Proximity",
+    "about.value3Text": "A Switzerland-based customer service to guide you in your beauty routine.",
   },
 };
 

@@ -41,6 +41,11 @@ export default function Navbar() {
               {t("nav.support")}
             </Button>
           </Link>
+          <Link href="/about">
+            <Button variant="ghost" size="sm" className="text-xs sm:text-sm" data-testid="link-about">
+              {t("nav.about")}
+            </Button>
+          </Link>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

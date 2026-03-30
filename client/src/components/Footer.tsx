@@ -29,6 +29,11 @@ export default function Footer() {
                   {t("footer.support")}
                 </span>
               </Link>
+              <Link href="/about" data-testid="link-footer-about">
+                <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer">
+                  {t("footer.about")}
+                </span>
+              </Link>
               <Link href="/legal" data-testid="link-footer-legal">
                 <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer">
                   {t("footer.legal")}

@@ -19,7 +19,7 @@
     "test:connection": "node scripts/test-connection.js",
     "test:connection:env": "node scripts/test-connection-env.js",
     "seed:admin": "tsx server/db/seed-admin.ts",
-    "seed:brands": "tsx server/db/seed-brands.ts"
+    "seed:products": "tsx server/db/seed-products.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

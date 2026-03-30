@@ -784,31 +784,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           shippingAddressId: paymentIntent.metadata.shippingAddressId,
         });
 
-        // Vérifier si on a un shippingAddressId
-        const shippingAddressId = paymentIntent.metadata.shippingAddressId;
-        if (shippingAddressId) {
-          console.log('🔍 Fetching address from DB:', shippingAddressId);
-          // Récupérer l'adresse depuis la base de données
-          const savedAddress = await shippingAddressService.getAddressById(shippingAddressId, req.user!.userId);
-          console.log('✅ Address fetched:', savedAddress);
-          if (!savedAddress) {
-            return res.status(400).json({ error: "Shipping address not found" });
-          }
-          shippingAddress = {
-            firstName: savedAddress.firstName,
-            lastName: savedAddress.lastName,
-            address: savedAddress.address,
-            addressLine2: savedAddress.addressLine2,
-            city: savedAddress.city,
-            postalCode: savedAddress.postalCode,
-            country: savedAddress.country,
-          };
-          console.log('📍 Using saved address:', shippingAddress);
+        // Utiliser la nouvelle logique centralisée pour obtenir un ID d'adresse valide
+        let finalAddressId: string;
+        const metadataAddressId = paymentIntent.metadata.shippingAddressId;
+
+        if (metadataAddressId) {
+          console.log('🔍 Using existing address ID:', metadataAddressId);
+          finalAddressId = metadataAddressId;
         } else {
-          // Utiliser l'adresse depuis les metadata
-          shippingAddress = JSON.parse(paymentIntent.metadata.shippingAddress || "{}");
-          console.log('📍 Using metadata address:', shippingAddress);
+          console.log('🔍 Saving new address from checkout metadata');
+          const addrData = JSON.parse(paymentIntent.metadata.shippingAddress || "{}");
+          finalAddressId = await shippingAddressService.saveFromCheckout(req.user!.userId, addrData);
         }
+
+        // Récupérer les détails complets de l'adresse pour l'order record
+        const addrRecord = await shippingAddressService.getAddressById(finalAddressId, req.user!.userId);
+        shippingAddress = {
+          firstName: addrRecord.firstName,
+          lastName: addrRecord.lastName,
+          address: addrRecord.address,
+          addressLine2: addrRecord.addressLine2,
+          city: addrRecord.city,
+          postalCode: addrRecord.postalCode,
+          country: addrRecord.country,
+        };
+        paymentIntent.metadata.shippingAddressId = finalAddressId; // Mettre à jour pour la section suivante
+
       } catch (parseError) {
         return res.status(400).json({ error: "Invalid payment metadata" });
       }
@@ -846,37 +847,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Sauvegarder l'adresse pour la prochaine fois si c'était une nouvelle adresse
-      const shippingAddressId = paymentIntent.metadata.shippingAddressId;
-      if (!shippingAddressId && shippingAddress) {
-        try {
-          // Vérifier si cette adresse n'existe pas déjà
-          const existingAddresses = await shippingAddressService.getAddresses(req.user!.userId);
-          const addressExists = existingAddresses.some((addr: any) =>
-            addr.address === shippingAddress.address &&
-            addr.city === shippingAddress.city &&
-            addr.postalCode === shippingAddress.postalCode
-          );
+      // L'adresse a déjà été sauvegardée/mise à jour via saveFromCheckout plus haut
 
-          if (!addressExists) {
-            await shippingAddressService.createAddress({
-              userId: req.user!.userId,
-              firstName: shippingAddress.firstName,
-              lastName: shippingAddress.lastName,
-              address: shippingAddress.address,
-              addressLine2: shippingAddress.addressLine2 || null,
-              city: shippingAddress.city,
-              postalCode: shippingAddress.postalCode,
-              country: shippingAddress.country || "CH",
-              isDefault: existingAddresses.length === 0, // Première adresse = défaut
-            });
-            console.log('✅ Adresse sauvegardée pour la prochaine commande');
-          }
-        } catch (saveError) {
-          console.error('⚠️ Erreur sauvegarde adresse:', saveError);
-          // Ne pas bloquer la commande si la sauvegarde échoue
-        }
-      }
 
       res.json({
         success: true,
