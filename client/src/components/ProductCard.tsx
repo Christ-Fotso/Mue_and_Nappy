@@ -1,7 +1,6 @@
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star } from "lucide-react";
+import { Star, ShoppingCart, Eye } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Product } from "@shared/schema";
 
@@ -19,104 +18,173 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
   const { t, language } = useLanguage();
 
   const titleKey = `title${language.charAt(0).toUpperCase() + language.slice(1)}` as keyof Product;
-  const descKey = `description${language.charAt(0).toUpperCase() + language.slice(1)}` as keyof Product;
-  const altKey = `altText${language.charAt(0).toUpperCase() + language.slice(1)}` as keyof Product;
+  const altKey   = `altText${language.charAt(0).toUpperCase() + language.slice(1)}` as keyof Product;
 
-  const originalPrice = parseFloat(product.price);
-  const discountPercentage = product.discountPercentage || 0;
-  const discountedPrice = discountPercentage > 0 
-    ? originalPrice * (1 - discountPercentage / 100) 
-    : originalPrice;
+  const originalPrice   = parseFloat(product.price);
+  const discountPct     = product.discountPercentage || 0;
+  const discountedPrice = discountPct > 0 ? originalPrice * (1 - discountPct / 100) : originalPrice;
+  const isOutOfStock    = product.quantityInStock === 0;
 
   return (
-    <Card className="flex flex-col group hover-elevate" data-testid={`card-product-${product.id}`}>
-      <CardHeader className="p-0 relative overflow-hidden cursor-pointer" onClick={onClick}>
-        {discountPercentage > 0 && (
-          <Badge 
-            className="absolute top-2 right-2 z-10 bg-red-500 text-white hover:bg-red-600 text-xs"
-            data-testid={`badge-discount-${product.id}`}
-          >
-            -{discountPercentage}%
-          </Badge>
+    <article
+      className="card-product-hover group flex flex-col bg-card rounded-xl overflow-hidden cursor-pointer"
+      style={{ boxShadow: "0 1px 4px hsl(38 20% 0% / 0.06)" }}
+      onClick={onClick}
+      data-testid={`card-product-${product.id}`}
+    >
+      {/* ── Image area — ratio carré 1:1 ─────────────────── */}
+      <div
+        className="relative overflow-hidden bg-muted"
+        style={{ paddingTop: "100%" }}
+      >
+        {/* Badge remise — pill élégant */}
+        {discountPct > 0 && (
+          <div className="absolute top-3 left-3 z-10">
+            <span
+              className="inline-flex items-center text-[11px] font-semibold tracking-wide px-2.5 py-1 rounded-full bg-foreground text-background"
+              data-testid={`badge-discount-${product.id}`}
+            >
+              -{discountPct}%
+            </span>
+          </div>
         )}
+
+        {/* Badge épuisé */}
+        {isOutOfStock && (
+          <div className="absolute top-3 left-3 z-10">
+            <Badge variant="secondary" className="text-[11px] px-2 py-0.5">
+              Épuisé
+            </Badge>
+          </div>
+        )}
+
+        {/* Badge marque */}
+        {product.brandName && (
+          <div className="absolute top-3 right-3 z-10">
+            <Badge
+              variant="outline"
+              className="text-[10px] px-2 py-0.5 bg-background/80 backdrop-blur-sm border-border/60"
+              data-testid={`badge-brand-${product.id}`}
+            >
+              {product.brandName}
+            </Badge>
+          </div>
+        )}
+
+        {/* Image principale */}
         <img
           src={product.imageUrl1}
           alt={product[altKey] as string}
-          className="w-full h-40 object-cover rounded-t-md transition-opacity duration-300 group-hover:opacity-0"
+          className="absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover:scale-105 group-hover:opacity-0"
           data-testid={`img-product-${product.id}`}
+          loading="lazy"
         />
-        <img
-          src={product.imageUrl2}
-          alt={product[altKey] as string}
-          className="w-full h-40 object-cover rounded-t-md absolute top-0 left-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          data-testid={`img-product-hover-${product.id}`}
-        />
-      </CardHeader>
-      <CardContent className="flex-1 p-4">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <CardTitle className="text-base font-bold cursor-pointer flex-1" onClick={onClick} data-testid={`text-product-title-${product.id}`}>
-            {product[titleKey] as string}
-          </CardTitle>
-          {product.brandName && (
-            <Badge variant="secondary" className="text-xs shrink-0" data-testid={`badge-brand-${product.id}`}>
-              {product.brandName}
-            </Badge>
+
+        {/* Image hover */}
+        {product.imageUrl2 && (
+          <img
+            src={product.imageUrl2}
+            alt={product[altKey] as string}
+            className="absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105"
+            data-testid={`img-product-hover-${product.id}`}
+            loading="lazy"
+          />
+        )}
+
+        {/* Slide-up overlay actions */}
+        <div
+          className="absolute inset-x-0 bottom-0 flex gap-2 p-3 translate-y-full transition-transform duration-300 ease-out group-hover:translate-y-0 bg-gradient-to-t from-black/65 via-black/30 to-transparent pt-10"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Voir */}
+          <Button
+            size="sm"
+            variant="outline"
+            className="flex-1 h-9 text-xs bg-white/15 border-white/35 text-white hover:bg-white/25 backdrop-blur-sm"
+            onClick={(e) => { e.stopPropagation(); onClick?.(); }}
+            data-testid={`button-view-${product.id}`}
+          >
+            <Eye className="w-3.5 h-3.5 mr-1.5" />
+            Voir
+          </Button>
+
+          {/* Ajouter au panier */}
+          <Button
+            size="sm"
+            className={`flex-1 h-9 text-xs transition-colors ${
+              isOutOfStock
+                ? "bg-muted text-muted-foreground cursor-not-allowed"
+                : "bg-primary hover:bg-primary/90 text-primary-foreground"
+            }`}
+            disabled={isOutOfStock}
+            onClick={(e) => { e.stopPropagation(); onAddToCart?.(); }}
+            data-testid={`button-add-to-cart-${product.id}`}
+          >
+            <ShoppingCart className="w-3.5 h-3.5 mr-1.5" />
+            {isOutOfStock ? t("products.outOfStock") : t("products.addToCart")}
+          </Button>
+        </div>
+      </div>
+
+      {/* ── Info produit ─────────────────────────────────── */}
+      <div className="flex flex-col flex-1 px-4 pt-4 pb-4">
+        {/* Rating */}
+        <div
+          className="flex items-center gap-1.5 mb-2"
+          data-testid={`text-product-rating-${product.id}`}
+        >
+          <div className="flex items-center gap-0.5">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star
+                key={star}
+                className={`w-3 h-3 ${
+                  star <= Math.round(product.ratingAverage)
+                    ? "fill-primary text-primary"
+                    : "fill-muted text-muted"
+                }`}
+              />
+            ))}
+          </div>
+          <span className="text-[11px] text-muted-foreground">
+            {product.ratingCount > 0
+              ? `${product.ratingAverage.toFixed(1)} (${product.ratingCount})`
+              : t("products.noReviews")
+            }
+          </span>
+        </div>
+
+        {/* Title */}
+        <h3
+          className="font-serif text-sm md:text-[15px] font-semibold leading-snug mb-3 hover:text-primary transition-colors line-clamp-2 flex-1"
+          data-testid={`text-product-title-${product.id}`}
+        >
+          {product[titleKey] as string}
+        </h3>
+
+        {/* Price */}
+        <div data-testid={`text-product-price-${product.id}`}>
+          {discountPct > 0 ? (
+            <div className="flex items-baseline gap-2">
+              <span
+                className="text-base font-semibold text-primary"
+                data-testid={`text-product-price-discounted-${product.id}`}
+              >
+                CHF {discountedPrice.toFixed(2)}
+              </span>
+              <span
+                className="text-xs text-muted-foreground line-through"
+                data-testid={`text-product-price-original-${product.id}`}
+              >
+                CHF {originalPrice.toFixed(2)}
+              </span>
+            </div>
+          ) : (
+            <span className="text-base font-semibold text-foreground">
+              CHF {originalPrice.toFixed(2)}
+            </span>
           )}
         </div>
-        <CardDescription className="line-clamp-2 mb-3 text-xs" data-testid={`text-product-desc-${product.id}`}>
-          {product[descKey] as string}
-        </CardDescription>
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5" data-testid={`text-product-rating-${product.id}`}>
-            <div className="flex items-center gap-0.5">
-              {[1, 2, 3, 4, 5].map((starIndex) => (
-                <Star
-                  key={starIndex}
-                  className={`w-3 h-3 ${
-                    starIndex <= Math.round(product.ratingAverage)
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "fill-gray-200 text-gray-200 dark:fill-gray-700 dark:text-gray-700"
-                  }`}
-                />
-              ))}
-            </div>
-            {product.ratingCount > 0 ? (
-              <span className="text-xs text-muted-foreground">
-                {product.ratingAverage.toFixed(1)} ({product.ratingCount})
-              </span>
-            ) : (
-              <span className="text-xs text-muted-foreground">{t("products.noReviews")}</span>
-            )}
-          </div>
-          <div>
-            {discountPercentage > 0 ? (
-              <div className="flex items-center gap-1.5">
-                <p className="text-sm text-muted-foreground line-through" data-testid={`text-product-price-original-${product.id}`}>
-                  CHF {originalPrice.toFixed(2)}
-                </p>
-                <p className="text-lg font-bold text-red-500" data-testid={`text-product-price-${product.id}`}>
-                  CHF {discountedPrice.toFixed(2)}
-                </p>
-              </div>
-            ) : (
-              <p className="text-lg font-bold" data-testid={`text-product-price-${product.id}`}>
-                CHF {originalPrice.toFixed(2)}
-              </p>
-            )}
-          </div>
-        </div>
-      </CardContent>
-      <CardFooter className="p-4 pt-0">
-        <Button
-          size="sm"
-          className="w-full"
-          disabled={product.quantityInStock === 0}
-          onClick={onAddToCart}
-          data-testid={`button-add-to-cart-${product.id}`}
-        >
-          {product.quantityInStock === 0 ? t("products.outOfStock") : t("products.addToCart")}
-        </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   );
 }

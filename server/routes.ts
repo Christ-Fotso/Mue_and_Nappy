@@ -348,6 +348,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ── Upload d'images produit ───────────────────────────────
+  // Accepte jusqu'à 2 fichiers : image1 (principale) + image2 (hover)
+  app.post(
+    "/api/upload",
+    authenticate,
+    requireAdmin,
+    uploadRateLimiter,
+    upload.fields([
+      { name: "image1", maxCount: 1 },
+      { name: "image2", maxCount: 1 },
+    ]),
+    async (req: AuthRequest, res) => {
+      try {
+        const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+        if (!files || Object.keys(files).length === 0) {
+          return res.status(400).json({ error: "Aucun fichier reçu" });
+        }
+
+        const allowedMimes = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"];
+
+        // Valider chaque fichier uploadé
+        const allFiles = [
+          ...(files["image1"] || []),
+          ...(files["image2"] || []),
+        ];
+        for (const file of allFiles) {
+          if (!allowedMimes.includes(file.mimetype)) {
+            fs.unlink(file.path, () => {});
+            return res.status(400).json({
+              error: "Type de fichier non autorisé. Utilisez JPEG, PNG, GIF ou WebP.",
+            });
+          }
+        }
+
+        const baseUrl = `${req.protocol}://${req.get("host")}`;
+        const result: { imageUrl1?: string; imageUrl2?: string } = {};
+
+        if (files["image1"]?.[0]) {
+          result.imageUrl1 = `${baseUrl}/uploads/${files["image1"][0].filename}`;
+        }
+        if (files["image2"]?.[0]) {
+          result.imageUrl2 = `${baseUrl}/uploads/${files["image2"][0].filename}`;
+        }
+
+        res.json(result);
+      } catch (error: any) {
+        res.status(500).json({ error: error.message || "Erreur lors de l'upload" });
+      }
+    }
+  );
+
   app.post("/api/products", authenticate, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const data = insertProductSchema.parse(req.body);

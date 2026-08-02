@@ -1,62 +1,169 @@
 import { Link } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Instagram, Mail, Phone, MapPin, Facebook } from "lucide-react";
+
+const footerLinks = {
+  boutique: [
+    { href: "/products", label: "Tous les produits" },
+    { href: "/products?cat=visage", label: "Soins visage" },
+    { href: "/products?cat=cheveux", label: "Soins cheveux" },
+    { href: "/products?cat=serums", label: "Sérums & huiles" },
+    { href: "/products?cat=corps", label: "Soins corps" },
+  ],
+  support: [
+    { href: "/support", label: "FAQ" },
+    { href: "/my-orders", label: "Suivre ma commande" },
+    { href: "/support#livraison", label: "Livraison" },
+    { href: "/support#retours", label: "Retours" },
+    { href: "/about", label: "À propos" },
+  ],
+  legal: [
+    { href: "/legal", label: "Mentions légales" },
+    { href: "/legal#cgv", label: "CGV" },
+    { href: "/legal#confidentialite", label: "Confidentialité" },
+    { href: "/legal#cookies", label: "Cookies" },
+  ],
+};
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { t } = useLanguage();
 
   return (
-    <footer className="bg-card border-t mt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div>
-            <h3 className="font-serif text-2xl font-bold mb-4">Nappy & Müe</h3>
-            <p className="text-muted-foreground text-sm">
-              {t("footer.tagline")}
+    <footer className="bg-background border-t border-border" aria-label="Pied de page">
+
+      {/* ── Main footer grid ─────────────────────────────── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-8">
+
+          {/* Col 1 — Brand + socials */}
+          <div className="col-span-2 md:col-span-1 pr-4">
+            {/* Logo */}
+            <div className="mb-5">
+              <p className="text-[9px] tracking-[0.4em] uppercase text-muted-foreground mb-1">Müe &amp; Nappy</p>
+              <h3 className="font-serif text-2xl font-medium text-foreground leading-tight">Beauty Shop</h3>
+              <div className="mt-3 h-[1.5px] bg-gradient-to-r from-primary/80 to-transparent" style={{ width: "48px" }} />
+            </div>
+
+            <p className="text-muted-foreground text-sm font-light leading-relaxed mb-6">
+              Marque suisse spécialisée en soins naturels artisanaux pour peaux foncées, mixtes et cheveux texturés.
             </p>
+
+            {/* Socials */}
+            <div className="flex items-center gap-2">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-colors"
+                aria-label="Instagram"
+              >
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-colors"
+                aria-label="Facebook"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
+              <a
+                href="mailto:contact@mue.ch"
+                className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-colors"
+                aria-label="Email"
+              >
+                <Mail className="w-4 h-4" />
+              </a>
+            </div>
           </div>
 
+          {/* Col 2 — Boutique */}
           <div>
-            <h4 className="font-semibold mb-4">{t("footer.quickLinks")}</h4>
-            <nav className="flex flex-col gap-2">
-              <Link href="/products" data-testid="link-footer-products">
-                <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  {t("footer.products")}
-                </span>
-              </Link>
-              <Link href="/support" data-testid="link-footer-support">
-                <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  {t("footer.support")}
-                </span>
-              </Link>
-              <Link href="/about" data-testid="link-footer-about">
-                <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  {t("footer.about")}
-                </span>
-              </Link>
-              <Link href="/legal" data-testid="link-footer-legal">
-                <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer">
-                  {t("footer.legal")}
-                </span>
-              </Link>
+            <h4 className="text-[10px] tracking-[0.3em] uppercase text-foreground font-semibold mb-5">
+              Boutique
+            </h4>
+            <nav className="flex flex-col gap-3">
+              {footerLinks.boutique.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer font-light">
+                    {link.label}
+                  </span>
+                </Link>
+              ))}
             </nav>
           </div>
 
+          {/* Col 3 — Support */}
           <div>
-            <h4 className="font-semibold mb-4">{t("footer.contact")}</h4>
-            <p className="text-sm text-muted-foreground mb-2">
-              {t("footer.email")}: contact@mue.ch
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {t("footer.phone")}: +41 22 XXX XX XX
-            </p>
+            <h4 className="text-[10px] tracking-[0.3em] uppercase text-foreground font-semibold mb-5">
+              Support
+            </h4>
+            <nav className="flex flex-col gap-3">
+              {footerLinks.support.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer font-light">
+                    {link.label}
+                  </span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* Col 4 — Légal + Contact */}
+          <div>
+            <h4 className="text-[10px] tracking-[0.3em] uppercase text-foreground font-semibold mb-5">
+              Légal
+            </h4>
+            <nav className="flex flex-col gap-3 mb-8">
+              {footerLinks.legal.map((link) => (
+                <Link key={link.href} href={link.href}>
+                  <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer font-light">
+                    {link.label}
+                  </span>
+                </Link>
+              ))}
+            </nav>
+
+            {/* Contact rapide */}
+            <h4 className="text-[10px] tracking-[0.3em] uppercase text-foreground font-semibold mb-4">
+              Contact
+            </h4>
+            <div className="flex flex-col gap-2.5">
+              <a
+                href="mailto:contact@mue.ch"
+                className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-sm font-light">contact@mue.ch</span>
+              </a>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-sm font-light">Suisse 🇨🇭</span>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
-        <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-          <p data-testid="text-copyright">
-            © {currentYear} Nappy & Müe. {t("footer.copyright")}
+      {/* ── Bottom bar ───────────────────────────────────── */}
+      <div className="border-t border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-muted-foreground text-xs font-light" data-testid="text-copyright">
+            © {currentYear} Müe &amp; Nappy. {t("footer.copyright")}
           </p>
+
+          {/* Moyens de paiement */}
+          <div className="flex items-center gap-2 text-muted-foreground/60 text-[10px] tracking-wider uppercase">
+            <span>Visa</span>
+            <span>·</span>
+            <span>Mastercard</span>
+            <span>·</span>
+            <span>Twint</span>
+            <span>·</span>
+            <span>PayPal</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -27,6 +27,8 @@ import Checkout from "@/pages/Checkout";
 import CheckoutSuccess from "@/pages/CheckoutSuccess";
 import MyOrders from "@/pages/MyOrders";
 import NotFound from "@/pages/not-found";
+import Testimonials from "@/pages/Testimonials";
+import TestimonialSubmit from "@/pages/TestimonialSubmit";
 
 function GlobalCart() {
   const { cartItems, cartOpen, setCartOpen, updateQuantity, removeItem } = useCart();
@@ -71,6 +73,8 @@ function Router() {
         <Route path="/checkout" component={Checkout} />
         <Route path="/checkout-success" component={CheckoutSuccess} />
         <Route path="/my-orders" component={MyOrders} />
+        <Route path="/testimonials" component={Testimonials} />
+        <Route path="/testimonials/submit" component={TestimonialSubmit} />
         <Route component={NotFound} />
       </Switch>
       <GlobalCart />
