@@ -6,6 +6,9 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    ports:
+      # On expose la DB uniquement en local sur le VPS (sécurité) sur le port 5434 par défaut
+      - "127.0.0.1:${DB_PORT:-5434}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +23,7 @@ services:
     image: ${DOCKERHUB_USERNAME:-christfotso}/mue-nappy-app:latest
     restart: unless-stopped
     ports:
-      - "${PORT:-5000}:5000"
+      - "${PORT:-5002}:5000"
     env_file:
       - .env
     depends_on:
