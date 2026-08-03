@@ -39,20 +39,9 @@ jobs:
           username: ${{ secrets.SERVER_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            # Allez dans le dossier où se trouvent votre docker-compose.yml et votre .env
-            cd /home/${{ secrets.SERVER_USERNAME }}/muenappy || exit 1
-            
-            # Définissez le nom d'utilisateur Docker Hub pour le docker-compose
+            cd ~/muenappy || cd /home/${{ secrets.SERVER_USERNAME }}/muenappy || exit 1
             export DOCKERHUB_USERNAME=${{ secrets.DOCKERHUB_USERNAME }}
-            
-            # Connexion à Docker Hub sur le VPS pour pouvoir récupérer l'image
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-            
-            # Télécharge la nouvelle image
             docker compose -f docker-compose.yml pull
-            
-            # Redémarre l'application avec la nouvelle image
             docker compose -f docker-compose.yml up -d
-            
-            # Nettoie les images Docker inutilisées pour libérer de l'espace
             docker image prune -f
