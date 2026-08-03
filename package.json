@@ -105,7 +105,8 @@
     "xss-clean": "^0.1.4",
     "zod": "^3.24.2",
     "zod-validation-error": "^3.4.0",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "vite": "^5.4.20"
   },
   "devDependencies": {
     "@replit/vite-plugin-cartographer": "^0.4.2",
@@ -132,8 +133,7 @@
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.20.5",
-    "typescript": "5.6.3",
-    "vite": "^5.4.20"
+    "typescript": "5.6.3"
   },
   "optionalDependencies": {
     "bufferutil": "^4.0.8"
