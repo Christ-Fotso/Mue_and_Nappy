@@ -1,3 +1,4 @@
+// Triggering deployment pipeline for production Clerk & Stripe configuration
 import "dotenv/config";
 import { loadDockerSecrets, validateRequiredSecrets } from "./utils/secrets";
 import { clerkMiddleware } from "@clerk/express";
