@@ -41,6 +41,11 @@ async function start() {
   }));
   app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
+  // Support both VITE_CLERK_PUBLISHABLE_KEY and CLERK_PUBLISHABLE_KEY for Clerk SDK
+  if (!process.env.CLERK_PUBLISHABLE_KEY && process.env.VITE_CLERK_PUBLISHABLE_KEY) {
+    process.env.CLERK_PUBLISHABLE_KEY = process.env.VITE_CLERK_PUBLISHABLE_KEY;
+  }
+
   // Add Clerk middleware
   app.use(clerkMiddleware());
 
