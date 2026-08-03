@@ -14,7 +14,7 @@ validateRequiredSecrets();
 async function start() {
   const express = (await import("express")).default;
   const { registerRoutes } = await import("./routes");
-  const { setupVite, serveStatic, log } = await import("./vite");
+  const { serveStatic, log } = await import("./static");
   const {
       helmetConfig,
       globalRateLimiter,
@@ -95,6 +95,7 @@ async function start() {
   });
 
   if (app.get("env") === "development") {
+      const { setupVite } = await import("./vite");
       await setupVite(app, server);
   } else {
       serveStatic(app);
