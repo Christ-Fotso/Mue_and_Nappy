@@ -32,19 +32,6 @@ jobs:
     needs: build-and-push
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Copy docker-compose config to VPS
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_IP }}
-          username: ${{ secrets.SERVER_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "docker-compose.prod.yml"
-          target: "/home/${{ secrets.SERVER_USERNAME }}/muenappy"
-          strip_components: 0
-
       - name: Deploy to VPS via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -52,10 +39,53 @@ jobs:
           username: ${{ secrets.SERVER_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd ~/muenappy || cd /home/${{ secrets.SERVER_USERNAME }}/muenappy || exit 1
-            cp -f docker-compose.prod.yml docker-compose.yml
+            mkdir -p ~/muenappy
+            cd ~/muenappy
+
+            cat << 'EOF' > docker-compose.yml
+            version: '3.8'
+
+            services:
+              postgres:
+                image: postgres:15-alpine
+                restart: unless-stopped
+                env_file:
+                  - .env
+                ports:
+                  - "127.0.0.1:5434:5432"
+                volumes:
+                  - postgres_data:/var/lib/postgresql/data
+                healthcheck:
+                  test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-beaute} -d ${POSTGRES_DB:-beaute_suisse}" ]
+                  interval: 10s
+                  timeout: 5s
+                  retries: 5
+                networks:
+                  - backend
+
+              app:
+                image: christfotso/mue-nappy-app:latest
+                restart: unless-stopped
+                ports:
+                  - "5002:5000"
+                env_file:
+                  - .env
+                depends_on:
+                  postgres:
+                    condition: service_healthy
+                networks:
+                  - backend
+
+            volumes:
+              postgres_data:
+
+            networks:
+              backend:
+                driver: bridge
+            EOF
+
             export DOCKERHUB_USERNAME=${{ secrets.DOCKERHUB_USERNAME }}
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-            docker compose -f docker-compose.yml pull
-            docker compose -f docker-compose.yml up -d
+            docker compose pull
+            docker compose up -d
             docker image prune -f
