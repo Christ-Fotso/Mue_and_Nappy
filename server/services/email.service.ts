@@ -132,7 +132,7 @@ class EmailService {
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #333;">Merci pour votre commande !</h2>
-          <p>Bonjour ${user.username},</p>
+          <p>Bonjour ${user.name},</p>
           <p>Nous avons bien reçu votre commande et nous vous en remercions.</p>
           
           <div style="background-color: #f5f5f5; padding: 20px; border-radius: 5px; margin: 20px 0;">
@@ -142,11 +142,13 @@ class EmailService {
             <p><strong>Statut :</strong> ${this.getStatusLabel(order.status)}</p>
           </div>
 
-          ${order.shippingAddress ? `
+          ${order.address ? `
           <div style="margin: 20px 0;">
             <h3>Adresse de livraison</h3>
             <p>
-              ${order.shippingAddress}<br>
+              ${order.firstName} ${order.lastName}<br>
+              ${order.address}<br>
+              ${order.city}, ${order.postalCode}
             </p>
           </div>
           ` : ''}
@@ -198,7 +200,7 @@ class EmailService {
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #333;">Mise à jour de votre commande</h2>
-          <p>Bonjour ${user.username},</p>
+          <p>Bonjour ${user.name},</p>
           <p>Votre commande #${order.id.substring(0, 8)} a été mise à jour.</p>
           
           <div style="background-color: #f5f5f5; padding: 20px; border-radius: 5px; margin: 20px 0;">

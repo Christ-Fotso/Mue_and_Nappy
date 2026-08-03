@@ -3,8 +3,6 @@ import { products, reviews, brands, type Product, type InsertProduct } from "@sh
 import { eq, or, ilike, sql, avg, count } from "drizzle-orm";
 
 export interface ProductWithReviews extends Product {
-  ratingAverage: number;
-  ratingCount: number;
   brandName: string | null;
 }
 
@@ -35,19 +33,17 @@ export class ProductRepository {
         altTextDe: products.altTextDe,
         altTextEn: products.altTextEn,
         createdAt: products.createdAt,
-        ratingAverage: sql<number>`COALESCE(ROUND(AVG(${reviews.rating})::numeric, 1), 0)`,
-        ratingCount: sql<number>`COALESCE(COUNT(${reviews.id}), 0)`,
+        averageRating: products.averageRating,
+        reviewCount: products.reviewCount,
+        orderCount: products.orderCount,
       })
       .from(products)
       .leftJoin(brands, eq(products.brandId, brands.id))
-      .leftJoin(reviews, eq(reviews.productId, products.id))
-      .groupBy(products.id, brands.id, brands.name)
       .orderBy(sql`${products.createdAt} DESC`);
 
     return result.map((row) => ({
       ...row,
-      ratingAverage: Number(row.ratingAverage),
-      ratingCount: Number(row.ratingCount),
+      averageRating: row.averageRating?.toString() || "0",
     }));
   }
 
@@ -79,12 +75,12 @@ export class ProductRepository {
         altTextDe: products.altTextDe,
         altTextEn: products.altTextEn,
         createdAt: products.createdAt,
-        ratingAverage: sql<number>`COALESCE(ROUND(AVG(${reviews.rating})::numeric, 1), 0)`,
-        ratingCount: sql<number>`COALESCE(COUNT(${reviews.id}), 0)`,
+        averageRating: products.averageRating,
+        reviewCount: products.reviewCount,
+        orderCount: products.orderCount,
       })
       .from(products)
       .leftJoin(brands, eq(products.brandId, brands.id))
-      .leftJoin(reviews, eq(reviews.productId, products.id))
       .where(
         or(
           ilike(products.titleFr, searchTerm),
@@ -94,13 +90,11 @@ export class ProductRepository {
           ilike(products.descriptionDe, searchTerm),
           ilike(products.descriptionEn, searchTerm)
         )
-      )
-      .groupBy(products.id, brands.id, brands.name);
+      );
 
     return result.map((row) => ({
       ...row,
-      ratingAverage: Number(row.ratingAverage),
-      ratingCount: Number(row.ratingCount),
+      averageRating: row.averageRating?.toString() || "0",
     }));
   }
 
@@ -114,8 +108,8 @@ export class ProductRepository {
   }
 
   async delete(id: string): Promise<boolean> {
-    const result = await db.delete(products).where(eq(products.id, id));
-    return (result.rowCount ?? 0) > 0;
+    const result = await db.delete(products).where(eq(products.id, id)).returning({ id: products.id });
+    return result.length > 0;
   }
 
   async updateStock(id: string, quantity: number): Promise<Product | undefined> {

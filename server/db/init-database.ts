@@ -13,8 +13,8 @@ export async function initializeDatabase() {
     console.log('🚀 Initialisation de la base de données...\n');
 
     const client = new Client({
-        connectionString: DATABASE_URL,
-        ssl: DATABASE_URL.includes('render.com') ? { rejectUnauthorized: false } : undefined,
+        connectionString: DATABASE_URL as string,
+        ssl: (DATABASE_URL as string).includes('render.com') ? { rejectUnauthorized: false } : undefined,
     });
 
     try {
@@ -237,7 +237,7 @@ export async function initializeDatabase() {
         console.log('\n✅ Base de données initialisée avec succès !');
         await client.end();
 
-    } catch (error) {
+    } catch (error: any) {
         console.error('❌ Erreur initialisation:', error.message);
         await client.end();
         throw error;

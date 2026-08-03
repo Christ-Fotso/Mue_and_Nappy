@@ -22,6 +22,8 @@
     "seed:products": "tsx server/db/seed-products.ts"
   },
   "dependencies": {
+    "@clerk/clerk-react": "^5.61.9",
+    "@clerk/express": "^2.1.49",
     "@hookform/resolvers": "^3.10.0",
     "@jridgewell/trace-mapping": "^0.3.25",
     "@neondatabase/serverless": "^0.10.4",

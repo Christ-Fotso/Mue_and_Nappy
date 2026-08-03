@@ -43,7 +43,7 @@ export class OrderService {
   async createOrder(data: CreateOrderData): Promise<Order> {
     return await db.transaction(async (tx) => {
       let subtotal = 0;
-      const validatedItems: Array<{ productId: string; quantity: number; price: number }> = [];
+      const validatedItems: Array<{ productId: string; quantity: number; price: number; brandId: string | null }> = [];
 
       for (const item of data.items) {
         const product = await this.productRepository.findById(item.productId);
@@ -62,7 +62,7 @@ export class OrderService {
         }
 
         subtotal += price * item.quantity;
-        validatedItems.push({ productId: item.productId, quantity: item.quantity, price });
+        validatedItems.push({ productId: item.productId, quantity: item.quantity, price, brandId: product.brandId });
       }
 
       let discountAmount = 0;
@@ -70,7 +70,7 @@ export class OrderService {
 
       if (data.discountCode) {
         const discount = await this.discountService.validateCode(data.discountCode, data.userId);
-        discountAmount = await this.discountService.calculateDiscount(subtotal, discount);
+        discountAmount = await this.discountService.calculateDiscount(subtotal, discount, validatedItems);
         discountCodeId = discount.id;
       }
 

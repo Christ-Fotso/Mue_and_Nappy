@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { discountCodes, type DiscountCode, type InsertDiscountCode } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 
 export class DiscountRepository {
   async create(data: InsertDiscountCode): Promise<DiscountCode> {
@@ -29,10 +29,10 @@ export class DiscountRepository {
     });
   }
 
-  async markAsUsed(id: string, userId: string): Promise<DiscountCode | undefined> {
+  async markAsUsed(id: string): Promise<DiscountCode | undefined> {
     const [updated] = await db
       .update(discountCodes)
-      .set({ usedBy: userId })
+      .set({ currentUses: sql`${discountCodes.currentUses} + 1` })
       .where(eq(discountCodes.id, id))
       .returning();
     return updated;
@@ -48,7 +48,7 @@ export class DiscountRepository {
   }
 
   async delete(id: string): Promise<boolean> {
-    const result = await db.delete(discountCodes).where(eq(discountCodes.id, id));
-    return (result.rowCount ?? 0) > 0;
+    const result = await db.delete(discountCodes).where(eq(discountCodes.id, id)).returning({ id: discountCodes.id });
+    return result.length > 0;
   }
 }

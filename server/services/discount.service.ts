@@ -15,24 +15,39 @@ export class DiscountService {
       throw new Error("Invalid discount code");
     }
 
-    if (discount.isSingleUse && discount.usedBy) {
-      throw new Error("Discount code already used");
+    if (discount.maxUses !== null && discount.currentUses >= discount.maxUses) {
+      throw new Error("Ce code promo a atteint sa limite d'utilisation");
     }
 
     return discount;
   }
 
-  async calculateDiscount(subtotal: number, discountCode: DiscountCode): Promise<number> {
+  async calculateDiscount(
+    subtotal: number, 
+    discountCode: DiscountCode,
+    items?: Array<{ price: number; quantity: number; brandId?: string | null }>
+  ): Promise<number> {
+    let applicableSubtotal = subtotal;
+
+    if (discountCode.applicableTo === "BRAND" && discountCode.applicableBrandId && items) {
+      applicableSubtotal = items.reduce((sum, item) => {
+        if (item.brandId === discountCode.applicableBrandId) {
+          return sum + (item.price * item.quantity);
+        }
+        return sum;
+      }, 0);
+    }
+
     if (discountCode.type === "PERCENTAGE") {
       const percentage = parseFloat(discountCode.value);
-      return (subtotal * percentage) / 100;
+      return (applicableSubtotal * percentage) / 100;
     } else {
-      return Math.min(parseFloat(discountCode.value), subtotal);
+      return Math.min(parseFloat(discountCode.value), applicableSubtotal);
     }
   }
 
   async markAsUsed(codeId: string, userId: string): Promise<void> {
-    await this.discountRepository.markAsUsed(codeId, userId);
+    await this.discountRepository.markAsUsed(codeId);
   }
 
   async getAllCodes(): Promise<DiscountCode[]> {

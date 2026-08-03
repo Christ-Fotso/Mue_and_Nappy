@@ -81,8 +81,9 @@ export class ShippingAddressRepository {
                     eq(shippingAddresses.id, id),
                     eq(shippingAddresses.userId, userId)
                 )
-            );
-        return result.rowCount !== null && result.rowCount > 0;
+            )
+            .returning({ id: shippingAddresses.id });
+        return result.length > 0;
     }
 
     async setAsDefault(id: string, userId: string): Promise<ShippingAddress | undefined> {

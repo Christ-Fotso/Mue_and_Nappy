@@ -1,6 +1,6 @@
 import { ReviewRepository } from "../repositories/review.repository";
 import { ProductRepository } from "../repositories/product.repository";
-import { type InsertReview } from "@shared/schema";
+import { type ApiInsertReview } from "@shared/schema";
 
 export class ReviewService {
   constructor(
@@ -8,18 +8,15 @@ export class ReviewService {
     private productRepo: ProductRepository
   ) { }
 
-  async createReview(userId: string, data: InsertReview) {
+  async createReview(userId: string, data: ApiInsertReview) {
     // Vérifier si l'utilisateur a déjà noté ce produit
     const existingReview = await this.reviewRepo.findByUserAndProduct(userId, data.productId);
     if (existingReview) {
       throw new Error("You have already reviewed this product");
     }
 
-    // Vérifier si l'utilisateur a reçu ce produit (status DELIVERED)
-    const hasReceivedProduct = await this.reviewRepo.userHasReceivedProduct(userId, data.productId);
-    if (!hasReceivedProduct) {
-      throw new Error("You can only review products you have received");
-    }
+    // Retrait de la vérification hasReceivedProduct pour autoriser
+    // les clientes du bouche-à-oreille à laisser des avis sans commande.
 
     // Créer le review
     const review = await this.reviewRepo.create({
@@ -41,6 +38,10 @@ export class ReviewService {
       reviews,
       stats,
     };
+  }
+
+  async getRecentReviews(limit = 10) {
+    return await this.reviewRepo.getRecentReviews(limit);
   }
 
   async deleteReview(reviewId: string, userId: string) {
@@ -80,7 +81,6 @@ export class ReviewService {
       return false;
     }
 
-    // Vérifier si le produit a été reçu
-    return await this.reviewRepo.userHasReceivedProduct(userId, productId);
+    return true;
   }
 }

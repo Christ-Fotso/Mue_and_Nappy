@@ -41,7 +41,9 @@ const createDiscountSchema = z.object({
   code: z.string().min(3, "Le code doit contenir au moins 3 caractères").toUpperCase(),
   type: z.enum(["PERCENTAGE", "FIXED"]),
   value: z.coerce.number().positive("La valeur doit être positive"),
-  isSingleUse: z.boolean().default(false),
+  maxUses: z.coerce.number().min(1, "Minimum 1").optional().or(z.literal("")),
+  applicableTo: z.enum(["ALL", "BRAND"]),
+  applicableBrandId: z.string().optional(),
   isActive: z.boolean().default(true),
 });
 
@@ -52,10 +54,17 @@ interface DiscountCode {
   code: string;
   type: string;
   value: string;
-  isSingleUse: boolean;
+  maxUses: number | null;
+  currentUses: number;
+  applicableTo: string;
+  applicableBrandId: string | null;
   isActive: boolean;
-  usedBy: string | null;
   createdAt: string;
+}
+
+interface Brand {
+  id: string;
+  name: string;
 }
 
 export default function DiscountManagement() {
@@ -72,13 +81,20 @@ export default function DiscountManagement() {
     enabled: isAuthorized,
   });
 
+  const { data: brands = [] } = useQuery<Brand[]>({
+    queryKey: ["/api/brands"],
+    enabled: isAuthorized,
+  });
+
   const form = useForm<CreateDiscountForm>({
     resolver: zodResolver(createDiscountSchema),
     defaultValues: {
       code: "",
       type: "PERCENTAGE",
       value: 0,
-      isSingleUse: false,
+      maxUses: "",
+      applicableTo: "ALL",
+      applicableBrandId: "",
       isActive: true,
     },
   });
@@ -88,6 +104,8 @@ export default function DiscountManagement() {
       const payload = {
         ...data,
         value: data.value.toString(),
+        maxUses: data.maxUses === "" ? null : data.maxUses,
+        applicableBrandId: data.applicableTo === "ALL" ? null : data.applicableBrandId,
       };
       await apiRequest("POST", "/api/discount", payload);
     },
@@ -121,6 +139,8 @@ export default function DiscountManagement() {
       const payload = {
         ...data,
         value: data.value.toString(),
+        maxUses: data.maxUses === "" ? null : data.maxUses,
+        applicableBrandId: data.applicableTo === "ALL" ? null : data.applicableBrandId,
       };
       await apiRequest("PUT", `/api/discount/${id}`, payload);
     },
@@ -153,7 +173,9 @@ export default function DiscountManagement() {
       code: discount.code,
       type: discount.type as "PERCENTAGE" | "FIXED",
       value: parseFloat(discount.value),
-      isSingleUse: discount.isSingleUse,
+      maxUses: discount.maxUses || "",
+      applicableTo: discount.applicableTo as "ALL" | "BRAND",
+      applicableBrandId: discount.applicableBrandId || "",
       isActive: discount.isActive,
     });
     setShowForm(true);
@@ -279,25 +301,79 @@ export default function DiscountManagement() {
 
                   <FormField
                     control={form.control}
-                    name="isSingleUse"
+                    name="maxUses"
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-md border p-4">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-base">Usage Unique</FormLabel>
-                          <FormDescription>
-                            Le code ne pourra être utilisé qu'une seule fois
-                          </FormDescription>
-                        </div>
+                      <FormItem>
+                        <FormLabel>Limite d'utilisations (Max)</FormLabel>
                         <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            data-testid="switch-single-use"
+                          <Input
+                            type="number"
+                            placeholder="Ex: 50 (Laissez vide pour illimité)"
+                            {...field}
                           />
                         </FormControl>
+                        <FormDescription>
+                          Nombre total de fois que ce code peut être utilisé
+                        </FormDescription>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
+
+                  <FormField
+                    control={form.control}
+                    name="applicableTo"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Portée de la réduction</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Sélectionner la portée" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="ALL">Tout le site</SelectItem>
+                            <SelectItem value="BRAND">Gamme / Marque spécifique</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {form.watch("applicableTo") === "BRAND" && (
+                    <FormField
+                      control={form.control}
+                      name="applicableBrandId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Sélectionner la Gamme</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Choisir une gamme..." />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {brands.map((brand) => (
+                                <SelectItem key={brand.id} value={brand.id}>
+                                  {brand.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
 
                   <FormField
                     control={form.control}
@@ -398,12 +474,14 @@ export default function DiscountManagement() {
                         ) : (
                           <Badge variant="secondary">Inactif</Badge>
                         )}
-                        {discount.isSingleUse && (
-                          <Badge variant="outline">Usage unique</Badge>
+                        {discount.applicableTo === "BRAND" ? (
+                          <Badge variant="outline">Gamme spécifique</Badge>
+                        ) : (
+                          <Badge variant="outline">Tout le site</Badge>
                         )}
-                        {discount.usedBy && (
-                          <Badge variant="destructive">Utilisé</Badge>
-                        )}
+                        <Badge variant="secondary">
+                          Utilisations: {discount.currentUses} / {discount.maxUses || "∞"}
+                        </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground">
                         Créé le {new Date(discount.createdAt).toLocaleDateString("fr-FR")}

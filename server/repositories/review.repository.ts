@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { reviews, users, orderItems, orders, type Review, type InsertReview } from "@shared/schema";
+import { reviews, users, orderItems, orders, products, type Review, type InsertReview } from "@shared/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface ReviewWithUser extends Review {
@@ -102,5 +102,29 @@ export class ReviewRepository {
 
   async delete(id: string): Promise<void> {
     await db.delete(reviews).where(eq(reviews.id, id));
+  }
+
+  async getRecentReviews(limit = 10): Promise<any[]> {
+    const result = await db
+      .select({
+        id: reviews.id,
+        productId: reviews.productId,
+        userId: reviews.userId,
+        rating: reviews.rating,
+        comment: reviews.comment,
+        createdAt: reviews.createdAt,
+        userName: users.name,
+        productTitleFr: products.titleFr,
+        productTitleEn: products.titleEn,
+        productTitleDe: products.titleDe,
+      })
+      .from(reviews)
+      .leftJoin(users, eq(reviews.userId, users.id))
+      .leftJoin(products, eq(reviews.productId, products.id))
+      .where(sql`${reviews.rating} >= 4`) // Prioriser les bons avis
+      .orderBy(desc(reviews.createdAt))
+      .limit(limit);
+
+    return result;
   }
 }
