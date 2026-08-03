@@ -32,7 +32,7 @@ export default function ProductPage() {
     enabled: !!params?.id,
   });
 
-  const { data: reviewsData, isLoading: loadingReviews } = useQuery<{ reviews: any[], stats: any }>({
+  const { data: reviewsData } = useQuery({
     queryKey: ["/api/reviews", params?.id],
     enabled: !!params?.id,
   });

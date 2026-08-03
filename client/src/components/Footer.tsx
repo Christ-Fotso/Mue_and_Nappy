@@ -140,7 +140,7 @@ export default function Footer() {
               </a>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-sm font-light">Suisse & Europe 🌍</span>
+                <span className="text-sm font-light">Suisse 🇨🇭</span>
               </div>
             </div>
           </div>

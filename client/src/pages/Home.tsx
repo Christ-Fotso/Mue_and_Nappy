@@ -51,21 +51,21 @@ const staticTestimonials = [
 ];
 
 /* ── Values ───────────────────────────────────────────── */
-const getBrandValues = (t: (key: string) => string) => [
+const brandValues = [
   {
     icon: Leaf,
-    title: t("home.value1Title"),
-    desc: t("home.value1Desc"),
+    title: "Naturel & Clean",
+    desc: "Nos formules privilégient les ingrédients d'origine naturelle, sans parabènes ni silicones. La nature au service de votre beauté.",
   },
   {
     icon: Droplets,
-    title: t("home.value2Title"),
-    desc: t("home.value2Desc"),
+    title: "Artisanal & Soigné",
+    desc: "Chaque produit est élaboré avec une attention particulière à la qualité. Une approche artisanale qui respecte votre peau.",
   },
   {
     icon: Sparkles,
-    title: t("home.value3Title"),
-    desc: t("home.value3Desc"),
+    title: "Efficace & Prouvé",
+    desc: "Des résultats visibles dès les premières utilisations. Nos formules sont testées et appréciées par nos clientes.",
   },
 ];
 
@@ -107,28 +107,12 @@ export default function Home() {
     queryKey: ["/api/products"],
   });
 
-  const { data: recentReviews = [] } = useQuery<any[]>({
-    queryKey: ["/api/reviews/recent"],
-  });
-
-  const testimonials = recentReviews.length > 0 
-    ? recentReviews.map(r => ({
-        id: r.id,
-        name: r.userName,
-        location: t("home.verifiedBuyer") || "Acheteur",
-        rating: r.rating,
-        text: r.comment,
-        product: language === "fr" ? r.productTitleFr : language === "en" ? r.productTitleEn : r.productTitleDe,
-        avatar: null
-      }))
-    : staticTestimonials;
-
   const featuredProducts = products.slice(0, 6);
 
   const prevTestimonial = () =>
-    setTestimonialIndex((i) => (i - 1 + testimonials.length) % testimonials.length);
+    setTestimonialIndex((i) => (i - 1 + staticTestimonials.length) % staticTestimonials.length);
   const nextTestimonial = () =>
-    setTestimonialIndex((i) => (i + 1) % testimonials.length);
+    setTestimonialIndex((i) => (i + 1) % staticTestimonials.length);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -153,7 +137,7 @@ export default function Home() {
             <div className="section-reveal flex flex-col sm:flex-row items-baseline justify-between mb-10 gap-4">
               <div>
                 <p className="text-[11px] tracking-editorial uppercase text-primary mb-2">
-                  {t("home.selection")}
+                  Notre sélection
                 </p>
                 <h2 className="font-serif text-3xl md:text-4xl font-medium">
                   {t("products.title")}
@@ -161,7 +145,7 @@ export default function Home() {
               </div>
               <Link href="/products">
                 <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors shrink-0 group">
-                  {t("home.allProducts")}
+                  Tous les produits
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </button>
               </Link>
@@ -213,7 +197,7 @@ export default function Home() {
                     variant="outline"
                     className="h-11 px-10 text-sm tracking-widest uppercase font-light border-foreground/20 text-foreground hover:bg-foreground hover:text-background transition-all duration-300"
                   >
-                    {t("home.viewAll")}
+                    Voir toute la collection
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
                 </Link>
@@ -238,24 +222,24 @@ export default function Home() {
 
           <div className="container-brand px-4 sm:px-6 lg:px-8 text-center relative">
             <p className="text-[11px] tracking-editorial uppercase text-primary mb-4">
-              {t("home.routine")}
+              Découvrez votre routine
             </p>
             <h2
-              className="font-serif font-normal text-white mb-5 leading-tight whitespace-pre-line"
+              className="font-serif font-normal text-white mb-5 leading-tight"
               style={{ fontSize: "clamp(2rem, 5vw, 3.75rem)" }}
             >
-              {t("home.routineTitle")}
+              Une beauté pensée pour<br />chaque peau, chaque cheveu
             </h2>
             <div className="divider-gold mb-6" />
             <p className="text-white/60 font-light mb-10 max-w-lg mx-auto text-sm md:text-base leading-relaxed">
-              {t("home.routineDesc")}
+              Des formules artisanales développées avec passion pour célébrer la diversité naturelle. Trouvez les soins qui vous ressemblent.
             </p>
             <Link href="/products">
               <Button
                 size="lg"
                 className="h-12 px-10 text-sm tracking-widest uppercase font-light bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 group"
               >
-                {t("home.cta")}
+                Explorer la collection
                 <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
@@ -267,16 +251,16 @@ export default function Home() {
           <div className="container-brand">
             <div className="section-reveal text-center mb-12">
               <p className="text-[11px] tracking-editorial uppercase text-primary mb-3">
-                {t("home.commitments")}
+                Nos engagements
               </p>
               <h2 className="font-serif text-3xl md:text-5xl font-medium mb-4">
-                {t("home.beliefs")}
+                Ce en quoi nous croyons
               </h2>
               <div className="divider-gold" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-              {getBrandValues(t).map((value, index) => {
+              {brandValues.map((value, index) => {
                 const Icon = value.icon;
                 return (
                   <div
@@ -320,25 +304,25 @@ export default function Home() {
                 {/* Accent card */}
                 <div className="absolute -bottom-5 -right-5 bg-card border border-border rounded-xl p-5 hidden md:block shadow-md">
                   <p className="font-serif text-2xl font-bold text-primary">100%</p>
-                  <p className="text-xs text-muted-foreground tracking-widest uppercase mt-1">{t("home.badge")}</p>
+                  <p className="text-xs text-muted-foreground tracking-widest uppercase mt-1">Naturel & Premium</p>
                 </div>
               </div>
 
               {/* Texte */}
               <div className="section-reveal-right order-1 md:order-2">
                 <p className="text-[11px] tracking-editorial uppercase text-primary mb-4">
-                  {t("home.storyLabel")}
+                  Notre histoire
                 </p>
                 <h2 className="font-serif text-3xl md:text-5xl font-medium leading-tight mb-6">
-                  {t("home.storyTitle")}
+                  Une passion pour la beauté naturelle
                 </h2>
                 <div className="divider-gold mb-6" style={{ margin: 0, marginBottom: "1.5rem" }} />
                 <div className="space-y-4 text-muted-foreground font-light text-sm md:text-base leading-relaxed">
                   <p>
-                    {t("home.storyDesc1")}
+                    Müe & Nappy est née d'une conviction profonde : chaque peau, chaque cheveu mérite des soins pensés avec respect et amour. Nous avons créé une gamme qui célèbre la diversité et la beauté naturelle.
                   </p>
                   <p>
-                    {t("home.storyDesc2")}
+                    Nos produits sont formulés avec des ingrédients soigneusement sélectionnés, sans compromis sur la qualité. De l'huile capillaire au sérum de nuit, chaque soin est une invitation au rituel beauté.
                   </p>
                 </div>
                 <div className="mt-8">
@@ -347,7 +331,7 @@ export default function Home() {
                       variant="outline"
                       className="h-11 px-6 text-sm tracking-widest uppercase font-light border-foreground/20 text-foreground hover:bg-foreground hover:text-background transition-all duration-300 group"
                     >
-                      {t("home.learnMore")}
+                      En savoir plus
                       <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </Button>
                   </Link>
@@ -366,10 +350,10 @@ export default function Home() {
           <div className="container-brand">
             <div className="section-reveal text-center mb-12">
               <p className="text-[11px] tracking-editorial uppercase text-primary mb-3">
-                {t("home.testimonialsLabel")}
+                Elles ont essayé
               </p>
               <h2 className="font-serif text-3xl md:text-5xl font-medium text-white mb-4">
-                {t("home.testimonialsTitle")}
+                Ce que nos clientes disent
               </h2>
               <div className="divider-gold" />
             </div>
@@ -382,7 +366,7 @@ export default function Home() {
                     <Star
                       key={star}
                       className={`w-4 h-4 ${
-                        star <= testimonials[testimonialIndex].rating
+                        star <= staticTestimonials[testimonialIndex].rating
                           ? "fill-primary text-primary"
                           : "fill-white/20 text-white/20"
                       }`}
@@ -391,21 +375,21 @@ export default function Home() {
                 </div>
 
                 <blockquote className="font-serif text-lg md:text-2xl font-light text-white/90 leading-relaxed text-center mb-8 italic">
-                  "{testimonials[testimonialIndex].text}"
+                  "{staticTestimonials[testimonialIndex].text}"
                 </blockquote>
 
                 <div className="flex justify-center mb-6">
                   <span className="text-[11px] tracking-widest uppercase text-primary border border-primary/30 px-3 py-1 rounded-full">
-                    {testimonials[testimonialIndex].product}
+                    {staticTestimonials[testimonialIndex].product}
                   </span>
                 </div>
 
                 <div className="text-center">
                   <p className="font-semibold text-white text-sm">
-                    {testimonials[testimonialIndex].name}
+                    {staticTestimonials[testimonialIndex].name}
                   </p>
                   <p className="text-white/50 text-xs mt-0.5">
-                    {testimonials[testimonialIndex].location}
+                    {staticTestimonials[testimonialIndex].location}
                   </p>
                 </div>
 
@@ -419,7 +403,7 @@ export default function Home() {
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
-                  {testimonials.map((_, i) => (
+                  {staticTestimonials.map((_, i) => (
                     <button
                       key={i}
                       onClick={() => setTestimonialIndex(i)}
@@ -444,14 +428,14 @@ export default function Home() {
 
               <div className="text-center mt-8">
                 <p className="text-white/50 text-xs mb-4">
-                  {t("home.alreadyUsed")}
+                  Vous avez déjà utilisé nos produits ?
                 </p>
                 <Link href="/testimonials/submit">
                   <Button
                     variant="outline"
                     className="h-10 px-6 text-xs tracking-widest uppercase font-light border-white/20 text-white hover:bg-white/10 hover:border-white/40"
                   >
-                    {t("home.shareExperience")}
+                    Partagez votre expérience
                   </Button>
                 </Link>
               </div>
@@ -464,14 +448,14 @@ export default function Home() {
           <div className="container-brand">
             <div className="section-reveal max-w-xl mx-auto text-center">
               <p className="text-[11px] tracking-editorial uppercase text-primary mb-3">
-                {t("home.newsletterLabel")}
+                Restez informée
               </p>
               <h2 className="font-serif text-3xl md:text-4xl font-medium mb-4">
-                {t("home.newsletterTitle")}
+                Inscrivez-vous à notre newsletter
               </h2>
               <div className="divider-gold mb-6" />
               <p className="text-muted-foreground font-light text-sm mb-8 leading-relaxed">
-                {t("home.newsletterDesc")}
+                Recevez en exclusivité nos nouveautés, conseils beauté et offres spéciales.
               </p>
               <form
                 className="flex flex-col sm:flex-row gap-3 max-w-sm mx-auto"
@@ -479,7 +463,7 @@ export default function Home() {
               >
                 <input
                   type="email"
-                  placeholder={t("home.newsletterPlaceholder")}
+                  placeholder="votre@email.com"
                   className="flex-1 h-11 px-4 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40 font-light"
                   aria-label="Adresse email"
                 />
@@ -487,11 +471,11 @@ export default function Home() {
                   type="submit"
                   className="h-11 px-6 text-xs tracking-widest uppercase font-light bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 rounded-lg"
                 >
-                  {t("home.newsletterSubmit")}
+                  S'inscrire
                 </Button>
               </form>
               <p className="text-xs text-muted-foreground mt-4">
-                {t("home.newsletterSpam")}
+                Pas de spam. Désabonnement en 1 clic.
               </p>
             </div>
           </div>
