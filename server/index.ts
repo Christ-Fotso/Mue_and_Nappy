@@ -95,7 +95,8 @@ async function start() {
   });
 
   if (app.get("env") === "development") {
-      const { setupVite } = await import("./vite");
+      const viteModule = "./vite";
+      const { setupVite } = await import(/* @vite-ignore */ viteModule);
       await setupVite(app, server);
   } else {
       serveStatic(app);
