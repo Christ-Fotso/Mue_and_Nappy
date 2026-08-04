@@ -58,7 +58,9 @@ export function validateRequiredSecrets() {
     "SESSION_SECRET",
     "STRIPE_SECRET_KEY",
     "STRIPE_WEBHOOK_SECRET",
-    "RESEND_API_KEY"
+    "RESEND_API_KEY",
+    "CLERK_SECRET_KEY",
+    "VITE_CLERK_PUBLISHABLE_KEY"
   ];
 
   console.log("\n" + "=".repeat(40));
