@@ -1,41 +1,68 @@
 import type { Request, Response, NextFunction } from "express";
-import { requireAuth } from '@clerk/express';
+import jwt from "jsonwebtoken";
 import { db } from "../db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import fs from "fs";
 
 export interface AuthRequest extends Request {
   user?: { userId: string; role: string };
-  auth?: any; // injected by clerk
+  auth?: any; // Injected by Clerk middleware
 }
 
-// Middleware pour protéger les routes, vérifie le token Clerk et injecte req.user
-export const authenticate = [
-  requireAuth(),
-  async (req: AuthRequest, res: Response, next: NextFunction) => {
-    try {
+let jwtSecret = process.env.JWT_SECRET || "8f4a3e2b9c7d6e5f8a4b3c2d1e9f0a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b";
+const secretPath = "/run/secrets/jwt_secret";
+if (fs.existsSync(secretPath)) {
+  jwtSecret = fs.readFileSync(secretPath, "utf8").trim();
+}
+
+/**
+ * Flexible Authentication Middleware:
+ * Supports local JWT Bearer tokens as well as Clerk injected auth tokens.
+ */
+export async function authenticate(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const authHeader = req.headers.authorization;
+
+    // 1. Check local JWT Authorization header
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const token = authHeader.split(" ")[1];
+      if (token && token !== "null" && token !== "undefined") {
+        try {
+          const decoded = jwt.verify(token, jwtSecret) as { userId: string; role: string };
+          req.user = decoded;
+          return next();
+        } catch (jwtErr) {
+          // Token couldn't be verified with local JWT, fallthrough to Clerk
+        }
+      }
+    }
+
+    // 2. Check Clerk injected req.auth
+    if (req.auth && req.auth.userId) {
       const clerkId = req.auth.userId;
-      
       const existingUser = await db.query.users.findFirst({
         where: eq(users.id, clerkId),
       });
 
-      // Populate req.user for backward compatibility with existing routes
       req.user = { userId: clerkId, role: existingUser?.role || "USER" };
-      next();
-    } catch (error) {
-      console.error("Auth middleware error:", error);
-      next(error);
+      return next();
     }
+
+    return res.status(401).json({ error: "Authentication required" });
+  } catch (error) {
+    console.error("Auth middleware error:", error);
+    return res.status(401).json({ error: "Unauthorized" });
   }
-];
+}
 
 export async function requireAdmin(req: AuthRequest, res: Response, next: NextFunction) {
   if (!req.user) {
     return res.status(401).json({ error: "Authentication required" });
   }
 
-  if (req.user.role !== "ADMIN") {
+  const role = req.user.role?.toUpperCase();
+  if (role !== "ADMIN") {
     return res.status(403).json({ error: "Admin access required" });
   }
 

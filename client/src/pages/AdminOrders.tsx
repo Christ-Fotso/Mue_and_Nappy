@@ -1,8 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -14,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Package, User, Calendar, CreditCard, FileText, ExternalLink, Loader2 } from "lucide-react";
+import { Package, User, Calendar, CreditCard, Loader2 } from "lucide-react";
 import AdminLayout from "@/layouts/AdminLayout";
 
 interface Order {
@@ -58,7 +57,6 @@ export default function AdminOrders() {
 
 function OrdersTab() {
   const { toast } = useToast();
-  const [generatingId, setGeneratingId] = useState<string | null>(null);
 
   const { data: orders, isLoading } = useQuery<Order[]>({
     queryKey: ["/api/orders"],
@@ -74,29 +72,6 @@ function OrdersTab() {
     },
     onError: (error: any) => {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
-    },
-  });
-
-  const generateLabelMutation = useMutation({
-    mutationFn: async (orderId: string) => {
-      setGeneratingId(orderId);
-      const res = await apiRequest("POST", `/api/orders/${orderId}/shipping-label`, {});
-      return await res.json();
-    },
-    onSuccess: (data) => {
-      setGeneratingId(null);
-      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
-      toast({
-        title: "Étiquette Shippo générée !",
-        description: `Numéro de suivi : ${data.trackingNumber}`,
-      });
-      if (data.labelUrl) {
-        window.open(data.labelUrl, "_blank");
-      }
-    },
-    onError: (error: any) => {
-      setGeneratingId(null);
-      toast({ title: "Erreur de génération", description: error.message, variant: "destructive" });
     },
   });
 
@@ -139,7 +114,7 @@ function OrdersTab() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-serif font-semibold">Gestion des Commandes</h1>
-          <p className="text-sm text-muted-foreground">Consultez et gérez les commandes clients et étiquettes de livraison</p>
+          <p className="text-sm text-muted-foreground">Consultez et modifiez les statuts des commandes</p>
         </div>
       </div>
 
@@ -191,29 +166,14 @@ function OrdersTab() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={generatingId === order.id}
-                      onClick={() => generateLabelMutation.mutate(order.id)}
-                      className="text-xs border-primary/40 text-primary hover:bg-primary/10"
-                    >
-                      {generatingId === order.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                      ) : (
-                        <FileText className="w-3.5 h-3.5 mr-1.5" />
-                      )}
-                      Étiquette Shippo
-                    </Button>
-
+                  <div className="w-full md:w-auto">
                     <Select
                       value={order.status}
                       onValueChange={(newStatus) =>
                         updateOrder.mutate({ id: order.id, status: newStatus })
                       }
                     >
-                      <SelectTrigger className="w-36 h-9 text-xs">
+                      <SelectTrigger className="w-44 h-10 text-xs">
                         <SelectValue placeholder="Statut" />
                       </SelectTrigger>
                       <SelectContent>

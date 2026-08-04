@@ -95,10 +95,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     discountCode: z.string().optional()
   });
 
-  // --- NOUVEAU: Sync route pour Clerk ---
+  // --- Authentification Locale ---
+  app.post("/api/auth/register", authRateLimiter, async (req, res) => {
+    try {
+      const { email, password, name } = req.body;
+      if (!email || !password || !name) {
+        return res.status(400).json({ error: "Email, nom et mot de passe requis" });
+      }
+
+      const id = "usr_" + Math.random().toString(36).substring(2, 12);
+      const result = await authService.register({
+        id,
+        email,
+        password,
+        name,
+        role: "USER",
+      });
+      res.status(201).json(result);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erreur lors de la création du compte" });
+    }
+  });
+
+  app.post("/api/auth/login", authRateLimiter, async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email et mot de passe requis" });
+      }
+      const result = await authService.login(email, password);
+      res.json(result);
+    } catch (error: any) {
+      res.status(401).json({ error: "Email ou mot de passe incorrect" });
+    }
+  });
+
+  app.get("/api/auth/me", authenticate, async (req: AuthRequest, res) => {
+    try {
+      const user = await userRepo.findById(req.user!.userId);
+      if (!user) {
+        return res.status(404).json({ error: "Utilisateur introuvable" });
+      }
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // --- Sync route pour Clerk ---
   app.post("/api/auth/sync", authenticate, async (req: AuthRequest, res) => {
     try {
-      const clerkId = req.auth.userId;
+      const clerkId = req.auth?.userId || req.user?.userId;
+      if (!clerkId) {
+        return res.status(401).json({ error: "Non authentifié" });
+      }
       const email = req.body?.email || `user_${clerkId.slice(-8)}@mue-nappy.com`;
       const name = req.body?.name || "Client";
       
