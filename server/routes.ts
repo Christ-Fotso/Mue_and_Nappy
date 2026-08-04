@@ -98,8 +98,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // --- NOUVEAU: Sync route pour Clerk ---
   app.post("/api/auth/sync", authenticate, async (req: AuthRequest, res) => {
     try {
-      const { email, name } = req.body;
       const clerkId = req.auth.userId;
+      const email = req.body?.email || `user_${clerkId.slice(-8)}@mue-nappy.com`;
+      const name = req.body?.name || "Client";
       
       let user = await db.query.users.findFirst({ where: eq(users.id, clerkId) });
       

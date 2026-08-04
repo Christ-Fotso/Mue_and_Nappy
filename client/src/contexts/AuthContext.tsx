@@ -29,6 +29,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
+            body: JSON.stringify({
+              email: clerkUser.primaryEmailAddress?.emailAddress,
+              name: clerkUser.fullName || clerkUser.firstName || clerkUser.username || "Client",
+            }),
           });
           
           if (response.ok) {
