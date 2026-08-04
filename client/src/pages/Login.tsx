@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SignIn, ClerkLoaded, ClerkLoading } from "@clerk/clerk-react";
 import { Link, useLocation } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -39,7 +40,7 @@ export default function Login() {
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md space-y-6 bg-card border border-border p-8 rounded-2xl shadow-sm">
+        <div className="w-full max-w-md space-y-6 bg-card border border-border p-6 sm:p-8 rounded-2xl shadow-sm">
           <div className="text-center">
             <p className="text-[11px] tracking-editorial uppercase text-primary mb-2">
               Müe &amp; Nappy
@@ -48,11 +49,53 @@ export default function Login() {
               {t("auth.login")}
             </h1>
             <p className="mt-2 text-xs text-muted-foreground font-light">
-              Connectez-vous à votre espace beauté
+              Connectez-vous avec Google ou par email
             </p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4 pt-4">
+          {/* Connexion rapide avec Google via Clerk */}
+          <div className="space-y-4">
+            <ClerkLoading>
+              <div className="flex items-center justify-center p-4">
+                <Loader2 className="w-6 h-6 text-primary animate-spin" />
+              </div>
+            </ClerkLoading>
+
+            <ClerkLoaded>
+              <div className="flex justify-center w-full">
+                <SignIn
+                  path="/login"
+                  routing="path"
+                  signUpUrl="/register"
+                  forceRedirectUrl="/"
+                  appearance={{
+                    elements: {
+                      rootBox: "w-full",
+                      card: "shadow-none border-none bg-transparent w-full p-0",
+                      header: "hidden",
+                      footer: "hidden",
+                      formButtonPrimary:
+                        "bg-primary hover:bg-primary/90 text-primary-foreground text-xs uppercase tracking-widest font-light h-11 rounded-lg transition-all",
+                      socialButtonsBlockButton:
+                        "border border-border bg-background hover:bg-muted text-foreground text-sm font-light h-11 rounded-lg",
+                    },
+                  }}
+                />
+              </div>
+            </ClerkLoaded>
+          </div>
+
+          {/* Séparateur */}
+          <div className="relative flex py-2 items-center">
+            <div className="flex-grow border-t border-border"></div>
+            <span className="flex-shrink mx-4 text-[10px] uppercase tracking-widest text-muted-foreground font-light">
+              ou avec email
+            </span>
+            <div className="flex-grow border-t border-border"></div>
+          </div>
+
+          {/* Formulaire classique par Email / Mot de passe */}
+          <form onSubmit={handleLogin} className="space-y-4">
             {error && (
               <div className="p-3 text-xs text-destructive bg-destructive/10 rounded-lg">
                 {error}
