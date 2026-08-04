@@ -24,9 +24,9 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
   try {
     const authHeader = req.headers.authorization;
     
-    console.log(`\n[AUTH] ----------------------------------------`);
-    console.log(`[AUTH] Authenticate triggered for: ${req.method} ${req.path}`);
-    console.log(`[AUTH] Authorization header present: ${!!authHeader}`);
+    console.warn(`\n[AUTH] ----------------------------------------`);
+    console.warn(`[AUTH] Authenticate triggered for: ${req.method} ${req.path}`);
+    console.warn(`[AUTH] Authorization header present: ${!!authHeader}`);
 
     // 1. Check local JWT Authorization header
     if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -35,21 +35,21 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
         try {
           const decoded = jwt.verify(token, jwtSecret) as { userId: string; role: string };
           req.user = decoded;
-          console.log(`[AUTH] ✅ Successfully verified LOCAL JWT for user: ${req.user.userId}`);
+          console.warn(`[AUTH] ✅ Successfully verified LOCAL JWT for user: ${req.user.userId}`);
           return next();
         } catch (jwtErr: any) {
-          console.log(`[AUTH] ⚠️ Local JWT verification failed: ${jwtErr.message}`);
+          console.warn(`[AUTH] ⚠️ Local JWT verification failed: ${jwtErr.message}`);
           // Token couldn't be verified with local JWT, fallthrough to Clerk
         }
       } else {
-        console.log(`[AUTH] ⚠️ Token is empty or equals "null"/"undefined"`);
+        console.warn(`[AUTH] ⚠️ Token is empty or equals "null"/"undefined"`);
       }
     }
 
     // 2. Check Clerk injected req.auth
-    console.log(`[AUTH] Clerk req.auth present: ${!!req.auth}`);
+    console.warn(`[AUTH] Clerk req.auth present: ${!!req.auth}`);
     if (req.auth) {
-       console.log(`[AUTH] Clerk req.auth.userId: ${req.auth.userId}`);
+       console.warn(`[AUTH] Clerk req.auth.userId: ${req.auth.userId}`);
     }
 
     if (req.auth && req.auth.userId) {
@@ -59,11 +59,11 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
       });
 
       req.user = { userId: clerkId, role: existingUser?.role || "USER" };
-      console.log(`[AUTH] ✅ Successfully verified CLERK user: ${req.user.userId}`);
+      console.warn(`[AUTH] ✅ Successfully verified CLERK user: ${req.user.userId}`);
       return next();
     }
 
-    console.log(`[AUTH] ❌ REJECTED: No valid local JWT and no valid Clerk req.auth.userId`);
+    console.warn(`[AUTH] ❌ REJECTED: No valid local JWT and no valid Clerk req.auth.userId`);
     return res.status(401).json({ error: "Authentication required" });
   } catch (error) {
     console.error("Auth middleware error:", error);
