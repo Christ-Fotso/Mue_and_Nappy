@@ -171,7 +171,7 @@ export async function runMigrations() {
 
     // === AUTO-SEED: Create default admin if no users exist ===
     const adminCount = await db.execute(sql`SELECT COUNT(*) as count FROM users WHERE role = 'ADMIN'`);
-    const count = Number((adminCount.rows[0] as any)?.count ?? 0);
+    const count = Number((adminCount[0] as any)?.count ?? 0);
     
     if (count === 0) {
       console.log("🌱 Aucun admin trouvé, création du compte admin par défaut...");
@@ -186,7 +186,7 @@ export async function runMigrations() {
 
     // === AUTO-SEED: Create sample products if none exist ===
     const productCount = await db.execute(sql`SELECT COUNT(*) as count FROM products`);
-    const pCount = Number((productCount.rows[0] as any)?.count ?? 0);
+    const pCount = Number((productCount[0] as any)?.count ?? 0);
 
     if (pCount === 0) {
       console.log("🌱 Aucun produit trouvé, ajout des produits de démonstration...");
@@ -205,7 +205,7 @@ export async function runMigrations() {
 
     // === AUTO-SEED: Default discount codes ===
     const discountCount = await db.execute(sql`SELECT COUNT(*) as count FROM discount_codes`);
-    const dCount = Number((discountCount.rows[0] as any)?.count ?? 0);
+    const dCount = Number((discountCount[0] as any)?.count ?? 0);
 
     if (dCount === 0) {
       await db.execute(sql`
