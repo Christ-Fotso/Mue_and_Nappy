@@ -101,7 +101,6 @@ function App() {
       signUpUrl="/register"
       signInFallbackRedirectUrl="/"
       signUpFallbackRedirectUrl="/"
-      domain="muenappy.com"
     >
       <QueryClientProvider client={queryClient}>
         <AuthProvider>

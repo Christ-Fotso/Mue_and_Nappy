@@ -6,8 +6,6 @@ interface AuthContextType {
   user: any | null;
   isLoading: boolean;
   isAdmin: boolean;
-  loginLocal: (email: string, password: string) => Promise<any>;
-  registerLocal: (email: string, name: string, password: string) => Promise<any>;
   logout: () => void;
 }
 
@@ -33,33 +31,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [localUser, setLocalUser] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Check local token on mount
+  // When Clerk is loaded, stop loading indicator
   useEffect(() => {
-    const initLocalAuth = async () => {
-      const token = localStorage.getItem("authToken");
-      if (token) {
-        try {
-          const res = await fetch("/api/auth/me", {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (res.ok) {
-            const user = await res.json();
-            setLocalUser(user);
-          } else {
-            localStorage.removeItem("authToken");
-            setLocalUser(null);
-          }
-        } catch (error) {
-          console.error("Local auth check failed:", error);
-          localStorage.removeItem("authToken");
-          setLocalUser(null);
-        }
-      }
+    if (isClerkLoaded) {
       setIsLoading(false);
-    };
-
-    initLocalAuth();
-  }, []);
+    }
+  }, [isClerkLoaded]);
 
   // Sync Clerk user if logged in via Clerk
   useEffect(() => {
@@ -92,47 +69,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [isClerkLoaded, clerkUser]);
 
-  const loginLocal = async (email: string, password: string) => {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || "Email ou mot de passe incorrect");
-    }
-
-    const data = await res.json();
-    localStorage.setItem("authToken", data.token);
-    setLocalUser(data.user);
-    return data.user;
-  };
-
-  const registerLocal = async (email: string, name: string, password: string) => {
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, name, password }),
-    });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || "Erreur lors de l'inscription");
-    }
-
-    const data = await res.json();
-    localStorage.setItem("authToken", data.token);
-    setLocalUser(data.user);
-    return data.user;
-  };
-
   const logout = () => {
     try {
       signOutClerk();
     } catch (err) {}
-    localStorage.removeItem("authToken");
     setLocalUser(null);
     queryClient.clear();
   };
@@ -144,10 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user: activeUser,
-        isLoading: isLoading && !isClerkLoaded,
+        isLoading: isLoading,
         isAdmin,
-        loginLocal,
-        registerLocal,
         logout,
       }}
     >

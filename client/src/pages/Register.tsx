@@ -24,24 +24,62 @@ function GoogleIcon() {
 
 export default function Register() {
   const { t } = useLanguage();
-  const { registerLocal } = useAuth();
-  const { signUp, isLoaded } = useSignUp();
+  const { signUp, isLoaded, setActive } = useSignUp();
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  
+  // States pour la vérification OTP
+  const [pendingVerification, setPendingVerification] = useState(false);
+  const [code, setCode] = useState("");
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password || !name) return;
+    if (!email || !password || !name || !isLoaded) return;
     setLoading(true);
     setError("");
+    
     try {
-      await registerLocal(email, name, password);
-      setLocation("/");
+      const parts = name.trim().split(" ");
+      const firstName = parts[0];
+      const lastName = parts.slice(1).join(" ");
+      
+      await signUp.create({
+        emailAddress: email,
+        password,
+        firstName,
+        lastName: lastName || undefined,
+      });
+
+      await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
+      setPendingVerification(true);
     } catch (err: any) {
-      setError(err?.message || "Erreur lors de la création du compte.");
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err?.message || "Erreur lors de la création du compte.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLoaded || !code) return;
+    setLoading(true);
+    setError("");
+
+    try {
+      const completeSignUp = await signUp.attemptEmailAddressVerification({
+        code,
+      });
+      if (completeSignUp.status === "complete") {
+        await setActive({ session: completeSignUp.createdSessionId });
+        setLocation("/");
+      } else {
+        setError("La vérification a échoué. Veuillez réessayer.");
+      }
+    } catch (err: any) {
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err?.message || "Code de vérification incorrect.");
     } finally {
       setLoading(false);
     }
@@ -103,90 +141,134 @@ export default function Register() {
             <div className="flex-grow border-t border-border" />
           </div>
 
-          {/* Formulaire */}
-          <form onSubmit={handleRegister} className="space-y-4">
-            {error && (
-              <div className="p-3 text-xs text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
-                {error}
-              </div>
-            )}
+          {/* Formulaire Principal ou Formulaire de Vérification */}
+          {!pendingVerification ? (
+            <>
+              <form onSubmit={handleRegister} className="space-y-4">
+                {error && (
+                  <div className="p-3 text-xs text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
+                    {error}
+                  </div>
+                )}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="register-name" className="text-xs text-muted-foreground">
-                {t("auth.name")}
-              </Label>
-              <div className="relative">
-                <User className="w-4 h-4 absolute left-3 top-3.5 text-muted-foreground" />
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-name" className="text-xs text-muted-foreground">
+                    {t("auth.name")}
+                  </Label>
+                  <div className="relative">
+                    <User className="w-4 h-4 absolute left-3 top-3.5 text-muted-foreground" />
+                    <Input
+                      id="register-name"
+                      type="text"
+                      required
+                      placeholder="Prénom Nom"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="pl-9 h-11 text-sm bg-background"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-email" className="text-xs text-muted-foreground">
+                    {t("auth.email")}
+                  </Label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 absolute left-3 top-3.5 text-muted-foreground" />
+                    <Input
+                      id="register-email"
+                      type="email"
+                      required
+                      placeholder="votre@email.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="pl-9 h-11 text-sm bg-background"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-password" className="text-xs text-muted-foreground">
+                    {t("auth.password")}
+                  </Label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 absolute left-3 top-3.5 text-muted-foreground" />
+                    <Input
+                      id="register-password"
+                      type="password"
+                      required
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="pl-9 h-11 text-sm bg-background"
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-11 text-xs tracking-widest uppercase font-light bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-all"
+                >
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                  {t("auth.signUp")}
+                  {!loading && <ArrowRight className="w-4 h-4 ml-2" />}
+                </Button>
+              </form>
+              
+              {/* Lien Connexion */}
+              <div className="pt-2 border-t border-border text-center">
+                <p className="text-xs text-muted-foreground">
+                  {t("auth.hasAccount")}{" "}
+                  <Link href="/login">
+                    <span className="text-primary hover:underline font-medium cursor-pointer">
+                      {t("auth.signIn")}
+                    </span>
+                  </Link>
+                </p>
+              </div>
+            </>
+          ) : (
+            <form onSubmit={handleVerify} className="space-y-4">
+              <div className="text-center mb-4">
+                <p className="text-sm text-muted-foreground font-light">
+                  Nous avons envoyé un code de vérification à <strong>{email}</strong>.<br/>
+                  Veuillez le saisir ci-dessous.
+                </p>
+              </div>
+              
+              {error && (
+                <div className="p-3 text-xs text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
+                  {error}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="verify-code" className="text-xs text-muted-foreground">
+                  Code de vérification (6 chiffres)
+                </Label>
                 <Input
-                  id="register-name"
+                  id="verify-code"
                   type="text"
                   required
-                  placeholder="Prénom Nom"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="pl-9 h-11 text-sm bg-background"
+                  placeholder="123456"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  className="h-11 text-center text-lg tracking-[0.5em] bg-background font-mono"
+                  maxLength={6}
                 />
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="register-email" className="text-xs text-muted-foreground">
-                {t("auth.email")}
-              </Label>
-              <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-3.5 text-muted-foreground" />
-                <Input
-                  id="register-email"
-                  type="email"
-                  required
-                  placeholder="votre@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-9 h-11 text-sm bg-background"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="register-password" className="text-xs text-muted-foreground">
-                {t("auth.password")}
-              </Label>
-              <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-3.5 text-muted-foreground" />
-                <Input
-                  id="register-password"
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-9 h-11 text-sm bg-background"
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full h-11 text-xs tracking-widest uppercase font-light bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-all"
-            >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-              {t("auth.signUp")}
-              {!loading && <ArrowRight className="w-4 h-4 ml-2" />}
-            </Button>
-          </form>
-
-          {/* Lien Connexion */}
-          <div className="pt-2 border-t border-border text-center">
-            <p className="text-xs text-muted-foreground">
-              {t("auth.hasAccount")}{" "}
-              <Link href="/login">
-                <span className="text-primary hover:underline font-medium cursor-pointer">
-                  {t("auth.signIn")}
-                </span>
-              </Link>
-            </p>
-          </div>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full h-11 text-xs tracking-widest uppercase font-light bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-all"
+              >
+                {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                Vérifier le code
+              </Button>
+            </form>
+          )}
         </div>
       </main>
 

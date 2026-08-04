@@ -24,8 +24,7 @@ function GoogleIcon() {
 
 export default function Login() {
   const { t } = useLanguage();
-  const { loginLocal } = useAuth();
-  const { signIn, isLoaded } = useSignIn();
+  const { signIn, isLoaded, setActive } = useSignIn();
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,14 +35,24 @@ export default function Login() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
+    if (!email || !password || !isLoaded) return;
     setLoading(true);
     setError("");
     try {
-      await loginLocal(email, password);
-      setLocation("/");
+      const result = await signIn.create({
+        identifier: email,
+        password,
+      });
+
+      if (result.status === "complete") {
+        await setActive({ session: result.createdSessionId });
+        setLocation("/");
+      } else {
+        console.error("Clerk signIn status:", result.status);
+        setError("Action supplémentaire requise pour vous connecter.");
+      }
     } catch (err: any) {
-      setError(err?.message || "Email ou mot de passe incorrect.");
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err?.message || "Email ou mot de passe incorrect.");
     } finally {
       setLoading(false);
     }

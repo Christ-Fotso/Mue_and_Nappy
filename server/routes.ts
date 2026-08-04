@@ -95,41 +95,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     discountCode: z.string().optional()
   });
 
-  // --- Authentification Locale ---
-  app.post("/api/auth/register", authRateLimiter, async (req, res) => {
-    try {
-      const { email, password, name } = req.body;
-      if (!email || !password || !name) {
-        return res.status(400).json({ error: "Email, nom et mot de passe requis" });
-      }
-
-      const id = "usr_" + Math.random().toString(36).substring(2, 12);
-      const result = await authService.register({
-        id,
-        email,
-        password,
-        name,
-        role: "USER",
-      });
-      res.status(201).json(result);
-    } catch (error: any) {
-      res.status(400).json({ error: error.message || "Erreur lors de la création du compte" });
-    }
-  });
-
-  app.post("/api/auth/login", authRateLimiter, async (req, res) => {
-    try {
-      const { email, password } = req.body;
-      if (!email || !password) {
-        return res.status(400).json({ error: "Email et mot de passe requis" });
-      }
-      const result = await authService.login(email, password);
-      res.json(result);
-    } catch (error: any) {
-      res.status(401).json({ error: "Email ou mot de passe incorrect" });
-    }
-  });
-
+  // --- Authentification Locale Supprimée (Gérée par Clerk) ---
+  
   app.get("/api/auth/me", authenticate, async (req: AuthRequest, res) => {
     try {
       const user = await userRepo.findById(req.user!.userId);
@@ -175,97 +142,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mot de passe oublié - Envoie un email avec un lien de réinitialisation
-  app.post("/api/auth/forgot-password", authRateLimiter, async (req, res) => {
-    try {
-      const { email } = req.body;
-
-      if (!email) {
-        return res.status(400).json({ error: "Email requis" });
-      }
-
-      // Vérifier si l'utilisateur existe
-      const user = await userRepo.findByEmail(email);
-
-      // Pour des raisons de sécurité, on retourne toujours succès même si l'email n'existe pas
-      if (!user) {
-        return res.json({ message: "Si cet email existe, un lien de réinitialisation a été envoyé" });
-      }
-
-      // Générer un token sécurisé
-      const resetToken = crypto.randomBytes(32).toString("hex");
-      const resetExpires = new Date(Date.now() + 3600000); // 1 heure
-
-      // Sauvegarder le token dans la base de données
-      const { db } = await import("./db");
-      const { users } = await import("@shared/schema");
-      const { eq } = await import("drizzle-orm");
-
-      await db.update(users)
-        .set({
-          resetPasswordToken: resetToken,
-          resetPasswordExpires: resetExpires,
-        })
-        .where(eq(users.id, user.id));
-
-      // Envoyer l'email
-      await emailService.sendPasswordResetEmail(email, resetToken);
-
-      res.json({ message: "Si cet email existe, un lien de réinitialisation a été envoyé" });
-    } catch (error: any) {
-      console.error("Error in forgot-password:", error);
-      res.status(500).json({ error: "Une erreur est survenue" });
-    }
-  });
-
-  // Réinitialiser le mot de passe avec le token
-  app.post("/api/auth/reset-password/:token", authRateLimiter, async (req, res) => {
-    try {
-      const { token } = req.params;
-      const { password } = req.body;
-
-      if (!password || password.length < 6) {
-        return res.status(400).json({ error: "Le mot de passe doit contenir au moins 6 caractères" });
-      }
-
-      // Chercher l'utilisateur avec ce token
-      const { db } = await import("./db");
-      const { users } = await import("@shared/schema");
-      const { eq, and, gt } = await import("drizzle-orm");
-
-      const [user] = await db.select()
-        .from(users)
-        .where(
-          and(
-            eq(users.resetPasswordToken, token),
-            gt(users.resetPasswordExpires, new Date())
-          )
-        )
-        .limit(1);
-
-      if (!user) {
-        return res.status(400).json({ error: "Le lien de réinitialisation est invalide ou expiré" });
-      }
-
-      // Hasher le nouveau mot de passe
-      const bcrypt = await import("bcryptjs");
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      // Mettre à jour le mot de passe et supprimer le token
-      await db.update(users)
-        .set({
-          password: hashedPassword,
-          resetPasswordToken: null,
-          resetPasswordExpires: null,
-        })
-        .where(eq(users.id, user.id));
-
-      res.json({ message: "Mot de passe réinitialisé avec succès" });
-    } catch (error: any) {
-      console.error("Error in reset-password:", error);
-      res.status(500).json({ error: "Une erreur est survenue" });
-    }
-  });
+  // La réinitialisation du mot de passe est désormais gérée par Clerk.
 
   // Route pour les taux de change (multi-devises)
   app.get("/api/exchange-rates", async (_req, res) => {
