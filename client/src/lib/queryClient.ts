@@ -27,11 +27,11 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-async function getAuthToken() {
+export async function getAuthToken() {
   let token = localStorage.getItem("token");
-  if (!token && typeof window !== "undefined" && (window as any).Clerk?.session) {
+  if (!token && typeof window !== "undefined" && typeof (window as any).__getClerkToken === "function") {
     try {
-      token = await (window as any).Clerk.session.getToken();
+      token = await (window as any).__getClerkToken();
     } catch (e) {
       console.warn("Failed to get Clerk token", e);
     }
