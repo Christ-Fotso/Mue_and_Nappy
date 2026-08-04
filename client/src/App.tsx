@@ -75,6 +75,12 @@ function Router() {
         <Route path="/my-orders" component={MyOrders} />
         <Route path="/testimonials" component={Testimonials} />
         <Route path="/testimonials/submit" component={TestimonialSubmit} />
+        <Route path="/sso-callback">
+          <div className="flex h-screen w-full items-center justify-center flex-col gap-4">
+            <p className="text-muted-foreground animate-pulse">Connexion sécurisée en cours...</p>
+            <AuthenticateWithRedirectCallback signInForceRedirectUrl="/" signUpForceRedirectUrl="/" />
+          </div>
+        </Route>
         <Route component={NotFound} />
       </Switch>
       <GlobalCart />
@@ -82,7 +88,7 @@ function Router() {
   );
 }
 
-import { ClerkProvider } from "@clerk/clerk-react";
+import { ClerkProvider, AuthenticateWithRedirectCallback } from "@clerk/clerk-react";
 
 // Import your Publishable Key with fallback for production build
 const PUBLISHABLE_KEY = 
