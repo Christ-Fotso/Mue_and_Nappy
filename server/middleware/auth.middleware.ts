@@ -50,6 +50,11 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
     console.warn(`[AUTH] Clerk req.auth present: ${!!req.auth}`);
     if (req.auth) {
        console.warn(`[AUTH] Clerk req.auth.userId: ${req.auth.userId}`);
+       try {
+         console.warn(`[AUTH] Clerk req.auth contents:`, JSON.stringify(req.auth));
+       } catch (e) {
+         console.warn(`[AUTH] Could not stringify req.auth`);
+       }
     }
 
     if (req.auth && req.auth.userId) {
