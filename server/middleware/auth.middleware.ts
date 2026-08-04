@@ -16,7 +16,7 @@ if (fs.existsSync(secretPath)) {
   jwtSecret = fs.readFileSync(secretPath, "utf8").trim();
 }
 
-import { getAuth } from "@clerk/express";
+import { verifyToken } from "@clerk/backend";
 
 export async function authenticate(req: AuthRequest, res: Response, next: NextFunction) {
   try {
@@ -26,49 +26,52 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
     console.warn(`[AUTH] Authenticate triggered for: ${req.method} ${req.path}`);
     console.warn(`[AUTH] Authorization header present: ${!!authHeader}`);
 
-    // 1. Check local JWT Authorization header
     if (authHeader && authHeader.startsWith("Bearer ")) {
       const token = authHeader.split(" ")[1];
       if (token && token !== "null" && token !== "undefined") {
+        
+        // 1. Attempt to verify as LOCAL JWT
         try {
           const decoded = jwt.verify(token, jwtSecret) as { userId: string; role: string };
           req.user = decoded;
           console.warn(`[AUTH] ✅ Successfully verified LOCAL JWT for user: ${req.user.userId}`);
           return next();
         } catch (jwtErr: any) {
-          console.warn(`[AUTH] ⚠️ Local JWT verification failed: ${jwtErr.message}`);
-          // Token couldn't be verified with local JWT, fallthrough to Clerk
+          console.warn(`[AUTH] ⚠️ Local JWT verification failed (expected if it's a Clerk token): ${jwtErr.message}`);
+          
+          // 2. If it failed, attempt to verify as CLERK TOKEN
+          try {
+            console.warn(`[AUTH] 🔍 Attempting to verify token with Clerk backend...`);
+            
+            const decodedClerk = await verifyToken(token, {
+              secretKey: process.env.CLERK_SECRET_KEY,
+            });
+
+            if (decodedClerk && decodedClerk.sub) {
+              const clerkId = decodedClerk.sub;
+              const existingUser = await db.query.users.findFirst({
+                where: eq(users.id, clerkId),
+              });
+
+              req.user = { userId: clerkId, role: existingUser?.role || "USER" };
+              console.warn(`[AUTH] ✅ Successfully verified CLERK user: ${req.user.userId}`);
+              return next();
+            } else {
+              console.warn(`[AUTH] ❌ Clerk token was decoded but missing 'sub' claim.`);
+            }
+          } catch (clerkErr: any) {
+            console.warn(`[AUTH] ❌ CLERK VERIFICATION FAILED: ${clerkErr.message}`);
+            console.warn(`[AUTH] Clerk error details:`, clerkErr.reason || clerkErr);
+          }
         }
       } else {
         console.warn(`[AUTH] ⚠️ Token is empty or equals "null"/"undefined"`);
       }
+    } else {
+      console.warn(`[AUTH] ⚠️ No Bearer token provided in Authorization header`);
     }
 
-    // 2. Check Clerk using getAuth()
-    let clerkAuth;
-    try {
-      clerkAuth = getAuth(req);
-      console.warn(`[AUTH] Clerk getAuth() present: ${!!clerkAuth}`);
-      if (clerkAuth) {
-         console.warn(`[AUTH] Clerk getAuth().userId: ${clerkAuth.userId}`);
-         console.warn(`[AUTH] Clerk getAuth() contents:`, JSON.stringify(clerkAuth));
-      }
-    } catch (e: any) {
-      console.warn(`[AUTH] getAuth() threw an error: ${e.message}`);
-    }
-
-    if (clerkAuth && clerkAuth.userId) {
-      const clerkId = clerkAuth.userId;
-      const existingUser = await db.query.users.findFirst({
-        where: eq(users.id, clerkId),
-      });
-
-      req.user = { userId: clerkId, role: existingUser?.role || "USER" };
-      console.warn(`[AUTH] ✅ Successfully verified CLERK user: ${req.user.userId}`);
-      return next();
-    }
-
-    console.warn(`[AUTH] ❌ REJECTED: No valid local JWT and no valid Clerk userId`);
+    console.warn(`[AUTH] ❌ REJECTED: Authentication failed completely.`);
     return res.status(401).json({ error: "Authentication required" });
   } catch (error) {
     console.error("Auth middleware error:", error);
