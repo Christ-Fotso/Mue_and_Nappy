@@ -95,7 +95,14 @@ if (!PUBLISHABLE_KEY) {
 
 function App() {
   return (
-    <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
+    <ClerkProvider 
+      publishableKey={PUBLISHABLE_KEY}
+      signInUrl="/login"
+      signUpUrl="/register"
+      signInFallbackRedirectUrl="/"
+      signUpFallbackRedirectUrl="/"
+      domain="muenappy.com"
+    >
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <LanguageProvider>
