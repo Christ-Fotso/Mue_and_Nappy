@@ -2,7 +2,7 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Arguments de build (VITE_*)
+# Build arguments (VITE_*)
 ARG VITE_STRIPE_PUBLISHABLE_KEY
 ENV VITE_STRIPE_PUBLISHABLE_KEY=${VITE_STRIPE_PUBLISHABLE_KEY}
 ARG VITE_CLERK_PUBLISHABLE_KEY
@@ -13,7 +13,6 @@ RUN npm ci
 
 COPY . .
 
-# Build the application
 RUN npm run build
 
 FROM node:20-alpine
@@ -29,14 +28,10 @@ COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 COPY --from=builder /app/server ./server
 COPY --from=builder /app/shared ./shared
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
-COPY --from=builder /app/docker-entrypoint.sh ./docker-entrypoint.sh
-
-# Make entrypoint executable
-RUN chmod +x /app/docker-entrypoint.sh
 
 ENV NODE_ENV=production
 
 EXPOSE 5000
 
-# Run migrations then start server
-CMD ["/bin/sh", "/app/docker-entrypoint.sh"]
+# Migrations run automatically on startup via server/db/migrate.ts
+CMD ["node", "dist/index.js"]
