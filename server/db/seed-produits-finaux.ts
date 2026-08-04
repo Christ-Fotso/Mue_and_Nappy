@@ -39,7 +39,12 @@ async function run() {
       descriptionEn: "Description à ajouter",
       price: prod.price,
       quantityInStock: 50,
-      brandId: prod.brandId
+      brandId: prod.brandId,
+      imageUrl1: "",
+      imageUrl2: "",
+      altTextFr: prod.title,
+      altTextDe: prod.title,
+      altTextEn: prod.title,
     });
     console.log(`✅ Ajouté : ${prod.title}`);
   }
