@@ -14,6 +14,7 @@ validateRequiredSecrets();
 
 async function start() {
   const express = (await import("express")).default;
+  const { runMigrations } = await import("./db/migrate");
   const { registerRoutes } = await import("./routes");
   const { serveStatic, log } = await import("./static");
   const {
@@ -23,6 +24,7 @@ async function start() {
       disableLogsInProduction,
       sanitizeLog,
   } = await import("./middleware/security.middleware");
+
 
   const app = express();
 
@@ -85,7 +87,11 @@ async function start() {
       next();
   });
 
+  // === RUN DATABASE MIGRATIONS BEFORE STARTING ===
+  await runMigrations();
+
   const server = await registerRoutes(app);
+
 
   app.use((err: any, _req: any, res: any, _next: any) => {
       const status = err.status || err.statusCode || 500;

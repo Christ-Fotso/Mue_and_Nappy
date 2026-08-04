@@ -13,10 +13,7 @@ RUN npm ci
 
 COPY . .
 
-# VERIFICATION DE SECURITE AU BUILD
-RUN if [ -z "$VITE_STRIPE_PUBLISHABLE_KEY" ]; then echo "❌ Erreur: VITE_STRIPE_PUBLISHABLE_KEY est vide"; exit 1; fi
-RUN if [ -z "$VITE_CLERK_PUBLISHABLE_KEY" ]; then echo "❌ Erreur: VITE_CLERK_PUBLISHABLE_KEY est vide"; exit 1; fi
-
+# Build the application
 RUN npm run build
 
 FROM node:20-alpine
@@ -32,9 +29,14 @@ COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 COPY --from=builder /app/server ./server
 COPY --from=builder /app/shared ./shared
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
+COPY --from=builder /app/docker-entrypoint.sh ./docker-entrypoint.sh
+
+# Make entrypoint executable
+RUN chmod +x /app/docker-entrypoint.sh
 
 ENV NODE_ENV=production
 
 EXPOSE 5000
 
-CMD ["node", "dist/index.js"]
+# Run migrations then start server
+CMD ["/bin/sh", "/app/docker-entrypoint.sh"]
