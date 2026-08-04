@@ -29,6 +29,7 @@ import MyOrders from "@/pages/MyOrders";
 import NotFound from "@/pages/not-found";
 import Testimonials from "@/pages/Testimonials";
 import TestimonialSubmit from "@/pages/TestimonialSubmit";
+import LeaveReview from "@/pages/LeaveReview";
 
 function GlobalCart() {
   const { cartItems, cartOpen, setCartOpen, updateQuantity, removeItem } = useCart();
@@ -54,6 +55,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/products" component={Products} />
         <Route path="/product/:id" component={ProductPage} />
+        <Route path="/laisser-un-avis" component={LeaveReview} />
         <Route path="/login" component={Login} />
         <Route path="/register" component={Register} />
         <Route path="/forgot-password" component={ForgotPassword} />
