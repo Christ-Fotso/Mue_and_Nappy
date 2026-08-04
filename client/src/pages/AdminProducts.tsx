@@ -14,7 +14,8 @@ import {
   Plus, Edit, Trash2, Upload, X, ImagePlus, Loader2,
   Package, ChevronDown, ChevronUp
 } from "lucide-react";
-import type { Product } from "@shared/schema";
+import type { Product, Brand } from "@shared/schema";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import AdminLayout from "@/layouts/AdminLayout";
 
 /* ── Types ────────────────────────────────────────────── */
@@ -367,7 +368,12 @@ const emptySlot = (): ImageSlot => ({ file: null, preview: null, url: "", upload
 function ProductForm({ product, onSuccess }: { product?: Product | null; onSuccess: () => void }) {
   const { toast } = useToast();
 
+  const { data: brands = [] } = useQuery<Brand[]>({
+    queryKey: ["/api/brands"],
+  });
+
   const [formData, setFormData] = useState({
+    brandId: product?.brandId || "none",
     titleFr: product?.titleFr || "",
     titleDe: product?.titleDe || "",
     titleEn: product?.titleEn || "",
@@ -441,6 +447,7 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
 
       const payload = {
         ...formData,
+        brandId: formData.brandId === "none" ? null : formData.brandId,
         imageUrl1: image1.url,
         imageUrl2: image2.url || undefined,
         price: formData.price.toString(),
@@ -512,6 +519,30 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
           <p className="text-xs text-muted-foreground mt-3">
             💡 L'image de survol s'affiche quand le client passe la souris sur la carte produit.
           </p>
+        </div>
+
+        {/* ── Marque ─────────────────────────────────── */}
+        <div>
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">
+            🏷️ Marque
+          </h3>
+          <div className="max-w-md space-y-2">
+            <Label>Associer à une marque (Müe, Nappy, etc.)</Label>
+            <Select
+              value={formData.brandId}
+              onValueChange={(val) => setFormData({ ...formData, brandId: val })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Aucune marque sélectionnée" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Aucune marque</SelectItem>
+                {brands.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {/* ── Titres ─────────────────────────────────── */}
