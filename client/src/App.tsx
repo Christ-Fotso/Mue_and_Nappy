@@ -84,11 +84,13 @@ function Router() {
 
 import { ClerkProvider } from "@clerk/clerk-react";
 
-// Import your Publishable Key
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+// Import your Publishable Key with fallback for production build
+const PUBLISHABLE_KEY = 
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || 
+  "pk_live_Y2xlcmsubXVlbmFwcHkuY29tJA";
 
 if (!PUBLISHABLE_KEY) {
-  throw new Error("Missing Publishable Key")
+  console.warn("⚠️ Clerk publishable key is missing");
 }
 
 function App() {
