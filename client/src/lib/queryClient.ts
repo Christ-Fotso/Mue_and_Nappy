@@ -27,12 +27,24 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+async function getAuthToken() {
+  let token = localStorage.getItem("token");
+  if (!token && typeof window !== "undefined" && (window as any).Clerk?.session) {
+    try {
+      token = await (window as any).Clerk.session.getToken();
+    } catch (e) {
+      console.warn("Failed to get Clerk token", e);
+    }
+  }
+  return token;
+}
+
 export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  const token = localStorage.getItem("token");
+  const token = await getAuthToken();
   const headers: Record<string, string> = data ? { "Content-Type": "application/json" } : {};
 
   if (token) {
@@ -56,7 +68,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
     async ({ queryKey }) => {
-      const token = localStorage.getItem("token");
+      const token = await getAuthToken();
       const headers: Record<string, string> = {};
 
       if (token) {
