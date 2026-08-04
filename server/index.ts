@@ -120,7 +120,20 @@ async function start() {
   });
 }
 
-start().catch(err => {
+start().catch(async (err) => {
     console.error("⛔ CRITICAL STARTUP ERROR:", err);
-    process.exit(1);
+    // FALLBACK SERVER FOR DEBUGGING PRODUCTION CRASHES
+    try {
+        const express = (await import("express")).default;
+        const app = express();
+        app.use('*', (req, res) => {
+            res.status(500).send(`<h1>CRITICAL STARTUP ERROR</h1><pre>${err.stack || err.message || err}</pre>`);
+        });
+        const port = parseInt(process.env.PORT || '5000', 10);
+        app.listen(port, "0.0.0.0", () => {
+            console.log(`Fallback error server listening on port ${port}`);
+        });
+    } catch (fallbackErr) {
+        process.exit(1);
+    }
 });

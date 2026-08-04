@@ -76,7 +76,7 @@ export default function Register() {
               {t("auth.register")}
             </h1>
             <p className="mt-1.5 text-xs text-muted-foreground font-light">
-              Créez votre compte pour suivre vos commandes
+              {t("auth.registerSubtitle")}
             </p>
           </div>
 
@@ -88,14 +88,14 @@ export default function Register() {
             onClick={handleGoogleRegister}
           >
             <GoogleIcon />
-            Continuer avec Google
+            {t("auth.continueWithGoogle")}
           </Button>
 
           {/* Séparateur */}
           <div className="relative flex items-center">
             <div className="flex-grow border-t border-border" />
             <span className="mx-3 text-[10px] uppercase tracking-widest text-muted-foreground font-light whitespace-nowrap">
-              ou avec email
+              {t("auth.orWithEmail")}
             </span>
             <div className="flex-grow border-t border-border" />
           </div>

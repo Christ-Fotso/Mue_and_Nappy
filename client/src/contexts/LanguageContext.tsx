@@ -74,6 +74,9 @@ const translations = {
     "auth.signIn": "Se connecter",
     "auth.signUp": "S'inscrire",
     "auth.createAccount": "Créer votre compte",
+    "auth.continueWithGoogle": "Continuer avec Google",
+    "auth.orWithEmail": "ou avec email",
+    "auth.registerSubtitle": "Créez votre compte pour suivre vos commandes",
 
     // Products
     "products.title": "Nos Produits",
@@ -358,6 +361,9 @@ const translations = {
     "auth.signIn": "Einloggen",
     "auth.signUp": "Registrieren",
     "auth.createAccount": "Konto erstellen",
+    "auth.continueWithGoogle": "Mit Google fortfahren",
+    "auth.orWithEmail": "oder mit E-Mail",
+    "auth.registerSubtitle": "Erstellen Sie Ihr Konto, um Ihre Bestellungen zu verfolgen",
 
     // Products
     "products.title": "Unsere Produkte",

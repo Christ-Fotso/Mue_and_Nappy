@@ -91,14 +91,14 @@ export default function Login() {
             onClick={handleGoogleLogin}
           >
             <GoogleIcon />
-            Continuer avec Google
+            {t("auth.continueWithGoogle")}
           </Button>
 
           {/* Séparateur */}
           <div className="relative flex items-center">
             <div className="flex-grow border-t border-border" />
             <span className="mx-3 text-[10px] uppercase tracking-widest text-muted-foreground font-light whitespace-nowrap">
-              ou avec email
+              {t("auth.orWithEmail")}
             </span>
             <div className="flex-grow border-t border-border" />
           </div>
