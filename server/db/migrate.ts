@@ -170,9 +170,6 @@ export async function runMigrations() {
     console.log("✅ Toutes les tables sont prêtes.");
 
     // === AUTO-SEED: Create default admin if no users exist ===
-    const { users: usersTable } = await import("@shared/schema");
-    const { eq } = await import("drizzle-orm");
-    
     const adminCount = await db.execute(sql`SELECT COUNT(*) as count FROM users WHERE role = 'ADMIN'`);
     const count = Number((adminCount.rows[0] as any)?.count ?? 0);
     
@@ -193,8 +190,6 @@ export async function runMigrations() {
 
     if (pCount === 0) {
       console.log("🌱 Aucun produit trouvé, ajout des produits de démonstration...");
-      const hashedPw = await bcrypt.hash("admin123", 10);
-      
       await db.execute(sql`
         INSERT INTO products (title_fr, title_de, title_en, description_fr, description_de, description_en, price, quantity_in_stock, image_url_1, image_url_2, alt_text_fr, alt_text_de, alt_text_en)
         VALUES
