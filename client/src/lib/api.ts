@@ -50,7 +50,8 @@ export const api = {
 
   orders: {
     create: async (items: Array<{ productId: string; quantity: number }>, discountCode?: string) => {
-      const token = localStorage.getItem("auth_token");
+      const { getAuthToken } = await import("@/lib/queryClient");
+      const token = await getAuthToken();
       const response = await fetch(`${API_BASE}/orders`, {
         method: "POST",
         headers: {
@@ -63,7 +64,8 @@ export const api = {
     },
 
     getUserOrders: async () => {
-      const token = localStorage.getItem("auth_token");
+      const { getAuthToken } = await import("@/lib/queryClient");
+      const token = await getAuthToken();
       const response = await fetch(`${API_BASE}/orders`, {
         headers: {
           ...(token && { Authorization: `Bearer ${token}` }),
@@ -75,7 +77,8 @@ export const api = {
 
   discount: {
     validate: async (code: string) => {
-      const token = localStorage.getItem("auth_token");
+      const { getAuthToken } = await import("@/lib/queryClient");
+      const token = await getAuthToken();
       const response = await fetch(`${API_BASE}/discount/validate`, {
         method: "POST",
         headers: {

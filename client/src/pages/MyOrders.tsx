@@ -62,9 +62,11 @@ export default function MyOrders() {
       await Promise.all(
         productIds.map(async (productId) => {
           try {
+            const { getAuthToken } = await import("@/lib/queryClient");
+            const token = await getAuthToken();
             const response = await fetch(`/api/reviews/${productId}/user-review`, {
               headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
+                'Authorization': `Bearer ${token}`
               }
             });
             const data = await response.json();

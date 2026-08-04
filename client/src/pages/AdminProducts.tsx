@@ -391,7 +391,8 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
 
   /* ── Upload helper ──────────────────────────────────── */
   const uploadFile = useCallback(async (file: File, fieldName: "image1" | "image2") => {
-    const token = localStorage.getItem("token");
+    const { getAuthToken } = await import("@/lib/queryClient");
+    const token = await getAuthToken();
     const formPayload = new FormData();
     formPayload.append(fieldName, file);
 
