@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -29,20 +29,8 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [clerkAvailable, setClerkAvailable] = useState(false);
+  const [clerkAvailable, _setClerkAvailable] = useState(false);
 
-  // Detect if Clerk is properly loaded (has valid key and initialized)
-  useEffect(() => {
-    try {
-      const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-      // Only use Clerk if there is an explicit, non-placeholder key set
-      if (key && key.startsWith("pk_") && !key.includes("VOTRE")) {
-        setClerkAvailable(true);
-      }
-    } catch {
-      setClerkAvailable(false);
-    }
-  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,17 +48,19 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    // Redirect to Clerk-hosted OAuth if Clerk is configured
-    if (clerkAvailable) {
-      // Dynamically import and trigger Clerk sign in with Google
-      import("@clerk/clerk-react").then(({ useSignIn }) => {
-        // This will be handled at runtime; for now redirect to Clerk hosted pages
-        window.location.href = "/login#google";
-      }).catch(() => {
-        setError("La connexion Google n'est pas disponible pour le moment.");
-      });
+    // Use Clerk's hosted OAuth flow for Google Sign-In
+    const clerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+    if (clerkKey && clerkKey.startsWith("pk_") && !clerkKey.includes("VOTRE")) {
+      // Redirect to Clerk's hosted sign-in page with Google pre-selected
+      const domain = clerkKey.replace("pk_live_", "").replace("pk_test_", "");
+      try {
+        const decoded = atob(domain);
+        window.location.href = `https://accounts.${decoded.replace('$', '')}/sign-in?strategy=oauth_google&redirect_url=${encodeURIComponent(window.location.origin)}`;
+      } catch {
+        setError("Connexion Google indisponible — utilisez email et mot de passe.");
+      }
     } else {
-      setError("La connexion Google n'est pas configurée. Utilisez votre email et mot de passe.");
+      setError("La connexion Google n'est pas configurée sur ce serveur.");
     }
   };
 
@@ -81,7 +71,6 @@ export default function Login() {
       <main className="flex-1 flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
         <div className="w-full max-w-md bg-card border border-border p-8 rounded-2xl shadow-md space-y-6">
 
-          {/* Header */}
           <div className="text-center">
             <p className="text-[11px] tracking-widest uppercase text-primary mb-2 font-light">
               Müe &amp; Nappy
@@ -90,7 +79,7 @@ export default function Login() {
               {t("auth.login")}
             </h1>
             <p className="mt-1.5 text-xs text-muted-foreground font-light">
-              Accédez à votre espace beauté
+              {t("home.subtitle")}
             </p>
           </div>
 

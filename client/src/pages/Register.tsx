@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -30,19 +30,6 @@ export default function Register() {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [clerkAvailable, setClerkAvailable] = useState(false);
-
-  useEffect(() => {
-    try {
-      const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-      if (key && key.startsWith("pk_") && !key.includes("VOTRE")) {
-        setClerkAvailable(true);
-      }
-    } catch {
-      setClerkAvailable(false);
-    }
-  }, []);
-
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password || !name) return;
@@ -59,11 +46,18 @@ export default function Register() {
   };
 
   const handleGoogleRegister = () => {
-    if (!clerkAvailable) {
-      setError("La connexion Google n'est pas configurée. Utilisez votre email et mot de passe.");
-      return;
+    const clerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+    if (clerkKey && clerkKey.startsWith("pk_") && !clerkKey.includes("VOTRE")) {
+      const domain = clerkKey.replace("pk_live_", "").replace("pk_test_", "");
+      try {
+        const decoded = atob(domain);
+        window.location.href = `https://accounts.${decoded.replace('$', '')}/sign-up?strategy=oauth_google&redirect_url=${encodeURIComponent(window.location.origin)}`;
+      } catch {
+        setError("Connexion Google indisponible — utilisez email et mot de passe.");
+      }
+    } else {
+      setError("La connexion Google n'est pas configurée sur ce serveur.");
     }
-    window.location.href = "/register#google";
   };
 
   return (
