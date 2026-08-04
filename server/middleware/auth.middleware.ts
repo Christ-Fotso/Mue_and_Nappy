@@ -16,10 +16,8 @@ if (fs.existsSync(secretPath)) {
   jwtSecret = fs.readFileSync(secretPath, "utf8").trim();
 }
 
-/**
- * Flexible Authentication Middleware:
- * Supports local JWT Bearer tokens as well as Clerk injected auth tokens.
- */
+import { getAuth } from "@clerk/express";
+
 export async function authenticate(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const authHeader = req.headers.authorization;
@@ -46,19 +44,21 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
       }
     }
 
-    // 2. Check Clerk injected req.auth
-    console.warn(`[AUTH] Clerk req.auth present: ${!!req.auth}`);
-    if (req.auth) {
-       console.warn(`[AUTH] Clerk req.auth.userId: ${req.auth.userId}`);
-       try {
-         console.warn(`[AUTH] Clerk req.auth contents:`, JSON.stringify(req.auth));
-       } catch (e) {
-         console.warn(`[AUTH] Could not stringify req.auth`);
-       }
+    // 2. Check Clerk using getAuth()
+    let clerkAuth;
+    try {
+      clerkAuth = getAuth(req);
+      console.warn(`[AUTH] Clerk getAuth() present: ${!!clerkAuth}`);
+      if (clerkAuth) {
+         console.warn(`[AUTH] Clerk getAuth().userId: ${clerkAuth.userId}`);
+         console.warn(`[AUTH] Clerk getAuth() contents:`, JSON.stringify(clerkAuth));
+      }
+    } catch (e: any) {
+      console.warn(`[AUTH] getAuth() threw an error: ${e.message}`);
     }
 
-    if (req.auth && req.auth.userId) {
-      const clerkId = req.auth.userId;
+    if (clerkAuth && clerkAuth.userId) {
+      const clerkId = clerkAuth.userId;
       const existingUser = await db.query.users.findFirst({
         where: eq(users.id, clerkId),
       });
@@ -68,7 +68,7 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
       return next();
     }
 
-    console.warn(`[AUTH] ❌ REJECTED: No valid local JWT and no valid Clerk req.auth.userId`);
+    console.warn(`[AUTH] ❌ REJECTED: No valid local JWT and no valid Clerk userId`);
     return res.status(401).json({ error: "Authentication required" });
   } catch (error) {
     console.error("Auth middleware error:", error);
