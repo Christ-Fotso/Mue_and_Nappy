@@ -23,7 +23,9 @@ services:
     image: ${DOCKERHUB_USERNAME:-christfotso}/mue-nappy-app:latest
     restart: unless-stopped
     ports:
-      - "${PORT:-5002}:5000"
+      - "${HOST_PORT:-5002}:5000"
+    environment:
+      - PORT=5000
     env_file:
       - .env
     depends_on:
