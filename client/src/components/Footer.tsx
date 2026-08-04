@@ -1,33 +1,33 @@
 import { Link } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Instagram, Mail, Phone, MapPin, Facebook } from "lucide-react";
-
-const footerLinks = {
-  boutique: [
-    { href: "/products", label: "Tous les produits" },
-    { href: "/products?cat=visage", label: "Soins visage" },
-    { href: "/products?cat=cheveux", label: "Soins cheveux" },
-    { href: "/products?cat=serums", label: "Sérums & huiles" },
-    { href: "/products?cat=corps", label: "Soins corps" },
-  ],
-  support: [
-    { href: "/support", label: "FAQ" },
-    { href: "/my-orders", label: "Suivre ma commande" },
-    { href: "/support#livraison", label: "Livraison" },
-    { href: "/support#retours", label: "Retours" },
-    { href: "/about", label: "À propos" },
-  ],
-  legal: [
-    { href: "/legal", label: "Mentions légales" },
-    { href: "/legal#cgv", label: "CGV" },
-    { href: "/legal#confidentialite", label: "Confidentialité" },
-    { href: "/legal#cookies", label: "Cookies" },
-  ],
-};
+import { Instagram, Mail, MapPin, Facebook } from "lucide-react";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { t } = useLanguage();
+
+  const boutiqueLinks = [
+    { href: "/products", label: t("footer.allProducts") },
+    { href: "/products?cat=visage", label: t("footer.faceCare") },
+    { href: "/products?cat=cheveux", label: t("footer.hairCare") },
+    { href: "/products?cat=serums", label: t("footer.serumsOils") },
+    { href: "/products?cat=corps", label: t("footer.bodyCare") },
+  ];
+
+  const supportLinks = [
+    { href: "/support", label: t("footer.faq") },
+    { href: "/my-orders", label: t("footer.trackOrder") },
+    { href: "/support#livraison", label: t("footer.shipping") },
+    { href: "/support#retours", label: t("footer.returns") },
+    { href: "/about", label: t("footer.about") },
+  ];
+
+  const legalLinks = [
+    { href: "/legal", label: t("footer.legalNotice") },
+    { href: "/legal#cgv", label: t("footer.cgv") },
+    { href: "/legal#confidentialite", label: t("footer.privacy") },
+    { href: "/legal#cookies", label: t("footer.cookies") },
+  ];
 
   return (
     <footer className="bg-background border-t border-border" aria-label="Pied de page">
@@ -46,7 +46,7 @@ export default function Footer() {
             </div>
 
             <p className="text-muted-foreground text-sm font-light leading-relaxed mb-6">
-              Marque suisse spécialisée en soins naturels artisanaux pour peaux foncées, mixtes et cheveux texturés.
+              {t("footer.tagline")}
             </p>
 
             {/* Socials */}
@@ -82,10 +82,10 @@ export default function Footer() {
           {/* Col 2 — Boutique */}
           <div>
             <h4 className="text-[10px] tracking-[0.3em] uppercase text-foreground font-semibold mb-5">
-              Boutique
+              {t("footer.shop")}
             </h4>
             <nav className="flex flex-col gap-3">
-              {footerLinks.boutique.map((link) => (
+              {boutiqueLinks.map((link) => (
                 <Link key={link.href} href={link.href}>
                   <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer font-light">
                     {link.label}
@@ -98,10 +98,10 @@ export default function Footer() {
           {/* Col 3 — Support */}
           <div>
             <h4 className="text-[10px] tracking-[0.3em] uppercase text-foreground font-semibold mb-5">
-              Support
+              {t("footer.support")}
             </h4>
             <nav className="flex flex-col gap-3">
-              {footerLinks.support.map((link) => (
+              {supportLinks.map((link) => (
                 <Link key={link.href} href={link.href}>
                   <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer font-light">
                     {link.label}
@@ -114,10 +114,10 @@ export default function Footer() {
           {/* Col 4 — Légal + Contact */}
           <div>
             <h4 className="text-[10px] tracking-[0.3em] uppercase text-foreground font-semibold mb-5">
-              Légal
+              {t("footer.legal")}
             </h4>
             <nav className="flex flex-col gap-3 mb-8">
-              {footerLinks.legal.map((link) => (
+              {legalLinks.map((link) => (
                 <Link key={link.href} href={link.href}>
                   <span className="text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer font-light">
                     {link.label}
@@ -128,7 +128,7 @@ export default function Footer() {
 
             {/* Contact rapide */}
             <h4 className="text-[10px] tracking-[0.3em] uppercase text-foreground font-semibold mb-4">
-              Contact
+              {t("footer.contact")}
             </h4>
             <div className="flex flex-col gap-2.5">
               <a
@@ -140,7 +140,7 @@ export default function Footer() {
               </a>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-sm font-light">Suisse 🇨🇭</span>
+                <span className="text-sm font-light">{t("footer.switzerland")}</span>
               </div>
             </div>
           </div>
