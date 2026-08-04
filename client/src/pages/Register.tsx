@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSignUp } from "@clerk/clerk-react";
 import { Lock, Mail, User, ArrowRight, Loader2 } from "lucide-react";
 
 // Google icon SVG
@@ -24,6 +25,7 @@ function GoogleIcon() {
 export default function Register() {
   const { t } = useLanguage();
   const { registerLocal } = useAuth();
+  const { signUp, isLoaded } = useSignUp();
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,17 +48,18 @@ export default function Register() {
   };
 
   const handleGoogleRegister = () => {
-    const clerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-    if (clerkKey && clerkKey.startsWith("pk_") && !clerkKey.includes("VOTRE")) {
-      const domain = clerkKey.replace("pk_live_", "").replace("pk_test_", "");
-      try {
-        const decoded = atob(domain);
-        window.location.href = `https://accounts.${decoded.replace('$', '')}/sign-up?strategy=oauth_google&redirect_url=${encodeURIComponent(window.location.origin)}`;
-      } catch {
-        setError("Connexion Google indisponible — utilisez email et mot de passe.");
-      }
-    } else {
-      setError("La connexion Google n'est pas configurée sur ce serveur.");
+    if (!isLoaded) {
+      setError("Clerk n'est pas encore chargé.");
+      return;
+    }
+    try {
+      signUp.authenticateWithRedirect({
+        strategy: "oauth_google",
+        redirectUrl: `${window.location.origin}/sso-callback`,
+        redirectUrlComplete: "/",
+      });
+    } catch (err: any) {
+      setError("Erreur lors de la redirection vers Google.");
     }
   };
 

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSignIn } from "@clerk/clerk-react";
 import { Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 
 // Google icon SVG
@@ -24,6 +25,7 @@ function GoogleIcon() {
 export default function Login() {
   const { t } = useLanguage();
   const { loginLocal } = useAuth();
+  const { signIn, isLoaded } = useSignIn();
   const [, setLocation] = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,19 +50,19 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    // Use Clerk's hosted OAuth flow for Google Sign-In
-    const clerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-    if (clerkKey && clerkKey.startsWith("pk_") && !clerkKey.includes("VOTRE")) {
-      // Redirect to Clerk's hosted sign-in page with Google pre-selected
-      const domain = clerkKey.replace("pk_live_", "").replace("pk_test_", "");
-      try {
-        const decoded = atob(domain);
-        window.location.href = `https://accounts.${decoded.replace('$', '')}/sign-in?strategy=oauth_google&redirect_url=${encodeURIComponent(window.location.origin)}`;
-      } catch {
-        setError("Connexion Google indisponible — utilisez email et mot de passe.");
-      }
-    } else {
-      setError("La connexion Google n'est pas configurée sur ce serveur.");
+    if (!isLoaded) {
+      setError("Clerk n'est pas encore chargé.");
+      return;
+    }
+    
+    try {
+      signIn.authenticateWithRedirect({
+        strategy: "oauth_google",
+        redirectUrl: `${window.location.origin}/sso-callback`,
+        redirectUrlComplete: "/",
+      });
+    } catch (err: any) {
+      setError("Erreur lors de la redirection vers Google.");
     }
   };
 
