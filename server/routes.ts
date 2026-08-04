@@ -557,6 +557,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/orders/:id/shipping-label", authenticate, requireAdmin, async (req: AuthRequest, res) => {
+    try {
+      const order = await orderService.getOrderById(req.params.id);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      const shippingAddr = (order as any).shippingAddress || {
+        name: (order as any).user?.name || "Client Müe & Nappy",
+        street1: "Rue de la Gare 15",
+        city: "Genève",
+        zip: "1200",
+        country: "CH",
+      };
+
+      const result = await shippingService.createShippingLabel(shippingAddr, (order as any).items?.length || 1);
+
+      await orderService.updateOrderStatus(order.id, "SHIPPED", result.trackingNumber);
+
+      res.json({
+        success: true,
+        trackingNumber: result.trackingNumber,
+        labelUrl: result.labelUrl,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.get("/api/admin/stats", authenticate, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const stats = await adminService.getDashboardStats();

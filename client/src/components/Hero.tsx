@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { ArrowRight, Truck, Leaf, Sparkles, HeartHandshake } from "lucide-react";
 import heroAmbiance from "@assets/hero_split_ambiance.png";
 
@@ -18,23 +19,23 @@ interface HeroProps {
 const trustItems = [
   {
     icon: Leaf,
-    titleFr: "Ingrédients naturels",
-    descFr: "Formules clean, sans parabènes",
+    titleKey: "home.naturalClean",
+    descKey: "home.naturalCleanDesc",
   },
   {
     icon: Truck,
-    titleFr: "Livraison Suisse 🇨🇭",
-    descFr: "Expédition soigneuse partout",
+    titleKey: "home.madeInSwiss",
+    descKey: "checkout.shipping",
   },
   {
     icon: Sparkles,
-    titleFr: "Qualité premium",
-    descFr: "Artisanal, formulé avec soin",
+    titleKey: "home.craftCare",
+    descKey: "home.craftCareDesc",
   },
   {
     icon: HeartHandshake,
-    titleFr: "Satisfaction garantie",
-    descFr: "Votre confiance, notre priorité",
+    titleKey: "home.effectiveProven",
+    descKey: "home.effectiveProvenDesc",
   },
 ];
 
@@ -49,16 +50,22 @@ function useRevealOnMount(ref: React.RefObject<HTMLElement | null>, delay = 0) {
 }
 
 export default function Hero({
-  title = "Müe & Nappy",
-  subtitle = "Soins naturels artisanaux pour chaque peau et chaque cheveu. Formulés avec amour en Suisse.",
-  ctaText = "Découvrir la collection",
+  title,
+  subtitle,
+  ctaText,
   ctaLink = "/products",
-  ctaSecondaryText = "Notre histoire",
+  ctaSecondaryText,
   ctaSecondaryLink = "/about",
 }: HeroProps) {
   const textRef  = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
   const barRef   = useRef<HTMLElement>(null);
+  const { t } = useLanguage();
+
+  const displayTitle = title || t("home.title");
+  const displaySubtitle = subtitle || t("home.subtitle");
+  const displayCta = ctaText || t("home.cta");
+  const displaySecondaryCta = ctaSecondaryText || t("home.learnMore");
 
   useRevealOnMount(textRef,  100);
   useRevealOnMount(imageRef, 250);
@@ -66,9 +73,6 @@ export default function Hero({
 
   return (
     <>
-      {/* ═══════════════════════════════════════════════════
-          HERO — Split 2 colonnes
-      ═══════════════════════════════════════════════════ */}
       <section
         className="relative w-full overflow-hidden bg-background"
         style={{ minHeight: "calc(100svh - 80px)" }}
@@ -83,7 +87,7 @@ export default function Hero({
           >
             {/* Eyebrow label */}
             <p className="text-[11px] tracking-editorial uppercase text-primary mb-4 animate-fade-in" style={{ animationDelay: "50ms" }}>
-              Beauté naturelle · Suisse
+              {t("home.eyebrow")}
             </p>
 
             {/* Main title */}
@@ -96,7 +100,7 @@ export default function Hero({
               }}
               data-testid="text-hero-title"
             >
-              {title}
+              {displayTitle}
             </h1>
 
             {/* Gold divider */}
@@ -115,7 +119,7 @@ export default function Hero({
               }}
               data-testid="text-hero-subtitle"
             >
-              {subtitle}
+              {displaySubtitle}
             </p>
 
             {/* CTA buttons */}
@@ -129,7 +133,7 @@ export default function Hero({
                   className="h-12 px-8 text-sm tracking-widest uppercase font-light bg-primary hover:bg-primary/90 text-primary-foreground shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 group"
                   data-testid="button-hero-cta"
                 >
-                  {ctaText}
+                  {displayCta}
                   <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </Link>
@@ -141,7 +145,7 @@ export default function Hero({
                   className="h-12 px-8 text-sm tracking-widest uppercase font-light border-foreground/25 text-foreground hover:bg-foreground hover:text-background transition-all duration-300"
                   data-testid="button-hero-secondary"
                 >
-                  {ctaSecondaryText}
+                  {displaySecondaryCta}
                 </Button>
               </Link>
             </div>
@@ -151,7 +155,7 @@ export default function Hero({
               className="flex flex-wrap gap-x-5 gap-y-1 mt-10 animate-fade-in"
               style={{ animationDelay: "440ms" }}
             >
-              {["100% Naturel", "Sans parabènes", "Cruelty-free", "Fait en Suisse"].map((item) => (
+              {[t("home.natural100"), t("home.parabenFree"), t("home.crueltyFree"), t("home.madeInSwiss")].map((item) => (
                 <span key={item} className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
                   {item}
@@ -175,13 +179,13 @@ export default function Hero({
               fetchPriority="high"
             />
 
-            {/* Gradient subtil côté gauche pour transition douce */}
+            {/* Gradient subtil côté gauche */}
             <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background/60 to-transparent pointer-events-none hidden lg:block" />
 
             {/* Badge flottant */}
             <div className="absolute bottom-8 left-8 bg-background/90 backdrop-blur-sm border border-border rounded-xl px-5 py-4 shadow-lg hidden lg:block">
               <p className="font-serif text-2xl font-semibold text-primary leading-none">100%</p>
-              <p className="text-[10px] text-muted-foreground tracking-widest uppercase mt-1">Naturel & Premium</p>
+              <p className="text-[10px] text-muted-foreground tracking-widest uppercase mt-1">{t("home.naturalPremium")}</p>
             </div>
           </div>
         </div>
@@ -209,10 +213,10 @@ export default function Hero({
                   </div>
                   <div>
                     <p className="font-serif text-sm md:text-base font-semibold text-foreground leading-tight mb-1">
-                      {item.titleFr}
+                      {t(item.titleKey)}
                     </p>
                     <p className="text-xs text-muted-foreground font-light leading-relaxed hidden md:block">
-                      {item.descFr}
+                      {t(item.descKey)}
                     </p>
                   </div>
                 </div>

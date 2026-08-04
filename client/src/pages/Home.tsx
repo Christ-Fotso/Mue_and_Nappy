@@ -126,7 +126,7 @@ export default function Home() {
           subtitle={t("home.subtitle")}
           ctaText={t("home.cta")}
           ctaLink="/products"
-          ctaSecondaryText="Notre histoire"
+          ctaSecondaryText={t("home.learnMore")}
           ctaSecondaryLink="/about"
         />
 
@@ -137,7 +137,7 @@ export default function Home() {
             <div className="section-reveal flex flex-col sm:flex-row items-baseline justify-between mb-10 gap-4">
               <div>
                 <p className="text-[11px] tracking-editorial uppercase text-primary mb-2">
-                  Notre sélection
+                  {t("home.ourSelection")}
                 </p>
                 <h2 className="font-serif text-3xl md:text-4xl font-medium">
                   {t("products.title")}
@@ -145,7 +145,7 @@ export default function Home() {
               </div>
               <Link href="/products">
                 <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors shrink-0 group">
-                  Tous les produits
+                  {t("home.allProducts")}
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </button>
               </Link>
@@ -197,7 +197,7 @@ export default function Home() {
                     variant="outline"
                     className="h-11 px-10 text-sm tracking-widest uppercase font-light border-foreground/20 text-foreground hover:bg-foreground hover:text-background transition-all duration-300"
                   >
-                    Voir toute la collection
+                    {t("home.viewAll")}
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
                 </Link>
@@ -222,24 +222,24 @@ export default function Home() {
 
           <div className="container-brand px-4 sm:px-6 lg:px-8 text-center relative">
             <p className="text-[11px] tracking-editorial uppercase text-primary mb-4">
-              Découvrez votre routine
+              {t("home.discoverRoutine")}
             </p>
             <h2
               className="font-serif font-normal text-white mb-5 leading-tight"
               style={{ fontSize: "clamp(2rem, 5vw, 3.75rem)" }}
             >
-              Une beauté pensée pour<br />chaque peau, chaque cheveu
+              {t("home.bannerTitle")}
             </h2>
             <div className="divider-gold mb-6" />
             <p className="text-white/60 font-light mb-10 max-w-lg mx-auto text-sm md:text-base leading-relaxed">
-              Des formules artisanales développées avec passion pour célébrer la diversité naturelle. Trouvez les soins qui vous ressemblent.
+              {t("home.bannerDesc")}
             </p>
             <Link href="/products">
               <Button
                 size="lg"
                 className="h-12 px-10 text-sm tracking-widest uppercase font-light bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 group"
               >
-                Explorer la collection
+                {t("home.exploreCollection")}
                 <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
@@ -251,16 +251,20 @@ export default function Home() {
           <div className="container-brand">
             <div className="section-reveal text-center mb-12">
               <p className="text-[11px] tracking-editorial uppercase text-primary mb-3">
-                Nos engagements
+                {t("home.ourCommitments")}
               </p>
               <h2 className="font-serif text-3xl md:text-5xl font-medium mb-4">
-                Ce en quoi nous croyons
+                {t("home.whatWeBelieve")}
               </h2>
               <div className="divider-gold" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-              {brandValues.map((value, index) => {
+              {[
+                { icon: Leaf, title: t("home.naturalClean"), desc: t("home.naturalCleanDesc") },
+                { icon: Droplets, title: t("home.craftCare"), desc: t("home.craftCareDesc") },
+                { icon: Sparkles, title: t("home.effectiveProven"), desc: t("home.effectiveProvenDesc") },
+              ].map((value, index) => {
                 const Icon = value.icon;
                 return (
                   <div
@@ -304,26 +308,22 @@ export default function Home() {
                 {/* Accent card */}
                 <div className="absolute -bottom-5 -right-5 bg-card border border-border rounded-xl p-5 hidden md:block shadow-md">
                   <p className="font-serif text-2xl font-bold text-primary">100%</p>
-                  <p className="text-xs text-muted-foreground tracking-widest uppercase mt-1">Naturel & Premium</p>
+                  <p className="text-xs text-muted-foreground tracking-widest uppercase mt-1">{t("home.naturalPremium")}</p>
                 </div>
               </div>
 
               {/* Texte */}
               <div className="section-reveal-right order-1 md:order-2">
                 <p className="text-[11px] tracking-editorial uppercase text-primary mb-4">
-                  Notre histoire
+                  {t("home.ourStoryTitle")}
                 </p>
                 <h2 className="font-serif text-3xl md:text-5xl font-medium leading-tight mb-6">
-                  Une passion pour la beauté naturelle
+                  {t("home.ourStorySub")}
                 </h2>
                 <div className="divider-gold mb-6" style={{ margin: 0, marginBottom: "1.5rem" }} />
                 <div className="space-y-4 text-muted-foreground font-light text-sm md:text-base leading-relaxed">
-                  <p>
-                    Müe & Nappy est née d'une conviction profonde : chaque peau, chaque cheveu mérite des soins pensés avec respect et amour. Nous avons créé une gamme qui célèbre la diversité et la beauté naturelle.
-                  </p>
-                  <p>
-                    Nos produits sont formulés avec des ingrédients soigneusement sélectionnés, sans compromis sur la qualité. De l'huile capillaire au sérum de nuit, chaque soin est une invitation au rituel beauté.
-                  </p>
+                  <p>{t("home.ourStoryText1")}</p>
+                  <p>{t("home.ourStoryText2")}</p>
                 </div>
                 <div className="mt-8">
                   <Link href="/about">
@@ -331,7 +331,7 @@ export default function Home() {
                       variant="outline"
                       className="h-11 px-6 text-sm tracking-widest uppercase font-light border-foreground/20 text-foreground hover:bg-foreground hover:text-background transition-all duration-300 group"
                     >
-                      En savoir plus
+                      {t("home.learnMore")}
                       <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </Button>
                   </Link>
@@ -350,10 +350,10 @@ export default function Home() {
           <div className="container-brand">
             <div className="section-reveal text-center mb-12">
               <p className="text-[11px] tracking-editorial uppercase text-primary mb-3">
-                Elles ont essayé
+                {t("home.testimonialsEyebrow")}
               </p>
               <h2 className="font-serif text-3xl md:text-5xl font-medium text-white mb-4">
-                Ce que nos clientes disent
+                {t("home.testimonialsTitle")}
               </h2>
               <div className="divider-gold" />
             </div>
@@ -428,14 +428,14 @@ export default function Home() {
 
               <div className="text-center mt-8">
                 <p className="text-white/50 text-xs mb-4">
-                  Vous avez déjà utilisé nos produits ?
+                  {t("home.shareExperience")}
                 </p>
                 <Link href="/testimonials/submit">
                   <Button
                     variant="outline"
                     className="h-10 px-6 text-xs tracking-widest uppercase font-light border-white/20 text-white hover:bg-white/10 hover:border-white/40"
                   >
-                    Partagez votre expérience
+                    {t("home.shareExperienceBtn")}
                   </Button>
                 </Link>
               </div>
@@ -448,34 +448,27 @@ export default function Home() {
           <div className="container-brand">
             <div className="section-reveal max-w-xl mx-auto text-center">
               <p className="text-[11px] tracking-editorial uppercase text-primary mb-3">
-                Restez informée
+                {t("home.newsletterEyebrow")}
               </p>
               <h2 className="font-serif text-3xl md:text-4xl font-medium mb-4">
-                Inscrivez-vous à notre newsletter
+                {t("home.newsletterTitle")}
               </h2>
-              <div className="divider-gold mb-6" />
               <p className="text-muted-foreground font-light text-sm mb-8 leading-relaxed">
-                Recevez en exclusivité nos nouveautés, conseils beauté et offres spéciales.
+                {t("home.newsletterDesc")}
               </p>
-              <form
-                className="flex flex-col sm:flex-row gap-3 max-w-sm mx-auto"
-                onSubmit={(e) => e.preventDefault()}
-              >
+              <form onSubmit={(e) => e.preventDefault()} className="flex flex-col sm:flex-row gap-3">
                 <input
                   type="email"
-                  placeholder="votre@email.com"
-                  className="flex-1 h-11 px-4 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40 font-light"
-                  aria-label="Adresse email"
+                  placeholder={t("home.emailPlaceholder")}
+                  className="flex-1 h-12 px-5 rounded-lg border border-border bg-background text-foreground text-sm font-light focus:outline-none focus:border-primary"
+                  required
                 />
-                <Button
-                  type="submit"
-                  className="h-11 px-6 text-xs tracking-widest uppercase font-light bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 rounded-lg"
-                >
-                  S'inscrire
+                <Button type="submit" className="h-12 px-8 text-xs tracking-widest uppercase font-light bg-primary text-primary-foreground hover:bg-primary/90">
+                  {t("home.subscribe")}
                 </Button>
               </form>
-              <p className="text-xs text-muted-foreground mt-4">
-                Pas de spam. Désabonnement en 1 clic.
+              <p className="text-[11px] text-muted-foreground font-light mt-3">
+                {t("home.noSpam")}
               </p>
             </div>
           </div>

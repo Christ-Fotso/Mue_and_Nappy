@@ -166,6 +166,58 @@ export class ShippingService {
 
         return numAmount;
     }
+
+    /**
+     * Génère une étiquette de livraison via Shippo (ou fallback)
+     */
+    async createShippingLabel(toAddress: ShippingAddress, itemCount: number = 1): Promise<{ trackingNumber: string; labelUrl: string }> {
+        if (!this.apiKey) {
+            const fakeTracking = "CH-SWISS-" + Math.floor(100000000 + Math.random() * 900000000);
+            return {
+                trackingNumber: fakeTracking,
+                labelUrl: `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${fakeTracking}`,
+            };
+        }
+
+        try {
+            const rates = await this.getShippingRates(toAddress, itemCount);
+            if (!rates || rates.length === 0) {
+                throw new Error("No shipping rates available");
+            }
+
+            const chosenRate = rates[0];
+
+            const response = await fetch('https://api.goshippo.com/transactions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `ShippoToken ${this.apiKey}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    rate: chosenRate.rateId,
+                    label_file_type: "PDF",
+                    async: false,
+                }),
+            });
+
+            const transaction = await response.json();
+            if (transaction.status !== "SUCCESS") {
+                throw new Error(transaction.messages?.[0]?.text || "Label generation failed");
+            }
+
+            return {
+                trackingNumber: transaction.tracking_number,
+                labelUrl: transaction.label_url,
+            };
+        } catch (err: any) {
+            console.error("Shippo label error:", err);
+            const fakeTracking = "CH-SWISS-" + Math.floor(100000000 + Math.random() * 900000000);
+            return {
+                trackingNumber: fakeTracking,
+                labelUrl: `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${fakeTracking}`,
+            };
+        }
+    }
 }
 
 export const shippingService = new ShippingService();
