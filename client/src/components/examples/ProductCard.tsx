@@ -6,13 +6,33 @@ export default function ProductCardExample() {
   return (
     <div className="p-6 max-w-xs">
       <ProductCard
-        id="1"
-        title="Sérum de Luxe pour le Visage"
-        price={89.90}
-        image1={serumImage1}
-        image2={serumImage2}
-        onAddToCart={(id) => console.log(`Product ${id} added to cart`)}
-        onProductClick={(id) => console.log(`Product ${id} clicked`)}
+        product={{
+          id: "1",
+          brandId: null,
+          titleFr: "Sérum de Luxe pour le Visage",
+          titleDe: "Sérum de Luxe pour le Visage",
+          titleEn: "Sérum de Luxe pour le Visage",
+          descriptionFr: "",
+          descriptionDe: "",
+          descriptionEn: "",
+          price: "89.90",
+          discountPercentage: 0,
+          quantityInStock: 10,
+          imageUrl1: serumImage1,
+          imageUrl2: serumImage2,
+          altTextFr: "",
+          altTextDe: "",
+          altTextEn: "",
+          averageRating: "0",
+          reviewCount: 0,
+          orderCount: 0,
+          createdAt: new Date(),
+          ratingAverage: 0,
+          ratingCount: 0,
+          brandName: null
+        }}
+        onAddToCart={() => console.log(`Product added to cart`)}
+        onClick={() => console.log(`Product clicked`)}
       />
     </div>
   );

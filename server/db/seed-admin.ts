@@ -21,6 +21,7 @@ async function seedSuperAdmin() {
     const hashedPassword = await bcrypt.hash(adminPassword, 10);
 
     await db.insert(users).values({
+      id: "admin_seed_2",
       email: adminEmail,
       password: hashedPassword,
       name: "Super Admin",

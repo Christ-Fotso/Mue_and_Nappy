@@ -1,15 +1,9 @@
 import ProductCard from "./ProductCard";
 
-interface Product {
-  id: string;
-  title: string;
-  price: number;
-  image1: string;
-  image2: string;
-}
+import type { Product } from "@shared/schema";
 
 interface ProductGridProps {
-  products: Product[];
+  products: any[];
   onAddToCart?: (id: string) => void;
   onProductClick?: (id: string) => void;
 }
@@ -24,13 +18,9 @@ export default function ProductGrid({
       {products.map((product) => (
         <ProductCard
           key={product.id}
-          id={product.id}
-          title={product.title}
-          price={product.price}
-          image1={product.image1}
-          image2={product.image2}
-          onAddToCart={onAddToCart}
-          onProductClick={onProductClick}
+          product={product}
+          onAddToCart={onAddToCart ? () => onAddToCart(product.id) : undefined}
+          onClick={onProductClick ? () => onProductClick(product.id) : undefined}
         />
       ))}
     </div>

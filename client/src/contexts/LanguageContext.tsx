@@ -913,7 +913,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   const t = (key: string): string => {
-    return translations[language][key as keyof typeof translations.fr] || key;
+    return (translations[language] as any)[key] || key;
   };
 
   return (

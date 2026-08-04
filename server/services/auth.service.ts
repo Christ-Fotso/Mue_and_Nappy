@@ -30,7 +30,7 @@ export class AuthService {
     }
 
     // Augmenter bcrypt rounds à 12 pour plus de sécurité
-    const hashedPassword = await bcrypt.hash(data.password, 12);
+    const hashedPassword = await bcrypt.hash(data.password || "", 12);
     const user = await this.userRepository.create({
       ...data,
       password: hashedPassword,
@@ -48,7 +48,7 @@ export class AuthService {
       throw new Error("Invalid credentials");
     }
 
-    const isValidPassword = await bcrypt.compare(password, user.password);
+    const isValidPassword = await bcrypt.compare(password, user.password || "");
     if (!isValidPassword) {
       throw new Error("Invalid credentials");
     }

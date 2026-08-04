@@ -14,12 +14,14 @@ async function seed() {
   
   await db.insert(users).values([
     {
+      id: "seed_admin_1",
       email: "admin@beautesuisse.ch",
       password: hashedPassword,
       name: "Admin User",
       role: "ADMIN",
     },
     {
+      id: "seed_user_1",
       email: "user@beautesuisse.ch",
       password: await bcrypt.hash("user123", 10),
       name: "Test User",

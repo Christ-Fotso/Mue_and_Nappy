@@ -63,7 +63,7 @@ export class UserService {
       throw new Error("User not found");
     }
 
-    const isValidPassword = await bcrypt.compare(data.currentPassword, user.password);
+    const isValidPassword = await bcrypt.compare(data.currentPassword, user.password || "");
     if (!isValidPassword) {
       throw new Error("Current password is incorrect");
     }

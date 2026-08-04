@@ -207,7 +207,6 @@ export const reviewsRelations = relations(reviews, ({ one }) => ({
 }));
 
 export const insertUserSchema = createInsertSchema(users).omit({
-  id: true,
   createdAt: true,
 });
 

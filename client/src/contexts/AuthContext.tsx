@@ -15,7 +15,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   let clerkUser: any = null;
   let isClerkLoaded = true;
   let signOutClerk = () => {};
-  let getClerkToken = async () => null;
+  let getClerkToken: any = async () => null;
 
   try {
     const clerkUserRes = useUser();
