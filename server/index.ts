@@ -27,6 +27,9 @@ async function start() {
 
 
   const app = express();
+  
+  // Trust proxy is required when behind Nginx for rate limiting and Clerk
+  app.set('trust proxy', 1);
 
   // Désactiver les logs en production (SÉCURITÉ)
   disableLogsInProduction();

@@ -26,7 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     getClerkToken = clerkAuthRes.getToken;
     
     if (typeof window !== "undefined") {
-      (window as any).__getClerkToken = clerkAuthRes.getToken;
+      (window as any).__getClerkToken = () => clerkAuthRes.getToken();
     }
   } catch (err) {
     console.warn("Clerk context not available, fallback to local auth");

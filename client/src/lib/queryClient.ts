@@ -29,6 +29,9 @@ async function throwIfResNotOk(res: Response) {
 
 export async function getAuthToken() {
   let token = localStorage.getItem("token");
+  if (token === "null" || token === "undefined") {
+    token = null;
+  }
   if (!token && typeof window !== "undefined" && typeof (window as any).__getClerkToken === "function") {
     try {
       token = await (window as any).__getClerkToken();
