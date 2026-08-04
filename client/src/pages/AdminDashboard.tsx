@@ -8,7 +8,8 @@ import {
   Tag,
   Percent,
   ShoppingCart,
-  Users
+  Users,
+  MessageSquarePlus
 } from "lucide-react";
 
 const dashboardCards = [
@@ -39,6 +40,13 @@ const dashboardCards = [
     icon: ShoppingCart,
     href: "/admin/orders",
     color: "text-orange-600"
+  },
+  {
+    title: "Avis Clients",
+    description: "Page de dépôt d'avis",
+    icon: MessageSquarePlus,
+    href: "/laisser-un-avis",
+    color: "text-pink-600"
   },
 ];
 

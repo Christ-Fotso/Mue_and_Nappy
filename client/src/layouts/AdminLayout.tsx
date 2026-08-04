@@ -10,7 +10,8 @@ import {
     Percent,
     Menu,
     X,
-    ShoppingCart
+    ShoppingCart,
+    MessageSquarePlus
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -23,6 +24,7 @@ const menuItems = [
     { icon: ShoppingCart, label: "Commandes", href: "/admin/orders" },
     { icon: Tag, label: "Marques", href: "/admin/brands" },
     { icon: Percent, label: "Promotions", href: "/admin/discounts" },
+    { icon: MessageSquarePlus, label: "Lien d'avis (Partage)", href: "/laisser-un-avis" },
 ];
 
 function Sidebar({ className }: { className?: string }) {
