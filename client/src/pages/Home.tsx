@@ -20,35 +20,7 @@ interface ProductWithReviews extends Product {
 }
 
 /* ── Testimonials ─────────────────────────────────────── */
-const staticTestimonials = [
-  {
-    id: 1,
-    name: "Amina K.",
-    location: "Genève, CH",
-    rating: 5,
-    text: "Le Sérum Nuit a transformé ma peau en quelques semaines. Ma peau est visiblement plus lumineuse et hydratée. Je ne peux plus m'en passer !",
-    product: "Sérum Nuit",
-    avatar: null,
-  },
-  {
-    id: 2,
-    name: "Fatou D.",
-    location: "Lausanne, CH",
-    rating: 5,
-    text: "La Nappy Care Oil est incroyable pour mes cheveux bouclés. Mes boucles sont définies, hydratées et brillantes. Un vrai miracle en flacon !",
-    product: "Nappy Care Oil",
-    avatar: null,
-  },
-  {
-    id: 3,
-    name: "Priya M.",
-    location: "Berne, CH",
-    rating: 5,
-    text: "La crème de visage est légère et absorbe vite. J'ai une peau mixte et c'est parfait. Le résultat est visible dès les premières applications.",
-    product: "Crème de visage",
-    avatar: null,
-  },
-];
+// Testimonials are now fetched dynamically from /api/reviews/recent
 
 /* ── Values ───────────────────────────────────────────── */
 const brandValues = [
@@ -98,6 +70,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const { data: recentReviews = [] } = useQuery<any[]>({ queryKey: ["/api/reviews/recent"] });
   const { language, t } = useLanguage();
   const { addToCart } = useCart();
 
@@ -109,10 +82,14 @@ export default function Home() {
 
   const featuredProducts = products.slice(0, 6);
 
-  const prevTestimonial = () =>
-    setTestimonialIndex((i) => (i - 1 + staticTestimonials.length) % staticTestimonials.length);
-  const nextTestimonial = () =>
-    setTestimonialIndex((i) => (i + 1) % staticTestimonials.length);
+  const prevTestimonial = () => {
+    if (recentReviews.length === 0) return;
+    setTestimonialIndex((i) => (i - 1 + recentReviews.length) % recentReviews.length);
+  };
+  const nextTestimonial = () => {
+    if (recentReviews.length === 0) return;
+    setTestimonialIndex((i) => (i + 1) % recentReviews.length);
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -342,6 +319,7 @@ export default function Home() {
         </section>
 
         {/* ── 6. Témoignages ─────────────────────────── */}
+        {recentReviews.length > 0 && (
         <section
           className="section-padding border-y border-border"
           style={{ background: "hsl(20 10% 9%)" }}
@@ -366,7 +344,7 @@ export default function Home() {
                     <Star
                       key={star}
                       className={`w-4 h-4 ${
-                        star <= staticTestimonials[testimonialIndex].rating
+                        star <= (recentReviews[testimonialIndex]?.rating || 5)
                           ? "fill-primary text-primary"
                           : "fill-white/20 text-white/20"
                       }`}
@@ -375,21 +353,21 @@ export default function Home() {
                 </div>
 
                 <blockquote className="font-serif text-lg md:text-2xl font-light text-white/90 leading-relaxed text-center mb-8 italic">
-                  "{staticTestimonials[testimonialIndex].text}"
+                  "{recentReviews[testimonialIndex]?.comment || ""}"
                 </blockquote>
 
                 <div className="flex justify-center mb-6">
                   <span className="text-[11px] tracking-widest uppercase text-primary border border-primary/30 px-3 py-1 rounded-full">
-                    {staticTestimonials[testimonialIndex].product}
+                    {recentReviews[testimonialIndex]?.productTitleFr || ""}
                   </span>
                 </div>
 
                 <div className="text-center">
                   <p className="font-semibold text-white text-sm">
-                    {staticTestimonials[testimonialIndex].name}
+                    {recentReviews[testimonialIndex]?.userName || "Client Anonyme"}
                   </p>
                   <p className="text-white/50 text-xs mt-0.5">
-                    {staticTestimonials[testimonialIndex].location}
+                    Client(e) Vérifié(e)
                   </p>
                 </div>
 
@@ -403,7 +381,7 @@ export default function Home() {
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
-                  {staticTestimonials.map((_, i) => (
+                  {recentReviews.map((_, i) => (
                     <button
                       key={i}
                       onClick={() => setTestimonialIndex(i)}
@@ -430,7 +408,7 @@ export default function Home() {
                 <p className="text-white/50 text-xs mb-4">
                   {t("home.shareExperience")}
                 </p>
-                <Link href="/testimonials/submit">
+                <Link href="/laisser-un-avis">
                   <Button
                     variant="outline"
                     className="h-10 px-6 text-xs tracking-widest uppercase font-light border-white/20 text-white hover:bg-white/10 hover:border-white/40"
@@ -442,6 +420,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ── 7. Newsletter ──────────────────────────── */}
         <section className="section-padding bg-primary/5 border-y border-primary/10" aria-label="Newsletter">
