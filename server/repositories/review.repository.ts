@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { reviews, users, orderItems, orders, products, type Review, type InsertReview } from "@shared/schema";
+import { reviews, users, orderItems, orders, products, reviewTokens, type Review, type InsertReview, type ReviewToken } from "@shared/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface ReviewWithUser extends Review {
@@ -126,5 +126,28 @@ export class ReviewRepository {
       .limit(limit);
 
     return result;
+  }
+
+  // --- Review Tokens ---
+
+  async createReviewToken(productId?: string): Promise<string> {
+    const [result] = await db
+      .insert(reviewTokens)
+      .values(productId ? { productId } : {})
+      .returning({ token: reviewTokens.token });
+    return result.token;
+  }
+
+  async findReviewToken(token: string): Promise<ReviewToken | undefined> {
+    return await db.query.reviewTokens.findFirst({
+      where: eq(reviewTokens.token, token),
+    });
+  }
+
+  async markReviewTokenAsUsed(tokenId: string, userId: string): Promise<void> {
+    await db
+      .update(reviewTokens)
+      .set({ isUsed: true, usedByUserId: userId })
+      .where(eq(reviewTokens.id, tokenId));
   }
 }

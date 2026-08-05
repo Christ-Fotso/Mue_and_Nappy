@@ -130,6 +130,15 @@ export const reviews = pgTable("reviews", {
   uniqueUserProduct: unique().on(table.userId, table.productId),
 }));
 
+export const reviewTokens = pgTable("review_tokens", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  token: text("token").notNull().unique().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").references(() => products.id),
+  isUsed: boolean("is_used").notNull().default(false),
+  usedByUserId: varchar("used_by_user_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const siteSettings = pgTable("site_settings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   defaultLanguage: text("default_language").notNull().default("fr"),
@@ -162,6 +171,7 @@ export const productsRelations = relations(products, ({ one, many }) => ({
   }),
   orderItems: many(orderItems),
   reviews: many(reviews),
+  reviewTokens: many(reviewTokens),
 }));
 
 export const discountCodesRelations = relations(discountCodes, ({ many }) => ({
@@ -202,6 +212,17 @@ export const reviewsRelations = relations(reviews, ({ one }) => ({
   }),
   user: one(users, {
     fields: [reviews.userId],
+    references: [users.id],
+  }),
+}));
+
+export const reviewTokensRelations = relations(reviewTokens, ({ one }) => ({
+  product: one(products, {
+    fields: [reviewTokens.productId],
+    references: [products.id],
+  }),
+  user: one(users, {
+    fields: [reviewTokens.usedByUserId],
     references: [users.id],
   }),
 }));
@@ -285,3 +306,4 @@ export type SiteSettings = typeof siteSettings.$inferSelect;
 export type InsertSiteSettings = z.infer<typeof insertSiteSettingsSchema>;
 export type ShippingAddress = typeof shippingAddresses.$inferSelect;
 export type InsertShippingAddress = z.infer<typeof insertShippingAddressSchema>;
+export type ReviewToken = typeof reviewTokens.$inferSelect;

@@ -129,29 +129,28 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
       {/* ── Info produit ─────────────────────────────────── */}
       <div className="flex flex-col flex-1 px-4 pt-4 pb-4">
         {/* Rating */}
-        <div
-          className="flex items-center gap-1.5 mb-2"
-          data-testid={`text-product-rating-${product.id}`}
-        >
-          <div className="flex items-center gap-0.5">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Star
-                key={star}
-                className={`w-3 h-3 ${
-                  star <= Math.round(product.ratingAverage)
-                    ? "fill-primary text-primary"
-                    : "fill-muted text-muted"
-                }`}
-              />
-            ))}
+        {product.ratingCount > 0 && (
+          <div
+            className="flex items-center gap-1.5 mb-2"
+            data-testid={`text-product-rating-${product.id}`}
+          >
+            <div className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`w-3 h-3 ${
+                    star <= Math.round(product.ratingAverage)
+                      ? "fill-primary text-primary"
+                      : "fill-muted text-muted"
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="text-[11px] text-muted-foreground">
+              {product.ratingAverage.toFixed(1)} ({product.ratingCount})
+            </span>
           </div>
-          <span className="text-[11px] text-muted-foreground">
-            {product.ratingCount > 0
-              ? `${product.ratingAverage.toFixed(1)} (${product.ratingCount})`
-              : t("products.noReviews")
-            }
-          </span>
-        </div>
+        )}
 
         {/* Title */}
         <h3

@@ -12,7 +12,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
   Plus, Edit, Trash2, Upload, X, ImagePlus, Loader2,
-  Package, ChevronDown, ChevronUp
+  Package, ChevronDown, ChevronUp, Link as LinkIcon, Copy
 } from "lucide-react";
 import type { Product, Brand } from "@shared/schema";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -54,6 +54,7 @@ function ProductsTab() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [expandedProduct, setExpandedProduct] = useState<string | null>(null);
+  const [generatedToken, setGeneratedToken] = useState<string | null>(null);
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -70,6 +71,19 @@ function ProductsTab() {
     onError: () => {
       toast({ title: "Erreur lors de la suppression", variant: "destructive" });
     },
+  });
+
+  const generateToken = useMutation({
+    mutationFn: async (productId: string) => {
+      const res = await apiRequest("POST", "/api/admin/review-tokens", { productId });
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedToken(data.token);
+    },
+    onError: () => {
+      toast({ title: "Erreur lors de la génération du lien", variant: "destructive" });
+    }
   });
 
   return (
@@ -162,6 +176,17 @@ function ProductsTab() {
                       }
                     </Button>
 
+                    {/* Generate Link */}
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="w-8 h-8 text-primary"
+                      onClick={() => generateToken.mutate(product.id)}
+                      title="Générer un lien d'avis unique"
+                    >
+                      <LinkIcon className="w-3.5 h-3.5" />
+                    </Button>
+
                     {/* Edit */}
                     <Dialog>
                       <DialogTrigger asChild>
@@ -225,6 +250,27 @@ function ProductsTab() {
           ))}
         </div>
       )}
+
+      {/* Token Dialog */}
+      <Dialog open={!!generatedToken} onOpenChange={(open) => !open && setGeneratedToken(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Lien d'avis généré</DialogTitle>
+            <DialogDescription>Ce lien est unique et ne peut être utilisé qu'une seule fois.</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-4 py-4">
+            <div className="flex gap-2 items-center">
+              <Input readOnly value={`${window.location.origin}/laisser-un-avis?token=${generatedToken}`} />
+              <Button onClick={() => {
+                navigator.clipboard.writeText(`${window.location.origin}/laisser-un-avis?token=${generatedToken}`);
+                toast({ title: "Lien copié !" });
+              }}>
+                <Copy className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

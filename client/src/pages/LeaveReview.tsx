@@ -10,25 +10,74 @@ import { Button } from "@/components/ui/button";
 import { Loader2, MessageSquarePlus } from "lucide-react";
 import type { Product } from "@shared/schema";
 import ReviewDialog from "@/components/ReviewDialog";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function LeaveReview() {
   const { t } = useLanguage();
   const { user, isLoading: isAuthLoading } = useAuth();
   const [, setLocation] = useLocation();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [tokenParam, setTokenParam] = useState<string | null>(null);
+  const [isTokenValidating, setIsTokenValidating] = useState(false);
+  const [tokenError, setTokenError] = useState<string | null>(null);
 
   const { data: products = [], isLoading: isProductsLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
 
+  // Extract token from URL
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const token = searchParams.get("token");
+    if (token) {
+      setTokenParam(token);
+    }
+  }, []);
+
+  // Redirect if not logged in
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      // Redirige vers la page de login, l'utilisateur devra revenir ici manuellement (ou on pourrait passer un redirect param)
-      setLocation("/login");
+      const redirectUrl = tokenParam 
+        ? `/laisser-un-avis?token=${tokenParam}`
+        : "/laisser-un-avis";
+      setLocation(`/login?redirect=${encodeURIComponent(redirectUrl)}`);
     }
-  }, [user, isAuthLoading, setLocation]);
+  }, [user, isAuthLoading, setLocation, tokenParam]);
 
-  if (isAuthLoading) {
+  // Validate token and pre-select product
+  useEffect(() => {
+    if (!tokenParam || !products.length) return;
+
+    const validateToken = async () => {
+      setIsTokenValidating(true);
+      try {
+        const res = await apiRequest("GET", `/api/review-tokens/${tokenParam}`);
+        const data = await res.json();
+        
+        if (data.valid) {
+          if (data.productId) {
+            const product = products.find(p => p.id === data.productId);
+            if (product) {
+              setSelectedProduct(product);
+            } else {
+              setTokenError("Le produit lié à ce lien est introuvable.");
+            }
+          }
+          // Si c'est un lien générique (pas de productId), on ne sélectionne rien, l'utilisateur choisira
+        } else {
+          setTokenError(data.message || "Lien invalide ou expiré.");
+        }
+      } catch (err) {
+        setTokenError("Erreur lors de la validation du lien.");
+      } finally {
+        setIsTokenValidating(false);
+      }
+    };
+
+    validateToken();
+  }, [tokenParam, products]);
+
+  if (isAuthLoading || isTokenValidating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -49,6 +98,19 @@ export default function LeaveReview() {
             Sélectionnez le produit que vous souhaitez évaluer ci-dessous.
           </p>
         </div>
+
+        {tokenError && (
+          <div className="bg-destructive/10 text-destructive p-4 rounded-lg text-center mb-8 max-w-2xl mx-auto">
+            <p className="font-medium">{tokenError}</p>
+            <Button variant="outline" className="mt-4" onClick={() => {
+              setTokenError(null);
+              setTokenParam(null);
+              window.history.replaceState({}, '', '/laisser-un-avis');
+            }}>
+              Voir tous les produits
+            </Button>
+          </div>
+        )}
 
         {isProductsLoading ? (
           <div className="flex justify-center py-20 text-muted-foreground">
@@ -94,7 +156,15 @@ export default function LeaveReview() {
           <ReviewDialog
             productId={selectedProduct.id}
             productTitle={selectedProduct.titleFr}
-            onClose={() => setSelectedProduct(null)}
+            token={tokenParam || undefined}
+            onClose={() => {
+              setSelectedProduct(null);
+              if (tokenParam) {
+                // Remove token from URL if dialog is closed
+                window.history.replaceState({}, '', '/laisser-un-avis');
+                setTokenParam(null);
+              }
+            }}
           />
         )}
       </main>

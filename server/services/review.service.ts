@@ -8,15 +8,35 @@ export class ReviewService {
     private productRepo: ProductRepository
   ) { }
 
-  async createReview(userId: string, data: ApiInsertReview) {
+  async createReview(userId: string, data: ApiInsertReview, token?: string) {
     // Vérifier si l'utilisateur a déjà noté ce produit
     const existingReview = await this.reviewRepo.findByUserAndProduct(userId, data.productId);
     if (existingReview) {
       throw new Error("You have already reviewed this product");
     }
 
-    // Retrait de la vérification hasReceivedProduct pour autoriser
-    // les clientes du bouche-à-oreille à laisser des avis sans commande.
+    // Validation du droit de laisser un avis
+    let reviewTokenId: string | null = null;
+
+    if (token) {
+      const reviewToken = await this.reviewRepo.findReviewToken(token);
+      if (!reviewToken) {
+        throw new Error("Lien d'avis invalide");
+      }
+      if (reviewToken.isUsed) {
+        throw new Error("Ce lien d'avis a déjà été utilisé");
+      }
+      if (reviewToken.productId && reviewToken.productId !== data.productId) {
+        throw new Error("Ce lien d'avis ne correspond pas à ce produit");
+      }
+      reviewTokenId = reviewToken.id;
+    } else {
+      // Pas de token = obligation d'avoir commandé le produit
+      const hasPurchased = await this.reviewRepo.userHasPurchasedProduct(userId, data.productId);
+      if (!hasPurchased) {
+        throw new Error("Vous devez avoir commandé ce produit pour laisser un avis");
+      }
+    }
 
     // Créer le review
     const review = await this.reviewRepo.create({
@@ -26,6 +46,11 @@ export class ReviewService {
 
     // Mettre à jour les statistiques du produit
     await this.updateProductStats(data.productId);
+
+    // Marquer le token comme utilisé si on est passé par un lien
+    if (reviewTokenId) {
+      await this.reviewRepo.markReviewTokenAsUsed(reviewTokenId, userId);
+    }
 
     return review;
   }
@@ -69,6 +94,19 @@ export class ReviewService {
       averageRating: stats.averageRating.toString(),
       reviewCount: stats.totalReviews,
     });
+  }
+
+  // --- Review Tokens ---
+  async generateReviewToken(productId?: string): Promise<string> {
+    return await this.reviewRepo.createReviewToken(productId);
+  }
+
+  async validateReviewToken(token: string) {
+    const reviewToken = await this.reviewRepo.findReviewToken(token);
+    if (!reviewToken || reviewToken.isUsed) {
+      return { valid: false, message: "Lien invalide ou expiré" };
+    }
+    return { valid: true, productId: reviewToken.productId || null };
   }
 
   /**

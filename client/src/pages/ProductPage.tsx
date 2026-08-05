@@ -76,12 +76,12 @@ export default function ProductPage() {
               }}
             />
 
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="space-y-2">
-                    <CardTitle>{t("reviews.title")}</CardTitle>
-                    {reviewsData?.stats && (
+            {reviewsData && reviewsData.stats?.totalReviews > 0 && (
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-2">
+                      <CardTitle>{t("reviews.title")}</CardTitle>
                       <div className="flex items-center gap-2">
                         <div className="flex items-center">
                           {[1, 2, 3, 4, 5].map((star) => (
@@ -98,12 +98,10 @@ export default function ProductPage() {
                           {reviewsData.stats.averageRating.toFixed(1)} {t("reviews.basedOn")} {reviewsData.stats.totalReviews} {reviewsData.stats.totalReviews === 1 ? t("reviews.review") : t("reviews.reviews")}
                         </span>
                       </div>
-                    )}
+                    </div>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {reviewsData?.reviews && reviewsData.reviews.length > 0 ? (
+                </CardHeader>
+                <CardContent>
                   <div className="space-y-4">
                     {reviewsData.reviews.map((review: any) => (
                       <div key={review.id} className="border-b last:border-0 pb-4 last:pb-0" data-testid={`review-${review.id}`}>
@@ -141,14 +139,9 @@ export default function ProductPage() {
                       </div>
                     ))}
                   </div>
-                ) : (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <p>{t("reviews.noReviews")}</p>
-                    <p className="text-sm mt-1">{t("reviews.beFirst")}</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            )}
           </div>
         ) : (
           <div className="text-center py-12">Produit non trouvé</div>

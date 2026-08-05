@@ -906,6 +906,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Review Tokens routes
+  app.post("/api/admin/review-tokens", authenticate, requireAdmin, async (req: AuthRequest, res) => {
+    try {
+      const { productId } = req.body;
+      // productId est optionnel : s'il est vide, on génère un lien générique
+      const token = await reviewService.generateReviewToken(productId || undefined);
+      res.json({ token });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/review-tokens/:token", async (req, res) => {
+    try {
+      const result = await reviewService.validateReviewToken(req.params.token);
+      res.json(result);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
   // Reviews routes
   app.get("/api/reviews/recent", async (req, res) => {
     try {
@@ -928,8 +949,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/reviews", authenticate, async (req: AuthRequest, res) => {
     try {
-      const data = insertReviewSchema.parse(req.body);
-      const review = await reviewService.createReview(req.user!.userId, data);
+      const { token, ...reviewData } = req.body;
+      const data = insertReviewSchema.parse(reviewData);
+      const review = await reviewService.createReview(req.user!.userId, data, token);
       res.json(review);
     } catch (error: any) {
       res.status(400).json({ error: error.message });

@@ -19,10 +19,11 @@ import { Label } from "@/components/ui/label";
 interface ReviewDialogProps {
   productId: string;
   productTitle: string;
+  token?: string;
   onClose: () => void;
 }
 
-export default function ReviewDialog({ productId, productTitle, onClose }: ReviewDialogProps) {
+export default function ReviewDialog({ productId, productTitle, token, onClose }: ReviewDialogProps) {
   const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -31,7 +32,7 @@ export default function ReviewDialog({ productId, productTitle, onClose }: Revie
   const [comment, setComment] = useState("");
 
   const createReviewMutation = useMutation({
-    mutationFn: async (data: { productId: string; rating: number; comment?: string }) => {
+    mutationFn: async (data: { productId: string; rating: number; comment?: string; token?: string }) => {
       const response = await apiRequest("POST", "/api/reviews", data);
       return response.json();
     },
@@ -66,6 +67,7 @@ export default function ReviewDialog({ productId, productTitle, onClose }: Revie
       productId,
       rating,
       comment: comment.trim() || undefined,
+      token,
     });
   };
 

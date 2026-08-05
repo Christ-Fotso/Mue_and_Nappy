@@ -9,8 +9,17 @@ import {
   Percent,
   ShoppingCart,
   Users,
-  MessageSquarePlus
+  MessageSquarePlus,
+  Link as LinkIcon,
+  Copy
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 const dashboardCards = [
   {
@@ -53,6 +62,22 @@ const dashboardCards = [
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { toast } = useToast();
+  const [generatedToken, setGeneratedToken] = useState<string | null>(null);
+
+  const generateToken = useMutation({
+    mutationFn: async () => {
+      // Pas de productId = lien générique
+      const res = await apiRequest("POST", "/api/admin/review-tokens", {});
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedToken(data.token);
+    },
+    onError: () => {
+      toast({ title: "Erreur lors de la génération du lien", variant: "destructive" });
+    }
+  });
 
   useEffect(() => {
     if (!user || user.role?.toUpperCase() !== 'ADMIN') {
@@ -95,7 +120,49 @@ export default function AdminDashboard() {
             );
           })}
         </div>
+
+        {/* Outils Rapides */}
+        <div className="mt-8 pt-8 border-t border-border">
+          <h2 className="text-xl font-semibold mb-4">Outils Rapides</h2>
+          <Card className="max-w-md">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <LinkIcon className="w-5 h-5 text-primary" />
+                Lien d'avis générique
+              </CardTitle>
+              <CardDescription>
+                Générez un lien d'avis unique à envoyer à une cliente. Elle pourra choisir le produit qu'elle souhaite évaluer.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={() => generateToken.mutate()} disabled={generateToken.isPending}>
+                Générer un lien générique
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
+
+      {/* Token Dialog */}
+      <Dialog open={!!generatedToken} onOpenChange={(open) => !open && setGeneratedToken(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Lien d'avis généré</DialogTitle>
+            <DialogDescription>Ce lien est unique et ne peut être utilisé qu'une seule fois.</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-4 py-4">
+            <div className="flex gap-2 items-center">
+              <Input readOnly value={`${window.location.origin}/laisser-un-avis?token=${generatedToken}`} />
+              <Button onClick={() => {
+                navigator.clipboard.writeText(`${window.location.origin}/laisser-un-avis?token=${generatedToken}`);
+                toast({ title: "Lien copié !" });
+              }}>
+                <Copy className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }
