@@ -34,12 +34,10 @@ export default function LeaveReview() {
     }
   }, []);
 
-  // Redirect if not logged in
+  // Redirect if not logged in, but only if they have a token
   useEffect(() => {
-    if (!isAuthLoading && !user) {
-      const redirectUrl = tokenParam 
-        ? `/laisser-un-avis?token=${tokenParam}`
-        : "/laisser-un-avis";
+    if (!isAuthLoading && !user && tokenParam) {
+      const redirectUrl = `/laisser-un-avis?token=${tokenParam}`;
       setLocation(`/login?redirect=${encodeURIComponent(redirectUrl)}`);
     }
   }, [user, isAuthLoading, setLocation, tokenParam]);
@@ -85,7 +83,7 @@ export default function LeaveReview() {
     );
   }
 
-  if (!user) return null; // Redirection en cours
+  if (tokenParam && !user) return null; // Redirection en cours
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -99,20 +97,19 @@ export default function LeaveReview() {
           </p>
         </div>
 
-        {tokenError && (
+        {!tokenParam ? (
+          <div className="bg-muted p-8 rounded-lg text-center max-w-2xl mx-auto">
+            <h2 className="text-2xl font-serif mb-4">Lien d'invitation requis</h2>
+            <p className="text-muted-foreground mb-6">
+              Pour garantir l'authenticité de nos avis clients, le dépôt d'avis se fait uniquement via un lien d'invitation unique fourni suite à votre achat. 
+            </p>
+            <Button onClick={() => setLocation("/")}>Retour à l'accueil</Button>
+          </div>
+        ) : tokenError ? (
           <div className="bg-destructive/10 text-destructive p-4 rounded-lg text-center mb-8 max-w-2xl mx-auto">
             <p className="font-medium">{tokenError}</p>
-            <Button variant="outline" className="mt-4" onClick={() => {
-              setTokenError(null);
-              setTokenParam(null);
-              window.history.replaceState({}, '', '/laisser-un-avis');
-            }}>
-              Voir tous les produits
-            </Button>
           </div>
-        )}
-
-        {isProductsLoading ? (
+        ) : isProductsLoading ? (
           <div className="flex justify-center py-20 text-muted-foreground">
             <Loader2 className="w-8 h-8 animate-spin mr-2" />
             Chargement des produits...
@@ -159,11 +156,6 @@ export default function LeaveReview() {
             token={tokenParam || undefined}
             onClose={() => {
               setSelectedProduct(null);
-              if (tokenParam) {
-                // Remove token from URL if dialog is closed
-                window.history.replaceState({}, '', '/laisser-un-avis');
-                setTokenParam(null);
-              }
             }}
           />
         )}
