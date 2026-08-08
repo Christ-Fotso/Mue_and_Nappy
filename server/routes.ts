@@ -920,9 +920,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/review-tokens/:token", async (req, res) => {
     try {
+      console.log(`[ReviewToken] Validating token: ${req.params.token}`);
       const result = await reviewService.validateReviewToken(req.params.token);
+      console.log(`[ReviewToken] Result for ${req.params.token}:`, result);
       res.json(result);
     } catch (error: any) {
+      console.error(`[ReviewToken] Error validating token:`, error);
       res.status(400).json({ error: error.message });
     }
   });

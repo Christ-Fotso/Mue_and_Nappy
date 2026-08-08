@@ -103,9 +103,21 @@ export class ReviewService {
 
   async validateReviewToken(token: string) {
     const reviewToken = await this.reviewRepo.findReviewToken(token);
-    if (!reviewToken || reviewToken.isUsed) {
-      return { valid: false, message: "Lien invalide ou expiré" };
+    
+    if (!reviewToken) {
+      return { valid: false, message: "Lien invalide ou introuvable." };
     }
+
+    // Vérifier si le lien a plus de 7 jours
+    const now = new Date();
+    const tokenDate = new Date(reviewToken.createdAt);
+    const diffTime = Math.abs(now.getTime() - tokenDate.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+
+    if (diffDays > 7) {
+      return { valid: false, message: "Ce lien a expiré (valable 7 jours uniquement)." };
+    }
+
     return { valid: true, productId: reviewToken.productId || null };
   }
 
