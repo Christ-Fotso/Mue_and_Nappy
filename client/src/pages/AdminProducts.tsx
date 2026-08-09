@@ -86,6 +86,19 @@ function ProductsTab() {
     }
   });
 
+  const generateGenericToken = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/review-tokens", {});
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedToken(data.token);
+    },
+    onError: () => {
+      toast({ title: "Erreur lors de la génération du lien", variant: "destructive" });
+    }
+  });
+
   return (
     <div className="space-y-6 max-w-5xl">
       {/* ── Header ── */}
@@ -94,17 +107,29 @@ function ProductsTab() {
           <p className="text-xs tracking-widest uppercase text-primary mb-1">Administration</p>
           <h1 className="font-serif text-3xl font-medium">Gestion des Produits</h1>
         </div>
-        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-          <DialogTrigger asChild>
-            <Button className="gap-2" data-testid="button-add-product">
-              <Plus className="w-4 h-4" />
-              Ajouter un produit
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">
-            <ProductForm onSuccess={() => { setIsAddOpen(false); }} />
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            className="gap-2"
+            onClick={() => generateGenericToken.mutate()}
+            disabled={generateGenericToken.isPending}
+          >
+            <LinkIcon className="w-4 h-4" />
+            Lien d'avis générique
+          </Button>
+
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+            <DialogTrigger asChild>
+              <Button className="gap-2" data-testid="button-add-product">
+                <Plus className="w-4 h-4" />
+                Ajouter un produit
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">
+              <ProductForm onSuccess={() => { setIsAddOpen(false); }} />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {/* ── Products list ── */}
