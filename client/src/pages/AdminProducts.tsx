@@ -467,11 +467,12 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
   );
 
   /* ── Upload helper ──────────────────────────────────── */
-  const uploadFile = useCallback(async (file: File, fieldName: "image1" | "image2") => {
+  const uploadFile = useCallback(async (file: File) => {
     const { getAuthToken } = await import("@/lib/queryClient");
     const token = await getAuthToken();
     const formPayload = new FormData();
-    formPayload.append(fieldName, file);
+    // The backend multer expects the field to be named "image"
+    formPayload.append("image", file);
 
     const res = await fetch("/api/upload", {
       method: "POST",
@@ -483,7 +484,8 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
       const err = await res.json().catch(() => ({ error: "Erreur d'upload" }));
       throw new Error(err.error || "Erreur d'upload");
     }
-    return res.json() as Promise<{ imageUrl1?: string; imageUrl2?: string }>;
+    // The backend returns { url: "/uploads/filename.ext" }
+    return res.json() as Promise<{ url: string }>;
   }, []);
 
   /* ── Sélection d'un fichier ─────────────────────────── */
@@ -494,8 +496,8 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
     setter({ file, preview, url: "", uploading: true });
 
     try {
-      const result = await uploadFile(file, fieldName);
-      const url = result[fieldName === "image1" ? "imageUrl1" : "imageUrl2"] || "";
+      const result = await uploadFile(file);
+      const url = result.url || "";
       setter({ file, preview, url, uploading: false });
       toast({ title: `✓ Image ${fieldName === "image1" ? "principale" : "de survol"} uploadée` });
     } catch (err: any) {
