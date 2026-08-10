@@ -184,24 +184,8 @@ export async function runMigrations() {
       console.log("✅ Admin créé: admin@muenappy.com / muenappy_admin_2024!");
     }
 
-    // === AUTO-SEED: Create sample products if none exist ===
-    const productCount = await db.execute(sql`SELECT COUNT(*) as count FROM products`);
-    const pCount = Number((productCount[0] as any)?.count ?? 0);
-
-    if (pCount === 0) {
-      console.log("🌱 Aucun produit trouvé, ajout des produits de démonstration...");
-      await db.execute(sql`
-        INSERT INTO products (title_fr, title_de, title_en, description_fr, description_de, description_en, price, quantity_in_stock, image_url_1, image_url_2, alt_text_fr, alt_text_de, alt_text_en)
-        VALUES
-        ('Huile Capillaire Naturelle', 'Natürliches Haaröl', 'Natural Hair Oil', 'Huile nourrissante pour cheveux texturés et frisés. Formule artisanale à base d''huiles végétales pures.', 'Nährendes Öl für texturiertes und lockiges Haar. Handgemachte Formel mit reinen Pflanzenölen.', 'Nourishing oil for textured and curly hair. Artisanal formula with pure plant oils.', '42.90', 80, '/uploads/placeholder.jpg', '/uploads/placeholder.jpg', 'Flacon d''huile capillaire naturelle', 'Flasche natürliches Haaröl', 'Natural hair oil bottle'),
-        ('Sérum Éclat Visage', 'Gesichtsserum für strahlende Haut', 'Radiance Face Serum', 'Sérum concentré pour peaux mixtes et foncées. Unifie le teint et illumine naturellement.', 'Konzentriertes Serum für Mischhaut und dunkle Haut. Vereinheitlicht den Hautton und strahlt natürlich.', 'Concentrated serum for mixed and dark skin. Evens skin tone and naturally illuminates.', '68.50', 50, '/uploads/placeholder.jpg', '/uploads/placeholder.jpg', 'Flacon sérum visage', 'Gesichtsserumflasche', 'Face serum bottle'),
-        ('Crème Hydratante Corps', 'Körperfeuchtigkeitscreme', 'Body Moisturizer', 'Crème corps ultra-hydratante pour peaux sèches et sensibles. Absorption rapide sans résidu gras.', 'Intensive Körpercreme für trockene und empfindliche Haut. Schnelle Absorption ohne Fettrückstand.', 'Ultra-moisturizing body cream for dry and sensitive skin. Fast absorption without greasy residue.', '35.90', 120, '/uploads/placeholder.jpg', '/uploads/placeholder.jpg', 'Pot crème corps', 'Körpercreme-Tiegel', 'Body cream jar'),
-        ('Masque Capillaire Profond', 'Tiefenpflegende Haarmaske', 'Deep Hair Mask', 'Masque nourrissant intense pour cheveux abîmés et déshydratés. Résultats visibles dès la première application.', 'Intensive Pflegemaske für beschädigtes und dehydriertes Haar. Sichtbare Ergebnisse ab der ersten Anwendung.', 'Intense nourishing mask for damaged and dehydrated hair. Visible results from the first application.', '29.90', 95, '/uploads/placeholder.jpg', '/uploads/placeholder.jpg', 'Pot masque capillaire', 'Haarmasken-Tiegel', 'Hair mask jar'),
-        ('Baume Lèvres Naturel', 'Natürlicher Lippenbalsam', 'Natural Lip Balm', 'Baume lèvres ultra-doux à base de beurre de karité et d''huile de coco. Hydratation longue durée.', 'Ultra-sanfter Lippenbalsam auf Basis von Sheabutter und Kokosöl. Langanhaltende Hydratation.', 'Ultra-gentle lip balm based on shea butter and coconut oil. Long-lasting hydration.', '14.90', 200, '/uploads/placeholder.jpg', '/uploads/placeholder.jpg', 'Tube baume lèvres', 'Lippenbalsam-Röhrchen', 'Lip balm tube')
-        ON CONFLICT DO NOTHING
-      `);
-      console.log("✅ 5 produits de démonstration ajoutés.");
-    }
+    // === AUTO-SEED: Les produits de démonstration ont été retirés à la demande de l'utilisateur ===
+    // Pour éviter qu'ils ne se ré-insèrent à chaque fois que la table est vide.
 
     // === AUTO-SEED: Default discount codes ===
     const discountCount = await db.execute(sql`SELECT COUNT(*) as count FROM discount_codes`);
