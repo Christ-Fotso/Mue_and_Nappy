@@ -29,6 +29,7 @@ const brandValues = [
     title: "Naturel & Clean",
     desc: "Nos formules privilégient les ingrédients d'origine naturelle, sans parabènes ni silicones. La nature au service de votre beauté.",
   },
+
   {
     icon: Droplets,
     title: "Artisanal & Soigné",
@@ -42,14 +43,13 @@ const brandValues = [
 ];
 
 /* ── useScrollReveal hook ─────────────────────────────── */
-function useScrollReveal() {
+function useScrollReveal(dependencies: any[] = []) {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
-            // Un-observe après révélation pour économiser les ressources
             observer.unobserve(entry.target);
           }
         });
@@ -60,22 +60,21 @@ function useScrollReveal() {
     const targets = document.querySelectorAll(
       ".section-reveal, .section-reveal-left, .section-reveal-right"
     );
-    targets.forEach((el) => observer.observe(el));
+    targets.forEach((el) => {
+      // Don't re-observe elements that are already visible
+      if (!el.classList.contains("is-visible")) {
+        observer.observe(el);
+      }
+    });
 
     return () => observer.disconnect();
-  }, []);
+  }, dependencies);
 }
 
 export default function Home() {
   const [, setLocation] = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
-  const { data: recentReviews = [] } = useQuery<any[]>({ queryKey: ["/api/reviews/recent"] });
-  const { language, t } = useLanguage();
-  const { addToCart } = useCart();
-
-  useScrollReveal();
-
   const { data: products = [], isLoading } = useQuery<ProductWithReviews[]>({
     queryKey: ["/api/products"],
   });

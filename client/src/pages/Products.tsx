@@ -21,12 +21,17 @@ export default function Products() {
   const [, setLocation] = useLocation();
   const { t, language } = useLanguage();
   const { addToCart } = useCart();
+  
+  const searchParams = new URLSearchParams(window.location.search);
+  const categoryFilter = searchParams.get("category");
 
   const { data: products, isLoading } = useQuery<ProductWithReviews[]>({
     queryKey: ["/api/products"],
   });
 
   const filteredProducts = products?.filter((product) => {
+    if (categoryFilter && (product as any).category !== categoryFilter) return false;
+    
     if (!searchQuery) return true;
     const title = product[`title${language.charAt(0).toUpperCase() + language.slice(1)}` as keyof Product] as string;
     const description = product[`description${language.charAt(0).toUpperCase() + language.slice(1)}` as keyof Product] as string;
@@ -36,13 +41,19 @@ export default function Products() {
     );
   });
 
+  const pageTitle = categoryFilter === "CORPS" 
+    ? "Soins Corporels" 
+    : categoryFilter === "CHEVEUX" 
+      ? "Soins Capillaires" 
+      : t("products.title");
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-4xl font-serif mb-4" data-testid="text-products-title">
-            {t("products.title")}
+            {pageTitle}
           </h1>
           <div className="relative max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />

@@ -58,6 +58,7 @@ export const products = pgTable("products", {
   price: decimal("price", { precision: 10, scale: 2 }).notNull(),
   discountPercentage: integer("discount_percentage").default(0),
   quantityInStock: integer("quantity_in_stock").notNull().default(0),
+  category: varchar("category"),
   imageUrl1: text("image_url_1").notNull(),
   imageUrl2: text("image_url_2").notNull(),
   altTextFr: text("alt_text_fr").notNull(),

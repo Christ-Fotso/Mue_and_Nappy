@@ -57,6 +57,8 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/products", label: t("nav.products") },
+    { href: "/products?category=CORPS", label: "Soins Corporels" },
+    { href: "/products?category=CHEVEUX", label: "Soins Capillaires" },
     { href: "/about",    label: t("nav.about") },
     { href: "/support",  label: t("nav.support") },
   ];

@@ -77,6 +77,7 @@ export async function runMigrations() {
         price DECIMAL(10,2) NOT NULL,
         discount_percentage INTEGER DEFAULT 0,
         quantity_in_stock INTEGER NOT NULL DEFAULT 0,
+        category VARCHAR(50),
         image_url_1 TEXT NOT NULL,
         image_url_2 TEXT NOT NULL,
         alt_text_fr TEXT NOT NULL,
@@ -88,6 +89,13 @@ export async function runMigrations() {
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       )
     `);
+
+    // Ensure category column exists in case the table was already created
+    try {
+      await db.execute(sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS category VARCHAR(50)`);
+    } catch (e) {
+      // Ignored if column already exists in some postgres versions
+    }
 
     // === DISCOUNT CODES TABLE ===
     await db.execute(sql`

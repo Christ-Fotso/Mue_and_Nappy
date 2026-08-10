@@ -177,6 +177,14 @@ function ProductsTab() {
                       <span className="font-medium text-foreground">CHF {parseFloat(product.price).toFixed(2)}</span>
                       <span>·</span>
                       <span>Stock : {product.quantityInStock}</span>
+                      {(product as any).category && (
+                        <>
+                          <span>·</span>
+                          <span className="text-xs bg-muted px-2 py-0.5 rounded-full uppercase tracking-wider">
+                            {(product as any).category}
+                          </span>
+                        </>
+                      )}
                       {product.discountPercentage && product.discountPercentage > 0 && (
                         <>
                           <span>·</span>
@@ -445,6 +453,7 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
 
   const [formData, setFormData] = useState({
     brandId: product?.brandId || "none",
+    category: (product as any)?.category || "none",
     titleFr: product?.titleFr || "",
     titleDe: product?.titleDe || "",
     titleEn: product?.titleEn || "",
@@ -521,6 +530,7 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
       const payload = {
         ...formData,
         brandId: formData.brandId === "none" ? null : formData.brandId,
+        category: formData.category === "none" ? null : formData.category,
         imageUrl1: image1.url,
         imageUrl2: image2.url || undefined,
         price: formData.price.toString(),
@@ -594,27 +604,45 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
           </p>
         </div>
 
-        {/* ── Marque ─────────────────────────────────── */}
+        {/* ── Marque & Catégorie ─────────────────────────────────── */}
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-            🏷️ Marque
+            🏷️ Classification
           </h3>
-          <div className="max-w-md space-y-2">
-            <Label>Associer à une marque (Müe, Nappy, etc.)</Label>
-            <Select
-              value={formData.brandId}
-              onValueChange={(val) => setFormData({ ...formData, brandId: val })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Aucune marque sélectionnée" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Aucune marque</SelectItem>
-                {brands.map((b) => (
-                  <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-6 max-w-2xl">
+            <div className="space-y-2">
+              <Label>Marque</Label>
+              <Select
+                value={formData.brandId}
+                onValueChange={(val) => setFormData({ ...formData, brandId: val })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Aucune marque sélectionnée" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Aucune marque</SelectItem>
+                  {brands.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Gamme / Catégorie</Label>
+              <Select
+                value={formData.category}
+                onValueChange={(val) => setFormData({ ...formData, category: val })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Aucune catégorie" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Aucune</SelectItem>
+                  <SelectItem value="CORPS">Soins Corporels</SelectItem>
+                  <SelectItem value="CHEVEUX">Soins Capillaires</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
 
