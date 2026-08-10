@@ -482,7 +482,7 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({ error: "Erreur d'upload" }));
-      throw new Error(err.error || "Erreur d'upload");
+      throw new Error(err.error || err.message || "Erreur d'upload");
     }
     // The backend returns { url: "/uploads/filename.ext" }
     return res.json() as Promise<{ url: string }>;

@@ -169,12 +169,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/upload", authenticate, requireAdmin, uploadRateLimiter, upload.single("image"), validateMimeType, (req, res) => {
     try {
+      console.log("[Upload API] Received upload request.");
       if (!req.file) {
+        console.error("[Upload API] No file found in req.file");
         return res.status(400).json({ error: "No file uploaded" });
       }
+      console.log(`[Upload API] File uploaded successfully: ${req.file.filename}`);
       const fileUrl = `/uploads/${req.file.filename}`;
       res.json({ url: fileUrl });
     } catch (error: any) {
+      console.error("[Upload API] Catch error:", error);
       res.status(500).json({ error: error.message });
     }
   });

@@ -1,4 +1,5 @@
-// Triggering deployment pipeline for production Clerk & Stripe configuration
+import fs from "fs";
+import path from "path";
 import "dotenv/config";
 import { loadDockerSecrets, validateRequiredSecrets } from "./utils/secrets";
 import { clerkMiddleware } from "@clerk/express";
@@ -11,6 +12,12 @@ import { clerkMiddleware } from "@clerk/express";
  */
 loadDockerSecrets();
 validateRequiredSecrets();
+
+// Ensure uploads directory exists
+const uploadsDir = path.join(process.cwd(), "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
 
 async function start() {
   const express = (await import("express")).default;
