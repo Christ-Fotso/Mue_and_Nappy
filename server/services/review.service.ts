@@ -25,9 +25,10 @@ export class ReviewService {
       if (!reviewToken) {
         throw new Error("Lien d'avis invalide");
       }
-      if (reviewToken.isUsed) {
+      // Le lien ne s'expire plus et n'est plus à usage unique
+      /* if (reviewToken.isUsed) {
         throw new Error("Ce lien d'avis a déjà été utilisé");
-      }
+      } */
       if (reviewToken.productId && reviewToken.productId !== data.productId) {
         throw new Error("Ce lien d'avis ne correspond pas à ce produit");
       }
@@ -53,10 +54,10 @@ export class ReviewService {
     await this.updateProductStats(data.productId);
 
     // Marquer le token comme utilisé si on est passé par un lien
-    if (reviewTokenId) {
-      // Si userId est null, la base de données l'acceptera car usedByUserId n'est pas NOT NULL
+    // DÉSACTIVÉ : les liens peuvent être partagés et réutilisés à l'infini
+    /* if (reviewTokenId) {
       await this.reviewRepo.markReviewTokenAsUsed(reviewTokenId, userId || undefined);
-    }
+    } */
 
     return review;
   }
@@ -115,6 +116,8 @@ export class ReviewService {
     }
 
     // Vérifier si le lien a plus de 7 jours
+    // DÉSACTIVÉ : Les liens n'expirent jamais
+    /*
     const now = new Date();
     const tokenDate = new Date(reviewToken.createdAt);
     const diffTime = Math.abs(now.getTime() - tokenDate.getTime());
@@ -123,6 +126,7 @@ export class ReviewService {
     if (diffDays > 7) {
       return { valid: false, message: "Ce lien a expiré (valable 7 jours uniquement)." };
     }
+    */
 
     return { valid: true, productId: reviewToken.productId || null };
   }
