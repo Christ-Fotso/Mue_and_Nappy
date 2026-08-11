@@ -23,14 +23,17 @@ export default function Products() {
   const { addToCart } = useCart();
   
   const searchParams = new URLSearchParams(window.location.search);
-  const categoryFilter = searchParams.get("category");
+  const brandFilter = searchParams.get("brand");
 
   const { data: products, isLoading } = useQuery<ProductWithReviews[]>({
     queryKey: ["/api/products"],
   });
 
   const filteredProducts = products?.filter((product) => {
-    if (categoryFilter && (product as any).category !== categoryFilter) return false;
+    // If brandFilter is specified, only include products where brandName contains it (case-insensitive)
+    if (brandFilter && (!product.brandName || !product.brandName.toLowerCase().includes(brandFilter.toLowerCase()))) {
+      return false;
+    }
     
     if (!searchQuery) return true;
     const title = product[`title${language.charAt(0).toUpperCase() + language.slice(1)}` as keyof Product] as string;
@@ -41,11 +44,17 @@ export default function Products() {
     );
   });
 
-  const pageTitle = categoryFilter === "CORPS" 
-    ? "Soins Corporels" 
-    : categoryFilter === "CHEVEUX" 
-      ? "Soins Capillaires" 
-      : t("products.title");
+  // Calculate the page title based on the brand filter
+  let pageTitle = t("products.title");
+  if (brandFilter) {
+    if (brandFilter.toLowerCase().includes("müe") || brandFilter.toLowerCase().includes("mue")) {
+      pageTitle = "Soins Corporels";
+    } else if (brandFilter.toLowerCase().includes("nappy")) {
+      pageTitle = "Soins Capillaires";
+    } else {
+      pageTitle = `Produits ${brandFilter}`;
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background">
