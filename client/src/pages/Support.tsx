@@ -37,7 +37,7 @@ export default function Support() {
               <CardContent className="space-y-4">
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">{t("support.email")}</p>
-                  <p className="font-medium">contact@mue.ch</p>
+                  <p className="font-medium">contact@muenappy.com</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">{t("support.phone")}</p>

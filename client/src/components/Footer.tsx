@@ -70,7 +70,7 @@ export default function Footer() {
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href="mailto:contact@mue.ch"
+                href="mailto:contact@muenappy.com"
                 className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-colors"
                 aria-label="Email"
               >
@@ -132,11 +132,11 @@ export default function Footer() {
             </h4>
             <div className="flex flex-col gap-2.5">
               <a
-                href="mailto:contact@mue.ch"
+                href="mailto:contact@muenappy.com"
                 className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
               >
                 <Mail className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-sm font-light">contact@mue.ch</span>
+                <span className="text-sm font-light">contact@muenappy.com</span>
               </a>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />

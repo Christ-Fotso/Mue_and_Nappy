@@ -281,7 +281,7 @@ export default function Home() {
                   style={{ background: "linear-gradient(135deg, hsl(38 30% 88%), hsl(157 18% 82%))" }}
                 >
                   <img
-                    src="/attached_assets/hero_split_ambiance.png"
+                    src="/hero_split_ambiance.png"
                     alt="Notre histoire — Müe & Nappy"
                     className="w-full h-full object-cover"
                     loading="lazy"

@@ -21,6 +21,7 @@ import About from "@/pages/About";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminBrands from "@/pages/AdminBrands";
 import AdminProducts from "@/pages/AdminProducts";
+import AdminHeroImages from "@/pages/AdminHeroImages";
 import AdminOrders from "@/pages/AdminOrders";
 import DiscountManagement from "@/pages/DiscountManagement";
 import Checkout from "@/pages/Checkout";
@@ -69,6 +70,7 @@ function Router() {
           </ErrorBoundary>
         </Route>
         <Route path="/admin/products" component={AdminProducts} />
+        <Route path="/admin/hero-images" component={AdminHeroImages} />
         <Route path="/admin/orders" component={AdminOrders} />
         <Route path="/admin/discounts" component={DiscountManagement} />
         <Route path="/admin/brands" component={AdminBrands} />

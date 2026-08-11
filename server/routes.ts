@@ -18,7 +18,7 @@ import { OrderRepository } from "./repositories/order.repository";
 import { SettingsRepository } from "./repositories/settings.repository";
 import { ReviewRepository } from "./repositories/review.repository";
 import { authenticate, optionalAuthenticate, requireAdmin, type AuthRequest } from "./middleware/auth.middleware";
-import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertSiteSettingsSchema, insertReviewSchema, insertShippingAddressSchema, users } from "@shared/schema";
+import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertSiteSettingsSchema, insertReviewSchema, insertShippingAddressSchema, users, heroImages, insertHeroImageSchema } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { AdminService } from "./services/admin.service";
@@ -270,6 +270,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // --- Hero Images API ---
+  app.get("/api/hero-images", async (req, res) => {
+    try {
+      const images = await db.select().from(heroImages).orderBy(heroImages.orderIndex);
+      res.json(images);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: "Failed to fetch hero images" });
+    }
+  });
+
+  app.post("/api/hero-images", authenticate, requireAdmin, upload.single("image"), async (req: AuthRequest, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "Image is required" });
+      }
+      
+      const imageUrl = `/uploads/${req.file.filename}`;
+      const [newImage] = await db.insert(heroImages).values({
+        imageUrl,
+        title: req.body.title || null,
+        isActive: req.body.isActive === 'true' || req.body.isActive === true,
+        orderIndex: parseInt(req.body.orderIndex) || 0
+      }).returning();
+      
+      res.status(201).json(newImage);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: "Failed to upload hero image" });
+    }
+  });
+
+  app.delete("/api/hero-images/:id", authenticate, requireAdmin, async (req: AuthRequest, res) => {
+    try {
+      await db.delete(heroImages).where(eq(heroImages.id, req.params.id));
+      res.sendStatus(204);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: "Failed to delete hero image" });
+    }
+  });
+
+  // --- Products API ---
   app.get("/api/products", async (req, res) => {
     try {
       const { search } = req.query;

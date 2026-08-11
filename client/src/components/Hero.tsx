@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ArrowRight, Truck, Leaf, Sparkles, HeartHandshake } from "lucide-react";
+import type { HeroImage } from "@shared/schema";
 import heroAmbiance from "@assets/hero_split_ambiance.png";
 
 interface HeroProps {
@@ -61,6 +63,21 @@ export default function Hero({
   const imageRef = useRef<HTMLDivElement>(null);
   const barRef   = useRef<HTMLElement>(null);
   const { t } = useLanguage();
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  const { data: heroImages = [] } = useQuery<HeroImage[]>({
+    queryKey: ["/api/hero-images"],
+  });
+
+  const activeImages = heroImages.filter(img => img.isActive);
+
+  useEffect(() => {
+    if (activeImages.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % activeImages.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [activeImages.length]);
 
   const displayTitle = title || t("home.title");
   const displaySubtitle = subtitle || t("home.subtitle");
@@ -170,14 +187,29 @@ export default function Hero({
             className="section-reveal-right relative order-1 lg:order-2 img-hover-zoom"
             style={{ minHeight: "55vw" }}
           >
-            {/* Image principale */}
-            <img
-              src={heroAmbiance}
-              alt="Produits de beauté naturels Müe & Nappy"
-              className="absolute inset-0 w-full h-full object-cover"
-              loading="eager"
-              fetchPriority="high"
-            />
+            {/* Images du carrousel */}
+            {activeImages.length > 0 ? (
+              activeImages.map((img, index) => (
+                <img
+                  key={img.id}
+                  src={img.imageUrl}
+                  alt={img.title || "Image hero"}
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+                    index === currentImageIndex ? "opacity-100" : "opacity-0"
+                  }`}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                />
+              ))
+            ) : (
+              <img
+                src={heroAmbiance}
+                alt="Produits de beauté naturels Müe & Nappy"
+                className="absolute inset-0 w-full h-full object-cover"
+                loading="eager"
+                fetchPriority="high"
+              />
+            )}
 
             {/* Gradient subtil côté gauche */}
             <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background/60 to-transparent pointer-events-none hidden lg:block" />

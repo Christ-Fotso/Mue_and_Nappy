@@ -11,7 +11,8 @@ import {
     Menu,
     X,
     ShoppingCart,
-    MessageSquarePlus
+    MessageSquarePlus,
+    ImagePlus
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -20,11 +21,12 @@ interface AdminLayoutProps {
 
 const menuItems = [
     { icon: LayoutDashboard, label: "Tableau de bord", href: "/admin" },
+    { icon: ImagePlus, label: "Images Hero", href: "/admin/hero-images" },
     { icon: Package, label: "Produits", href: "/admin/products" },
     { icon: ShoppingCart, label: "Commandes", href: "/admin/orders" },
     { icon: Tag, label: "Marques", href: "/admin/brands" },
     { icon: Percent, label: "Promotions", href: "/admin/discounts" },
-    { icon: MessageSquarePlus, label: "Lien d'avis (Partage)", href: "/laisser-un-avis" },
+    { icon: MessageSquarePlus, label: "Lien d'avis", href: "/laisser-un-avis" },
 ];
 
 function Sidebar({ className }: { className?: string }) {

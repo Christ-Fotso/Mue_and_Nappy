@@ -57,8 +57,8 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/products", label: t("nav.products") },
-    { href: "/products?brand=mue", label: "Soins Corporels" },
-    { href: "/products?brand=nappy", label: "Soins Capillaires" },
+    { href: "/products?brand=Müe", label: "Soins Corporels" },
+    { href: "/products?brand=NAPPY", label: "Soins Capillaires" },
     { href: "/about",    label: t("nav.about") },
     { href: "/support",  label: t("nav.support") },
   ];
@@ -138,7 +138,7 @@ export default function Navbar() {
                     {language.toUpperCase()}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="bg-background/95 backdrop-blur-lg border-primary/20 shadow-lg font-bold">
                   {languages.map((lang) => (
                     <DropdownMenuItem
                       key={lang.code}

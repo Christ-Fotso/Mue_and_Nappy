@@ -100,18 +100,19 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
           <Button
             size="sm"
             variant="outline"
-            className="flex-1 h-9 text-xs bg-white/15 border-white/35 text-white hover:bg-white/25 backdrop-blur-sm"
+            className="flex-1 h-9 text-xs bg-white/15 border-white/35 text-white hover:bg-white/25 backdrop-blur-sm px-0 sm:px-3"
             onClick={(e) => { e.stopPropagation(); onClick?.(); }}
             data-testid={`button-view-${product.id}`}
+            title="Voir"
           >
-            <Eye className="w-3.5 h-3.5 mr-1.5" />
-            Voir
+            <Eye className="w-4 h-4 sm:mr-1.5 sm:w-3.5 sm:h-3.5" />
+            <span className="hidden sm:inline">Voir</span>
           </Button>
 
           {/* Ajouter au panier */}
           <Button
             size="sm"
-            className={`flex-1 h-9 text-xs transition-colors ${
+            className={`flex-1 h-9 text-xs transition-colors px-0 sm:px-3 ${
               isOutOfStock
                 ? "bg-muted text-muted-foreground cursor-not-allowed"
                 : "bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -119,9 +120,12 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
             disabled={isOutOfStock}
             onClick={(e) => { e.stopPropagation(); onAddToCart?.(); }}
             data-testid={`button-add-to-cart-${product.id}`}
+            title={isOutOfStock ? t("products.outOfStock") : t("products.addToCart")}
           >
-            <ShoppingCart className="w-3.5 h-3.5 mr-1.5" />
-            {isOutOfStock ? t("products.outOfStock") : t("products.addToCart")}
+            <ShoppingCart className="w-4 h-4 sm:mr-1.5 sm:w-3.5 sm:h-3.5" />
+            <span className="hidden sm:inline">
+              {isOutOfStock ? t("products.outOfStock") : t("products.addToCart")}
+            </span>
           </Button>
         </div>
       </div>

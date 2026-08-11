@@ -30,7 +30,7 @@ export default function Legal() {
                   Suisse
                 </p>
                 <p>
-                  <strong>{t("support.email")}:</strong> contact@mue.ch
+                  <strong>{t("support.email")}:</strong> contact@muenappy.com
                 </p>
                 <p>
                   <strong>{t("support.phone")}:</strong> +41 22 XXX XX XX
