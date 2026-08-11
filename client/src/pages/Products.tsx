@@ -18,12 +18,12 @@ interface ProductWithReviews extends Product {
 
 export default function Products() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const { t, language } = useLanguage();
   const { addToCart } = useCart();
-  
-  const searchParams = new URLSearchParams(window.location.search);
-  const brandFilter = searchParams.get("brand");
+
+  // Reactive: extract brand from URL every render (location change triggers re-render)
+  const brandFilter = new URLSearchParams(location.split("?")[1] || "").get("brand");
 
   const { data: products, isLoading } = useQuery<ProductWithReviews[]>({
     queryKey: ["/api/products"],
@@ -31,7 +31,7 @@ export default function Products() {
 
   const filteredProducts = products?.filter((product) => {
     // If brandFilter is specified, only include products where brandName contains it (case-insensitive)
-    if (brandFilter && (!product.brandName || !product.brandName.toLowerCase().includes(brandFilter.toLowerCase()))) {
+    if (brandFilter && (!product.brandName || !product.brandName.includes(brandFilter))) {
       return false;
     }
     
