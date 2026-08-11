@@ -75,9 +75,15 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const { data: recentReviews = [] } = useQuery<any[]>({ queryKey: ["/api/reviews/recent"] });
+  const { language, t } = useLanguage();
+  const { addToCart } = useCart();
+
   const { data: products = [], isLoading } = useQuery<ProductWithReviews[]>({
     queryKey: ["/api/products"],
   });
+
+  useScrollReveal([products.length]);
 
   const featuredProducts = products.slice(0, 6);
 

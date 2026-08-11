@@ -9,6 +9,8 @@ export default function ProductCardExample() {
         product={{
           id: "1",
           brandId: null,
+          category: null,
+          brandName: null,
           titleFr: "Sérum de Luxe pour le Visage",
           titleDe: "Sérum de Luxe pour le Visage",
           titleEn: "Sérum de Luxe pour le Visage",
