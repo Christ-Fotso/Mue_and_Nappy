@@ -34,10 +34,10 @@ export default function LeaveReview() {
     }
   }, []);
 
-  // Redirect if not logged in, but only if they have a token
+  // Redirect if not logged in AND they don't have a token
   useEffect(() => {
-    if (!isAuthLoading && !user && tokenParam) {
-      const redirectUrl = `/laisser-un-avis?token=${tokenParam}`;
+    if (!isAuthLoading && !user && !tokenParam) {
+      const redirectUrl = `/laisser-un-avis`;
       setLocation(`/login?redirect=${encodeURIComponent(redirectUrl)}`);
     }
   }, [user, isAuthLoading, setLocation, tokenParam]);
@@ -83,7 +83,7 @@ export default function LeaveReview() {
     );
   }
 
-  if (tokenParam && !user) return null; // Redirection en cours
+  // No redirection for users with token (they can review anonymously)
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

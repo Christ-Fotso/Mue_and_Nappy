@@ -79,6 +79,41 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
   }
 }
 
+export async function optionalAuthenticate(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const token = authHeader.split(" ")[1];
+      if (token && token !== "null" && token !== "undefined") {
+        try {
+          const decoded = jwt.verify(token, jwtSecret) as { userId: string; role: string };
+          req.user = decoded;
+          return next();
+        } catch (jwtErr: any) {
+          try {
+            const decodedClerk = await verifyToken(token, {
+              secretKey: process.env.CLERK_SECRET_KEY,
+            });
+            if (decodedClerk && decodedClerk.sub) {
+              const clerkId = decodedClerk.sub;
+              const existingUser = await db.query.users.findFirst({
+                where: eq(users.id, clerkId),
+              });
+              req.user = { userId: clerkId, role: existingUser?.role || "USER" };
+              return next();
+            }
+          } catch (clerkErr: any) {
+            // ignore
+          }
+        }
+      }
+    }
+  } catch (error) {
+    // ignore
+  }
+  return next();
+}
+
 export async function requireAdmin(req: AuthRequest, res: Response, next: NextFunction) {
   if (!req.user) {
     return res.status(401).json({ error: "Authentication required" });

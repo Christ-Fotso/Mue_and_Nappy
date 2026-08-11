@@ -369,7 +369,7 @@ export default function Home() {
 
                 <div className="text-center">
                   <p className="font-semibold text-white text-sm">
-                    {recentReviews[testimonialIndex]?.userName || "Client Anonyme"}
+                    {recentReviews[testimonialIndex]?.pseudonym || recentReviews[testimonialIndex]?.userName || "Client Anonyme"}
                   </p>
                   <p className="text-white/50 text-xs mt-0.5">
                     Client(e) Vérifié(e)

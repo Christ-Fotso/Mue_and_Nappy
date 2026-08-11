@@ -122,14 +122,13 @@ export const orderItems = pgTable("order_items", {
 export const reviews = pgTable("reviews", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   productId: varchar("product_id").notNull().references(() => products.id),
-  userId: varchar("user_id").notNull().references(() => users.id),
+  userId: varchar("user_id").references(() => users.id),
+  pseudonym: varchar("pseudonym"),
   orderId: varchar("order_id").references(() => orders.id),
   rating: integer("rating").notNull(),
   comment: text("comment"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-}, (table) => ({
-  uniqueUserProduct: unique().on(table.userId, table.productId),
-}));
+});
 
 export const reviewTokens = pgTable("review_tokens", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -264,6 +263,7 @@ export const insertReviewSchema = createInsertSchema(reviews).omit({
 }).extend({
   rating: z.number().min(1).max(5),
   comment: z.string().min(10).max(1000).optional(),
+  pseudonym: z.string().min(2).max(50).optional(),
 });
 
 export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({

@@ -3,7 +3,8 @@ import { reviews, users, orderItems, orders, products, reviewTokens, type Review
 import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface ReviewWithUser extends Review {
-  userName: string;
+  userName: string | null;
+  pseudonym: string | null;
 }
 
 export class ReviewRepository {
@@ -22,6 +23,7 @@ export class ReviewRepository {
         rating: reviews.rating,
         comment: reviews.comment,
         createdAt: reviews.createdAt,
+        pseudonym: reviews.pseudonym,
         userName: users.name,
       })
       .from(reviews)
@@ -113,6 +115,7 @@ export class ReviewRepository {
         rating: reviews.rating,
         comment: reviews.comment,
         createdAt: reviews.createdAt,
+        pseudonym: reviews.pseudonym,
         userName: users.name,
         productTitleFr: products.titleFr,
         productTitleEn: products.titleEn,
@@ -144,10 +147,10 @@ export class ReviewRepository {
     });
   }
 
-  async markReviewTokenAsUsed(tokenId: string, userId: string): Promise<void> {
+  async markReviewTokenAsUsed(tokenId: string, userId?: string): Promise<void> {
     await db
       .update(reviewTokens)
-      .set({ isUsed: true, usedByUserId: userId })
+      .set({ isUsed: true, usedByUserId: userId || null })
       .where(eq(reviewTokens.id, tokenId));
   }
 }

@@ -8,11 +8,13 @@ export class ReviewService {
     private productRepo: ProductRepository
   ) { }
 
-  async createReview(userId: string, data: ApiInsertReview, token?: string) {
-    // Vérifier si l'utilisateur a déjà noté ce produit
-    const existingReview = await this.reviewRepo.findByUserAndProduct(userId, data.productId);
-    if (existingReview) {
-      throw new Error("You have already reviewed this product");
+  async createReview(userId: string | null, data: ApiInsertReview, token?: string) {
+    // Vérifier si l'utilisateur a déjà noté ce produit (seulement s'il est connecté)
+    if (userId) {
+      const existingReview = await this.reviewRepo.findByUserAndProduct(userId, data.productId);
+      if (existingReview) {
+        throw new Error("You have already reviewed this product");
+      }
     }
 
     // Validation du droit de laisser un avis
@@ -31,7 +33,10 @@ export class ReviewService {
       }
       reviewTokenId = reviewToken.id;
     } else {
-      // Pas de token = obligation d'avoir commandé le produit
+      // Pas de token = obligation d'avoir commandé le produit (donc être connecté)
+      if (!userId) {
+        throw new Error("Vous devez être connecté ou utiliser un lien d'avis pour laisser un commentaire");
+      }
       const hasPurchased = await this.reviewRepo.userHasPurchasedProduct(userId, data.productId);
       if (!hasPurchased) {
         throw new Error("Vous devez avoir commandé ce produit pour laisser un avis");
@@ -49,7 +54,8 @@ export class ReviewService {
 
     // Marquer le token comme utilisé si on est passé par un lien
     if (reviewTokenId) {
-      await this.reviewRepo.markReviewTokenAsUsed(reviewTokenId, userId);
+      // Si userId est null, la base de données l'acceptera car usedByUserId n'est pas NOT NULL
+      await this.reviewRepo.markReviewTokenAsUsed(reviewTokenId, userId || undefined);
     }
 
     return review;

@@ -107,12 +107,12 @@ export default function ProductPage() {
                       <div key={review.id} className="border-b last:border-0 pb-4 last:pb-0" data-testid={`review-${review.id}`}>
                         <div className="flex items-start gap-4">
                           <Avatar>
-                            <AvatarFallback>{review.userName.charAt(0).toUpperCase()}</AvatarFallback>
+                            <AvatarFallback>{(review.pseudonym || review.userName || "A").charAt(0).toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <div className="flex-1 space-y-2">
                             <div className="flex items-center justify-between">
                               <div>
-                                <p className="font-medium">{review.userName}</p>
+                                <p className="font-medium">{review.pseudonym || review.userName || "Anonyme"}</p>
                                 <div className="flex items-center gap-2">
                                   <div className="flex">
                                     {[1, 2, 3, 4, 5].map((star) => (

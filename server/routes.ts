@@ -17,7 +17,7 @@ import { DiscountRepository } from "./repositories/discount.repository";
 import { OrderRepository } from "./repositories/order.repository";
 import { SettingsRepository } from "./repositories/settings.repository";
 import { ReviewRepository } from "./repositories/review.repository";
-import { authenticate, requireAdmin, type AuthRequest } from "./middleware/auth.middleware";
+import { authenticate, optionalAuthenticate, requireAdmin, type AuthRequest } from "./middleware/auth.middleware";
 import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertSiteSettingsSchema, insertReviewSchema, insertShippingAddressSchema, users } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -954,11 +954,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/reviews", authenticate, async (req: AuthRequest, res) => {
+  app.post("/api/reviews", optionalAuthenticate, async (req: AuthRequest, res) => {
     try {
       const { token, ...reviewData } = req.body;
       const data = insertReviewSchema.parse(reviewData);
-      const review = await reviewService.createReview(req.user!.userId, data, token);
+      
+      const userId = req.user?.userId || null;
+      if (!userId && !data.pseudonym) {
+        return res.status(400).json({ error: "Pseudonym is required if not logged in" });
+      }
+
+      // Either a token must be provided (if anonymous or from admin link), or the user must have purchased the product (simplified logic usually checks order history, but here we enforce either token or valid user session).
+      // reviewService will handle token validation.
+      const review = await reviewService.createReview(userId, data, token);
       res.json(review);
     } catch (error: any) {
       res.status(400).json({ error: error.message });

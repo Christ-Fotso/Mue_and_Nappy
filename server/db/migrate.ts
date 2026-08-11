@@ -157,14 +157,23 @@ export async function runMigrations() {
       CREATE TABLE IF NOT EXISTS reviews (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
         product_id VARCHAR NOT NULL REFERENCES products(id),
-        user_id VARCHAR NOT NULL REFERENCES users(id),
+        user_id VARCHAR REFERENCES users(id),
+        pseudonym VARCHAR,
         order_id VARCHAR REFERENCES orders(id),
         rating INTEGER NOT NULL,
         comment TEXT,
-        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-        UNIQUE(user_id, product_id)
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
       )
     `);
+
+    try {
+      // Modify existing table if needed (remove NOT NULL, add pseudonym, drop constraint)
+      await db.execute(sql`ALTER TABLE reviews ALTER COLUMN user_id DROP NOT NULL`);
+      await db.execute(sql`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS pseudonym VARCHAR`);
+      await db.execute(sql`ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_user_id_product_id_key`);
+    } catch (e) {
+      console.log("Ignored alter table errors for reviews");
+    }
 
     // === SITE SETTINGS TABLE ===
     await db.execute(sql`
