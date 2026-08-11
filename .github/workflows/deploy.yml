@@ -75,11 +75,16 @@ jobs:
                 depends_on:
                   postgres:
                     condition: service_healthy
+                volumes:
+                  - app_uploads:/app/uploads
+                  - app_assets:/app/attached_assets
                 networks:
                   - backend
 
             volumes:
               postgres_data:
+              app_uploads:
+              app_assets:
 
             networks:
               backend:
