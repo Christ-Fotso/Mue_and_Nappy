@@ -34,9 +34,10 @@ export default function ReviewDialog({ productId, productTitle, token, onClose }
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState("");
   const [pseudonym, setPseudonym] = useState("");
+  const [email, setEmail] = useState("");
 
   const createReviewMutation = useMutation({
-    mutationFn: async (data: { productId: string; rating: number; comment?: string; token?: string; pseudonym?: string }) => {
+    mutationFn: async (data: { productId: string; rating: number; comment?: string; token?: string; pseudonym?: string; email?: string }) => {
       const response = await apiRequest("POST", "/api/reviews", data);
       return response.json();
     },
@@ -67,13 +68,23 @@ export default function ReviewDialog({ productId, productTitle, token, onClose }
       return;
     }
 
-    if (!user && pseudonym.trim().length < 2) {
-      toast({
-        variant: "destructive",
-        title: t("reviews.error"),
-        description: "Veuillez entrer un pseudonyme valide (minimum 2 caractères)",
-      });
-      return;
+    if (!user) {
+      if (pseudonym.trim().length < 2) {
+        toast({
+          variant: "destructive",
+          title: t("reviews.error"),
+          description: "Veuillez entrer un pseudonyme valide (minimum 2 caractères)",
+        });
+        return;
+      }
+      if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email)) {
+        toast({
+          variant: "destructive",
+          title: t("reviews.error"),
+          description: "Veuillez entrer une adresse email valide",
+        });
+        return;
+      }
     }
 
     createReviewMutation.mutate({
@@ -82,6 +93,7 @@ export default function ReviewDialog({ productId, productTitle, token, onClose }
       comment: comment.trim() || undefined,
       token,
       pseudonym: !user ? pseudonym.trim() : undefined,
+      email: !user ? email.trim() : undefined,
     });
   };
 
@@ -95,15 +107,29 @@ export default function ReviewDialog({ productId, productTitle, token, onClose }
 
         <div className="space-y-6 py-4">
           {!user && (
-            <div className="space-y-2">
-              <Label htmlFor="pseudonym">Pseudonyme *</Label>
-              <Input
-                id="pseudonym"
-                value={pseudonym}
-                onChange={(e) => setPseudonym(e.target.value)}
-                placeholder="Votre nom ou pseudonyme"
-                data-testid="input-pseudonym"
-              />
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="pseudonym">Pseudonyme *</Label>
+                <Input
+                  id="pseudonym"
+                  value={pseudonym}
+                  onChange={(e) => setPseudonym(e.target.value)}
+                  placeholder="Votre nom ou pseudonyme"
+                  data-testid="input-pseudonym"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Adresse email *</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Votre adresse email"
+                  data-testid="input-email"
+                />
+                <p className="text-xs text-muted-foreground">Votre email restera confidentiel et pourra être utilisé pour vous envoyer des offres.</p>
+              </div>
             </div>
           )}
 

@@ -124,6 +124,7 @@ export const reviews = pgTable("reviews", {
   productId: varchar("product_id").notNull().references(() => products.id),
   userId: varchar("user_id").references(() => users.id),
   pseudonym: varchar("pseudonym"),
+  email: varchar("email"),
   orderId: varchar("order_id").references(() => orders.id),
   rating: integer("rating").notNull(),
   comment: text("comment"),
@@ -263,6 +264,7 @@ export const insertReviewSchema = createInsertSchema(reviews).omit({
 }).extend({
   rating: z.number().min(1).max(5),
   comment: z.string().min(10).max(1000).optional(),
+  email: z.string().email("Adresse email invalide").optional(),
   pseudonym: z.string().min(2).max(50).optional(),
 });
 
