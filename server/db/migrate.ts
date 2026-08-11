@@ -159,6 +159,7 @@ export async function runMigrations() {
         product_id VARCHAR NOT NULL REFERENCES products(id),
         user_id VARCHAR REFERENCES users(id),
         pseudonym VARCHAR,
+        email VARCHAR,
         order_id VARCHAR REFERENCES orders(id),
         rating INTEGER NOT NULL,
         comment TEXT,
@@ -170,6 +171,7 @@ export async function runMigrations() {
       // Modify existing table if needed (remove NOT NULL, add pseudonym, drop constraint)
       await db.execute(sql`ALTER TABLE reviews ALTER COLUMN user_id DROP NOT NULL`);
       await db.execute(sql`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS pseudonym VARCHAR`);
+      await db.execute(sql`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS email VARCHAR`);
       await db.execute(sql`ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_user_id_product_id_key`);
     } catch (e) {
       console.log("Ignored alter table errors for reviews");
