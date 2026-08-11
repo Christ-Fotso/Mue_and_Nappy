@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 export interface CartItem {
   id: string;
@@ -6,6 +7,7 @@ export interface CartItem {
   price: number;
   quantity: number;
   image: string;
+  brandId?: string;
 }
 
 interface CartContextType {
@@ -17,6 +19,7 @@ interface CartContextType {
   removeItem: (id: string) => void;
   clearCart: () => void;
   totalItems: number;
+  activePromo: any | null; // From API
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -24,6 +27,10 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+
+  const { data: activePromo } = useQuery({
+    queryKey: ["/api/promotions/active"],
+  });
 
   const addToCart = (item: Omit<CartItem, "quantity">, quantity: number = 1) => {
     setCartItems((prev) => {
@@ -71,6 +78,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeItem,
         clearCart,
         totalItems,
+        activePromo,
       }}
     >
       {children}

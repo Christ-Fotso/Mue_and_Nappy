@@ -18,7 +18,7 @@ import { OrderRepository } from "./repositories/order.repository";
 import { SettingsRepository } from "./repositories/settings.repository";
 import { ReviewRepository } from "./repositories/review.repository";
 import { authenticate, optionalAuthenticate, requireAdmin, type AuthRequest } from "./middleware/auth.middleware";
-import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertSiteSettingsSchema, insertReviewSchema, insertShippingAddressSchema, users, heroImages, insertHeroImageSchema } from "@shared/schema";
+import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertGlobalPromotionSchema, insertSiteSettingsSchema, insertReviewSchema, insertShippingAddressSchema, users, heroImages, insertHeroImageSchema, globalPromotions } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { AdminService } from "./services/admin.service";
@@ -423,6 +423,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // --- Global Promotions ---
+  app.get("/api/promotions/active", async (req, res) => {
+    try {
+      const promo = await db.query.globalPromotions.findFirst({
+        where: eq(globalPromotions.isActive, true),
+      });
+      res.json(promo || null);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/admin/promotions", authenticate, requireAdmin, async (req, res) => {
+    try {
+      const promos = await db.query.globalPromotions.findMany({
+        orderBy: (promos, { desc }) => [desc(promos.createdAt)],
+      });
+      res.json(promos);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/admin/promotions", authenticate, requireAdmin, async (req, res) => {
+    try {
+      const data = insertGlobalPromotionSchema.parse(req.body);
+      const [promo] = await db.insert(globalPromotions).values(data).returning();
+      res.json(promo);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/admin/promotions/:id/toggle", authenticate, requireAdmin, async (req, res) => {
+    try {
+      const promo = await db.query.globalPromotions.findFirst({
+        where: eq(globalPromotions.id, req.params.id)
+      });
+      if (!promo) return res.status(404).json({ error: "Promo non trouvée" });
+
+      // If we activate one, we probably should deactivate others, or just let multiple exist?
+      // For a global banner, usually only 1 is active. So let's deactivate all others if setting to true.
+      if (!promo.isActive) {
+        await db.update(globalPromotions).set({ isActive: false });
+      }
+
+      const [updated] = await db.update(globalPromotions)
+        .set({ isActive: !promo.isActive })
+        .where(eq(globalPromotions.id, req.params.id))
+        .returning();
+      res.json(updated);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/admin/promotions/:id", authenticate, requireAdmin, async (req, res) => {
+    try {
+      await db.delete(globalPromotions).where(eq(globalPromotions.id, req.params.id));
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Admin Discount Code Routes
   app.get("/api/discount", authenticate, requireAdmin, async (req: AuthRequest, res) => {
     try {
       const codes = await discountService.getAllCodes();

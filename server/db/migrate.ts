@@ -141,6 +141,21 @@ export async function runMigrations() {
       )
     `);
 
+    // === GLOBAL PROMOTIONS TABLE ===
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS global_promotions (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        title TEXT NOT NULL,
+        banner_text TEXT NOT NULL,
+        type TEXT NOT NULL,
+        value DECIMAL(10,2) NOT NULL,
+        applicable_to TEXT NOT NULL DEFAULT 'ALL',
+        applicable_brand_id VARCHAR REFERENCES brands(id),
+        is_active BOOLEAN NOT NULL DEFAULT false,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      )
+    `);
+
     // === ORDER ITEMS TABLE ===
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS order_items (

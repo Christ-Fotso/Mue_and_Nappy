@@ -59,7 +59,7 @@ interface ShippingRate {
 
 export default function Checkout() {
   const [, setLocation] = useLocation();
-  const { cartItems } = useCart();
+  const { cartItems, activePromo } = useCart();
   const { user } = useAuth();
   const { t } = useLanguage();
   const [clientSecret, setClientSecret] = useState<string>("");
@@ -208,6 +208,29 @@ export default function Checkout() {
     (sum, item) => sum + item.price * item.quantity,
     0
   );
+
+  let globalDiscount = 0;
+  
+  if (activePromo) {
+    let eligibleSubtotal = 0;
+    
+    if (activePromo.applicableTo === "ALL") {
+      eligibleSubtotal = subtotal;
+    } else if (activePromo.applicableTo === "BRAND") {
+      eligibleSubtotal = cartItems.reduce(
+        (sum, item) => item.brandId === activePromo.applicableBrandId ? sum + item.price * item.quantity : sum,
+        0
+      );
+    }
+
+    if (eligibleSubtotal > 0) {
+      if (activePromo.type === "PERCENTAGE") {
+        globalDiscount = eligibleSubtotal * (activePromo.value / 100);
+      } else if (activePromo.type === "FIXED") {
+        globalDiscount = Math.min(Number(activePromo.value), eligibleSubtotal);
+      }
+    }
+  }
 
   const handleContinueToPayment = async () => {
     let addressData;
@@ -682,6 +705,14 @@ export default function Checkout() {
                       {getCurrencySymbol(currency)} {convertPrice(subtotal, currency).toFixed(2)}
                     </span>
                   </div>
+                  {globalDiscount > 0 && (
+                    <div className="flex justify-between text-amber-600 font-medium">
+                      <span>{activePromo?.title || "Réduction globale"}</span>
+                      <span>
+                        - {getCurrencySymbol(currency)} {convertPrice(globalDiscount, currency).toFixed(2)}
+                      </span>
+                    </div>
+                  )}
                   {selectedRate && (
                     <div className="flex justify-between items-center">
                       <span>{t("checkout.shipping")}</span>
@@ -693,8 +724,9 @@ export default function Checkout() {
                   <div className="flex justify-between items-center font-bold text-lg border-t pt-2">
                     <span>{t("checkout.total")}</span>
                     <span data-testid="total-amount">
-                      {getCurrencySymbol(currency)} {convertPrice(
-                        subtotal + (selectedRate ? parseFloat(selectedRate.amount) : 0),
+                      {getCurrencySymbol(currency)}{" "}
+                      {convertPrice(
+                        subtotal - globalDiscount + (selectedRate ? parseFloat(selectedRate.amount) : 0),
                         currency
                       ).toFixed(2)}
                     </span>

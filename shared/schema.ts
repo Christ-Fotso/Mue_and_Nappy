@@ -100,6 +100,18 @@ export const discountCodes = pgTable("discount_codes", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const globalPromotions = pgTable("global_promotions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  bannerText: text("banner_text").notNull(),
+  type: text("type").notNull(), // "PERCENTAGE" or "FIXED"
+  value: decimal("value", { precision: 10, scale: 2 }).notNull(),
+  applicableTo: text("applicable_to").notNull().default("ALL"), // "ALL" or "BRAND"
+  applicableBrandId: varchar("applicable_brand_id").references(() => brands.id),
+  isActive: boolean("is_active").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -264,6 +276,11 @@ export const insertDiscountCodeSchema = createInsertSchema(discountCodes).omit({
   currentUses: true,
 });
 
+export const insertGlobalPromotionSchema = createInsertSchema(globalPromotions).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertOrderSchema = createInsertSchema(orders).omit({
   id: true,
   createdAt: true,
@@ -314,6 +331,8 @@ export type Product = typeof products.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type DiscountCode = typeof discountCodes.$inferSelect;
 export type InsertDiscountCode = z.infer<typeof insertDiscountCodeSchema>;
+export type GlobalPromotion = typeof globalPromotions.$inferSelect;
+export type InsertGlobalPromotion = z.infer<typeof insertGlobalPromotionSchema>;
 export type Order = typeof orders.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type OrderItem = typeof orderItems.$inferSelect;

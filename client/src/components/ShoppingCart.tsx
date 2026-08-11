@@ -56,7 +56,34 @@ export default function ShoppingCart({
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const discount = 0;
+
+  let discount = 0;
+  const { activePromo } = useCart();
+  
+  if (activePromo) {
+    let eligibleSubtotal = 0;
+    
+    if (activePromo.applicableTo === "ALL") {
+      eligibleSubtotal = subtotal;
+    } else if (activePromo.applicableTo === "BRAND") {
+      // Si on a brandId sur le produit dans le futur, on pourrait filtrer
+      // Pour l'instant on va appliquer la promo si le brandId matche
+      eligibleSubtotal = items.reduce(
+        (sum, item) => item.brandId === activePromo.applicableBrandId ? sum + item.price * item.quantity : sum,
+        0
+      );
+    }
+
+    if (eligibleSubtotal > 0) {
+      if (activePromo.type === "PERCENTAGE") {
+        discount = eligibleSubtotal * (activePromo.value / 100);
+      } else if (activePromo.type === "FIXED") {
+        // Appliquer max le montant de la promo (sans dépasser le sous-total éligible)
+        discount = Math.min(Number(activePromo.value), eligibleSubtotal);
+      }
+    }
+  }
+
   const total = subtotal - discount;
 
   const handleCheckout = () => {
@@ -193,8 +220,8 @@ export default function ShoppingCart({
                 <span data-testid="text-subtotal">CHF {subtotal.toFixed(2)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-primary">
-                  <span>{t("cart.discount")}</span>
+                <div className="flex justify-between text-amber-600 font-medium pb-2">
+                  <span>{activePromo ? "Réduction globale" : t("cart.discount")}</span>
                   <span data-testid="text-discount">-CHF {discount.toFixed(2)}</span>
                 </div>
               )}

@@ -33,6 +33,9 @@ import NotFound from "@/pages/not-found";
 import Testimonials from "@/pages/Testimonials";
 import TestimonialSubmit from "@/pages/TestimonialSubmit";
 import LeaveReview from "@/pages/LeaveReview";
+import { ProtectedRoute } from "./lib/protectedRoute";
+import Navbar from "@/components/Navbar";
+import PromoBanner from "@/components/PromoBanner";
 
 function GlobalCart() {
   const { cartItems, cartOpen, setCartOpen, updateQuantity, removeItem } = useCart();
@@ -54,6 +57,8 @@ function GlobalCart() {
 function Router() {
   return (
     <>
+      <PromoBanner />
+      <Navbar />
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/products" component={Products} />

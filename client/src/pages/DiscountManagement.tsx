@@ -8,6 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AdminPromotions from "@/components/admin/AdminPromotions";
 import {
   Card,
   CardContent,
@@ -216,205 +218,254 @@ export default function DiscountManagement() {
                             placeholder="PROMO2024"
                             {...field}
                             onChange={(e) => field.onChange(e.target.value.toUpperCase())}
-                            data-testid="input-code"
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          Le code sera automatiquement converti en majuscules
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="type"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Type de Réduction</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger data-testid="select-type">
-                              <SelectValue placeholder="Sélectionner le type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="PERCENTAGE">Pourcentage (%)</SelectItem>
-                            <SelectItem value="FIXED">Montant Fixe (CHF)</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="value"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Valeur</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            placeholder="10"
-                            {...field}
-                            data-testid="input-value"
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          {form.watch("type") === "PERCENTAGE"
-                            ? "Pourcentage de réduction (ex: 10 pour 10%)"
-                            : "Montant en CHF (ex: 5.00 pour 5 CHF)"}
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="isSingleUse"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-md border p-4">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-base">Usage Unique</FormLabel>
-                          <FormDescription>
-                            Le code ne pourra être utilisé qu'une seule fois
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            data-testid="switch-single-use"
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="isActive"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-md border p-4">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-base">Actif</FormLabel>
-                          <FormDescription>
-                            Le code peut être utilisé immédiatement
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            data-testid="switch-is-active"
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-
-                  <Button
-                    type="submit"
-                    disabled={createDiscount.isPending || updateDiscount.isPending}
-                    data-testid="button-create-discount"
-                  >
-                    {createDiscount.isPending || updateDiscount.isPending
-                      ? "Enregistrement..."
-                      : editingDiscount
-                        ? "Modifier le Code"
-                        : "Créer le Code"}
-                  </Button>
-                  {editingDiscount && (
-                    <Button type="button" variant="outline" onClick={handleCancelEdit}>
-                      Annuler
-                    </Button>
-                  )}
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        )}
-
-        <div className="space-y-4">
-          <h2 className="text-2xl font-semibold">Codes Actifs</h2>
-          {isLoading ? (
-            <p className="text-muted-foreground">Chargement...</p>
-          ) : discounts.length === 0 ? (
-            <Card>
-              <CardContent className="py-8">
-                <p className="text-center text-muted-foreground">
-                  Aucun code promo créé. Cliquez sur "Nouveau Code" pour commencer.
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {discounts.map((discount) => (
-                <Card key={discount.id} data-testid={`card-discount-${discount.id}`}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <CardTitle className="text-xl">{discount.code}</CardTitle>
-                        <CardDescription className="mt-2">
-                          {discount.type === "PERCENTAGE"
-                            ? `${discount.value}% de réduction`
-                            : `${discount.value} CHF de réduction`}
-                        </CardDescription>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => handleEdit(discount)}
-                          data-testid={`button-edit-${discount.id}`}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => deleteDiscount.mutate(discount.id)}
-                          disabled={deleteDiscount.isPending}
-                          data-testid={`button-delete-${discount.id}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap gap-2">
-                        {discount.isActive ? (
-                          <Badge variant="default">Actif</Badge>
-                        ) : (
-                          <Badge variant="secondary">Inactif</Badge>
-                        )}
-                        {discount.isSingleUse && (
-                          <Badge variant="outline">Usage unique</Badge>
-                        )}
-                        {discount.usedBy && (
-                          <Badge variant="destructive">Utilisé</Badge>
-                        )}
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        Créé le {new Date(discount.createdAt).toLocaleDateString("fr-FR")}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+        <div>
+          <h1 className="text-3xl font-bold">Promotions & Codes</h1>
+          <p className="text-muted-foreground mt-2">
+            Gérez vos promotions globales et vos codes de réduction.
+          </p>
         </div>
+
+        <Tabs defaultValue="global" className="w-full">
+          <TabsList className="mb-4">
+            <TabsTrigger value="global">Promotions Globales</TabsTrigger>
+            <TabsTrigger value="codes">Codes Promo</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="global">
+            <AdminPromotions />
+          </TabsContent>
+
+          <TabsContent value="codes" className="space-y-6">
+            <div className="flex justify-end">
+              <Button onClick={() => setShowForm(!showForm)}>
+                <Plus className="w-4 h-4 mr-2" />
+                Nouveau code promo
+              </Button>
+            </div>
+
+            {showForm && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Créer un code promo</CardTitle>
+                  <CardDescription>
+                    Créez un nouveau code promotionnel pour vos clients.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...form}>
+                    <form
+                      onSubmit={form.handleSubmit((data) =>
+                        createDiscount.mutate(data)
+                      )}
+                      className="space-y-4"
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="code"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Code promo</FormLabel>
+                              <FormControl>
+                                <Input placeholder="EX: MUE2026" {...field} />
+                              </FormControl>
+                              <FormDescription>Le code que le client devra saisir.</FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="type"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Type de réduction</FormLabel>
+                              <Select
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                              >
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Sélectionner le type" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="PERCENTAGE">
+                                    Pourcentage (%)
+                                  </SelectItem>
+                                  <SelectItem value="FIXED">
+                                    Montant fixe (CHF)
+                                  </SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="value"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Valeur</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  placeholder="Ex: 10 pour 10%"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="isSingleUse"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                              <div className="space-y-0.5">
+                                <FormLabel className="text-base">
+                                  Usage unique
+                                </FormLabel>
+                                <FormDescription>
+                                  Le code ne pourra être utilisé qu'une seule fois
+                                </FormDescription>
+                              </div>
+                              <FormControl>
+                                <Switch
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="isActive"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                              <div className="space-y-0.5">
+                                <FormLabel className="text-base">Actif</FormLabel>
+                                <FormDescription>
+                                  Le code peut être utilisé immédiatement
+                                </FormDescription>
+                              </div>
+                              <FormControl>
+                                <Switch
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          type="button"
+                          onClick={() => setShowForm(false)}
+                        >
+                          Annuler
+                        </Button>
+                        <Button
+                          type="submit"
+                          disabled={createDiscount.isPending}
+                        >
+                          {createDiscount.isPending
+                            ? "Création..."
+                            : "Créer le code"}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            )}
+
+            {discounts?.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground border rounded-lg border-dashed">
+                Aucun code promo existant.
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {discounts?.map((discount: DiscountCode) => (
+                  <Card
+                    key={discount.id}
+                    className={!discount.isActive ? "opacity-60" : ""}
+                  >
+                    <CardHeader className="pb-2">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <CardTitle className="text-xl">
+                            {discount.code}
+                          </CardTitle>
+                          <CardDescription>
+                            {discount.type === "PERCENTAGE"
+                              ? `-${discount.value}%`
+                              : `-${discount.value} CHF`}
+                          </CardDescription>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => toggleDiscount.mutate(discount)}
+                            disabled={toggleDiscount.isPending}
+                            title={
+                              discount.isActive
+                                ? "Désactiver le code"
+                                : "Activer le code"
+                            }
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => deleteDiscount.mutate(discount.id)}
+                            disabled={deleteDiscount.isPending}
+                            data-testid={`button-delete-${discount.id}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap gap-2">
+                          {discount.isActive ? (
+                            <Badge variant="default">Actif</Badge>
+                          ) : (
+                            <Badge variant="secondary">Inactif</Badge>
+                          )}
+                          {discount.isSingleUse && (
+                            <Badge variant="outline">Usage unique</Badge>
+                          )}
+                          {discount.usedBy && (
+                            <Badge variant="destructive">Utilisé</Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Créé le {new Date(discount.createdAt).toLocaleDateString("fr-FR")}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     </AdminLayout>
   );
