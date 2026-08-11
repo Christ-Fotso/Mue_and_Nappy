@@ -10,6 +10,8 @@ import ShoppingCart from "@/components/ShoppingCart";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Home from "@/pages/Home";
 import Products from "@/pages/Products";
+import SoinsCorporels from "@/pages/SoinsCorporels";
+import SoinsCapillaires from "@/pages/SoinsCapillaires";
 import ProductPage from "@/pages/ProductPage";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
@@ -55,6 +57,8 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/products" component={Products} />
+        <Route path="/soins-corporels" component={SoinsCorporels} />
+        <Route path="/soins-capillaires" component={SoinsCapillaires} />
         <Route path="/product/:id" component={ProductPage} />
         <Route path="/laisser-un-avis" component={LeaveReview} />
         <Route path="/login" component={Login} />

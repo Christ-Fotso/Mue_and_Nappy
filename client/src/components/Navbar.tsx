@@ -57,8 +57,8 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/products", label: t("nav.products") },
-    { href: "/products?brand=Müe", label: "Soins Corporels" },
-    { href: "/products?brand=NAPPY", label: "Soins Capillaires" },
+    { href: "/soins-corporels", label: "Soins Corporels" },
+    { href: "/soins-capillaires", label: "Soins Capillaires" },
     { href: "/about",    label: t("nav.about") },
     { href: "/support",  label: t("nav.support") },
   ];

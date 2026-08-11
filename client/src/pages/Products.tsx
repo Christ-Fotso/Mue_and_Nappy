@@ -16,14 +16,20 @@ interface ProductWithReviews extends Product {
   brandName: string | null;
 }
 
-export default function Products() {
+interface ProductsProps {
+  forcedBrand?: string;
+}
+
+export default function Products({ forcedBrand }: ProductsProps = {}) {
   const [searchQuery, setSearchQuery] = useState("");
   const [location, setLocation] = useLocation();
   const { t, language } = useLanguage();
   const { addToCart } = useCart();
 
-  // Reactive: extract brand from URL every render (location change triggers re-render)
-  const brandFilter = new URLSearchParams(location.split("?")[1] || "").get("brand");
+  // If a brand is forced via props (dedicated page), use it.
+  // Otherwise read from URL query param (generic /products page).
+  const urlBrand = new URLSearchParams(location.split("?")[1] || "").get("brand");
+  const brandFilter = forcedBrand ?? urlBrand;
 
   const { data: products, isLoading } = useQuery<ProductWithReviews[]>({
     queryKey: ["/api/products"],
