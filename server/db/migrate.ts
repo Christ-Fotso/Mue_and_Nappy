@@ -34,6 +34,25 @@ export async function runMigrations() {
       )
     `);
 
+    // === HERO IMAGES TABLE ===
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS hero_images (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        image_url TEXT NOT NULL,
+        title VARCHAR,
+        section TEXT NOT NULL DEFAULT 'HERO',
+        order_index INTEGER NOT NULL DEFAULT 0,
+        is_active BOOLEAN NOT NULL DEFAULT true,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      )
+    `);
+
+    try {
+      await db.execute(sql`ALTER TABLE hero_images ADD COLUMN IF NOT EXISTS section TEXT NOT NULL DEFAULT 'HERO'`);
+    } catch (e) {
+      console.log("Ignored alter table errors for hero_images");
+    }
+
     // === BRANDS TABLE ===
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS brands (

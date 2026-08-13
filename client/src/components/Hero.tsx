@@ -69,7 +69,7 @@ export default function Hero({
     queryKey: ["/api/hero-images"],
   });
 
-  const activeImages = heroImages.filter(img => img.isActive);
+  const activeImages = heroImages.filter(img => img.isActive && (img.section || "HERO") === "HERO");
 
   useEffect(() => {
     if (activeImages.length <= 1) return;

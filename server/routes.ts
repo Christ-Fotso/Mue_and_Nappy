@@ -291,6 +291,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const [newImage] = await db.insert(heroImages).values({
         imageUrl,
         title: req.body.title || null,
+        section: req.body.section || 'HERO',
         isActive: req.body.isActive === 'true' || req.body.isActive === true,
         orderIndex: parseInt(req.body.orderIndex) || 0
       }).returning();

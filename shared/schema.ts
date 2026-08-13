@@ -33,6 +33,7 @@ export const heroImages = pgTable("hero_images", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   imageUrl: text("image_url").notNull(),
   title: varchar("title"),
+  section: text("section").notNull().default("HERO"), // "HERO" or "STORY"
   orderIndex: integer("order_index").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),

@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 import SearchDialog from "@/components/SearchDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCart } from "@/contexts/CartContext";
-import type { Product } from "@shared/schema";
+import type { Product, HeroImage } from "@shared/schema";
 import { Leaf, Droplets, Sparkles, Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -75,13 +75,25 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [storyImageIndex, setStoryImageIndex] = useState(0);
   const { data: recentReviews = [] } = useQuery<any[]>({ queryKey: ["/api/reviews/recent"] });
+  const { data: heroImages = [] } = useQuery<HeroImage[]>({ queryKey: ["/api/hero-images"] });
   const { language, t } = useLanguage();
   const { addToCart } = useCart();
 
   const { data: products = [], isLoading } = useQuery<ProductWithReviews[]>({
     queryKey: ["/api/products"],
   });
+
+  const activeStoryImages = heroImages.filter(img => img.isActive && img.section === "STORY");
+
+  useEffect(() => {
+    if (activeStoryImages.length <= 1) return;
+    const interval = setInterval(() => {
+      setStoryImageIndex((prev) => (prev + 1) % activeStoryImages.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [activeStoryImages.length]);
 
   useScrollReveal([products.length]);
 
@@ -277,15 +289,29 @@ export default function Home() {
               {/* Image */}
               <div className="section-reveal-left relative order-2 md:order-1">
                 <div
-                  className="aspect-[4/5] rounded-2xl overflow-hidden img-hover-zoom"
+                  className="aspect-[4/5] rounded-2xl overflow-hidden img-hover-zoom relative"
                   style={{ background: "linear-gradient(135deg, hsl(38 30% 88%), hsl(157 18% 82%))" }}
                 >
-                  <img
-                    src="/hero_split_ambiance.png"
-                    alt="Notre histoire — Müe & Nappy"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
+                  {activeStoryImages.length > 0 ? (
+                    activeStoryImages.map((img, index) => (
+                      <img
+                        key={img.id}
+                        src={img.imageUrl}
+                        alt={img.title || "Notre histoire — Müe & Nappy"}
+                        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+                          index === storyImageIndex ? "opacity-100" : "opacity-0"
+                        }`}
+                        loading={index === 0 ? "lazy" : undefined}
+                      />
+                    ))
+                  ) : (
+                    <img
+                      src="/hero_split_ambiance.png"
+                      alt="Notre histoire — Müe & Nappy"
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  )}
                 </div>
                 {/* Accent card */}
                 <div className="absolute -bottom-5 -right-5 bg-card border border-border rounded-xl p-5 hidden md:block shadow-md">
