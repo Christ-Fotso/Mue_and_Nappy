@@ -341,47 +341,55 @@ export default function Home() {
               <div className="divider-gold" />
             </div>
 
-            <div className="max-w-2xl mx-auto">
-              <div className="section-reveal relative bg-white/5 border border-white/10 rounded-2xl p-8 md:p-12">
-                {/* Stars */}
-                <div className="flex items-center gap-1 mb-6 justify-center">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      className={`w-4 h-4 ${
-                        star <= (recentReviews[testimonialIndex]?.rating || 5)
-                          ? "fill-primary text-primary"
-                          : "fill-white/20 text-white/20"
-                      }`}
-                    />
-                  ))}
-                </div>
+            <div className="max-w-6xl mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {(recentReviews.length > 3 
+                  ? [0, 1, 2].map(offset => recentReviews[(testimonialIndex + offset) % recentReviews.length])
+                  : recentReviews
+                ).map((review, idx) => (
+                  <div key={idx} className="section-reveal relative bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 flex flex-col h-full">
+                    {/* Stars */}
+                    <div className="flex items-center gap-1 mb-6 justify-center">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          className={`w-4 h-4 ${
+                            star <= (review?.rating || 5)
+                              ? "fill-primary text-primary"
+                              : "fill-white/20 text-white/20"
+                          }`}
+                        />
+                      ))}
+                    </div>
 
-                <blockquote className="font-serif text-lg md:text-2xl font-light text-white/90 leading-relaxed text-center mb-8 italic">
-                  "{recentReviews[testimonialIndex]?.comment || ""}"
-                </blockquote>
+                    <blockquote className="font-serif text-base md:text-lg font-light text-white/90 leading-relaxed text-center mb-8 italic flex-1 flex items-center justify-center">
+                      "{review?.comment || ""}"
+                    </blockquote>
 
-                <div className="flex justify-center mb-6">
-                  <span className="text-[11px] tracking-widest uppercase text-primary border border-primary/30 px-3 py-1 rounded-full">
-                    {recentReviews[testimonialIndex]?.productTitleFr || ""}
-                  </span>
-                </div>
+                    <div className="flex justify-center mb-6">
+                      <span className="text-[10px] md:text-[11px] tracking-widest uppercase text-primary border border-primary/30 px-3 py-1 rounded-full text-center">
+                        {review?.productTitleFr || ""}
+                      </span>
+                    </div>
 
-                <div className="text-center">
-                  <p className="font-semibold text-white text-sm">
-                    {recentReviews[testimonialIndex]?.pseudonym || recentReviews[testimonialIndex]?.userName || "Client Anonyme"}
-                  </p>
-                  <p className="text-white/50 text-xs mt-0.5">
-                    Client(e) Vérifié(e)
-                  </p>
-                </div>
+                    <div className="text-center mt-auto">
+                      <p className="font-semibold text-white text-sm">
+                        {review?.pseudonym || review?.userName || "Client Anonyme"}
+                      </p>
+                      <p className="text-white/50 text-xs mt-0.5">
+                        Client(e) Vérifié(e)
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
 
-                {/* Navigation */}
-                <div className="flex items-center justify-center gap-3 mt-8">
+              {recentReviews.length > 3 && (
+                <div className="flex items-center justify-center gap-3 mt-10">
                   <button
                     onClick={prevTestimonial}
                     className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:border-primary hover:text-primary transition-colors"
-                    aria-label="Témoignage précédent"
+                    aria-label="Témoignages précédents"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -402,12 +410,12 @@ export default function Home() {
                   <button
                     onClick={nextTestimonial}
                     className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:border-primary hover:text-primary transition-colors"
-                    aria-label="Témoignage suivant"
+                    aria-label="Témoignages suivants"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
-              </div>
+              )}
 
               <div className="text-center mt-8">
                 <p className="text-white/50 text-xs mb-4">
