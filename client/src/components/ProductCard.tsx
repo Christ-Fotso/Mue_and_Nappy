@@ -140,19 +140,24 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
           {product.ratingCount > 0 && (
             <>
               <div className="flex items-center gap-0.5">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    className={`w-3 h-3 ${
-                      star <= Math.round(product.ratingAverage)
-                        ? "fill-primary text-primary"
-                        : "fill-muted text-muted"
-                    }`}
-                  />
-                ))}
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const ratingAvg = Number(product.ratingAverage) || 0;
+                  const fillPercentage = Math.max(0, Math.min(100, (ratingAvg - (star - 1)) * 100));
+                  return (
+                    <div key={star} className="relative w-3 h-3">
+                      <Star className="absolute inset-0 w-3 h-3 text-muted-foreground/30 fill-muted" />
+                      <div 
+                        className="absolute inset-y-0 left-0 overflow-hidden" 
+                        style={{ width: `${fillPercentage}%` }}
+                      >
+                        <Star className="w-3 h-3 text-primary fill-primary" />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
               <span className="text-[11px] text-muted-foreground">
-                {product.ratingAverage.toFixed(1)} ({product.ratingCount})
+                {Number(product.ratingAverage).toFixed(1)} ({product.ratingCount})
               </span>
             </>
           )}
