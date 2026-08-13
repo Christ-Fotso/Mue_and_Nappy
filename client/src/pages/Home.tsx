@@ -366,12 +366,12 @@ export default function Home() {
             </div>
 
             <div className="max-w-6xl mx-auto">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="flex flex-wrap justify-center gap-6 items-stretch">
                 {(recentReviews.length > 3 
                   ? [0, 1, 2].map(offset => recentReviews[(testimonialIndex + offset) % recentReviews.length])
                   : recentReviews
                 ).map((review, idx) => (
-                  <div key={idx} className="section-reveal relative bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 flex flex-col h-full">
+                  <div key={idx} className="w-full md:w-[calc(33.333%-1rem)] max-w-md section-reveal relative bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 flex flex-col">
                     {/* Stars */}
                     <div className="flex items-center gap-1 mb-6 justify-center">
                       {[1, 2, 3, 4, 5].map((star) => (
