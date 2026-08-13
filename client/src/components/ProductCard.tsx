@@ -6,8 +6,8 @@ import type { Product } from "@shared/schema";
 
 interface ProductCardProps {
   product: Product & {
-    ratingAverage: number;
-    ratingCount: number;
+    averageRating: number | string;
+    reviewCount: number;
     brandName: string | null;
   };
   onAddToCart?: () => void;
@@ -137,11 +137,11 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
           className="flex items-center gap-1.5 mb-2 min-h-[16px]"
           data-testid={`text-product-rating-${product.id}`}
         >
-          {product.ratingCount > 0 && (
+          {product.reviewCount > 0 && (
             <>
               <div className="flex items-center gap-0.5">
                 {[1, 2, 3, 4, 5].map((star) => {
-                  const ratingAvg = Number(product.ratingAverage) || 0;
+                  const ratingAvg = Number(product.averageRating) || 0;
                   const fillPercentage = Math.max(0, Math.min(100, (ratingAvg - (star - 1)) * 100));
                   return (
                     <div key={star} className="relative w-3 h-3">
@@ -157,7 +157,7 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
                 })}
               </div>
               <span className="text-[11px] text-muted-foreground">
-                {Number(product.ratingAverage).toFixed(1)} ({product.ratingCount})
+                {Number(product.averageRating).toFixed(1)} ({product.reviewCount})
               </span>
             </>
           )}

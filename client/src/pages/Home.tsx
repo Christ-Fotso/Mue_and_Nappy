@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
 interface ProductWithReviews extends Product {
-  ratingAverage: number;
-  ratingCount: number;
+  averageRating: number | string;
+  reviewCount: number;
   brandName: string | null;
 }
 

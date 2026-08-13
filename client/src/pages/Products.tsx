@@ -11,8 +11,8 @@ import ProductCard from "@/components/ProductCard";
 import Footer from "@/components/Footer";
 
 interface ProductWithReviews extends Product {
-  ratingAverage: number;
-  ratingCount: number;
+  averageRating: number | string;
+  reviewCount: number;
   brandName: string | null;
 }
 
