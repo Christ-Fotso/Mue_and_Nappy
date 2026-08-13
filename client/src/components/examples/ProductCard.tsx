@@ -30,8 +30,7 @@ export default function ProductCardExample() {
           orderCount: 0,
           createdAt: new Date(),
           ratingAverage: 0,
-          ratingCount: 0,
-          brandName: null
+          ratingCount: 0
         }}
         onAddToCart={() => console.log(`Product added to cart`)}
         onClick={() => console.log(`Product clicked`)}

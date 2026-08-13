@@ -141,6 +141,19 @@ export default function DiscountManagement() {
     },
   });
 
+  const toggleDiscount = useMutation({
+    mutationFn: async (discount: DiscountCode) => {
+      await apiRequest("PUT", `/api/discount/${discount.id}`, {
+        ...discount,
+        isActive: !discount.isActive,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/discount"] });
+      toast({ title: "Statut du code modifié" });
+    },
+  });
+
   const onSubmit = (data: CreateDiscountForm) => {
     if (editingDiscount) {
       updateDiscount.mutate({ id: editingDiscount.id, data });

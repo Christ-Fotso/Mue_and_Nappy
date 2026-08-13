@@ -33,7 +33,6 @@ import NotFound from "@/pages/not-found";
 import Testimonials from "@/pages/Testimonials";
 import TestimonialSubmit from "@/pages/TestimonialSubmit";
 import LeaveReview from "@/pages/LeaveReview";
-import { ProtectedRoute } from "./lib/protectedRoute";
 import Navbar from "@/components/Navbar";
 import PromoBanner from "@/components/PromoBanner";
 
@@ -61,7 +60,9 @@ function Router() {
       <Navbar />
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/products" component={Products} />
+        <Route path="/products">
+          <Products />
+        </Route>
         <Route path="/soins-corporels" component={SoinsCorporels} />
         <Route path="/soins-capillaires" component={SoinsCapillaires} />
         <Route path="/product/:id" component={ProductPage} />

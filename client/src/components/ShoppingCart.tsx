@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
 import { useToast } from "@/hooks/use-toast";
 
 interface CartItem {
@@ -24,6 +25,7 @@ interface CartItem {
   price: number;
   quantity: number;
   image: string;
+  brandId?: string;
 }
 
 interface ShoppingCartProps {

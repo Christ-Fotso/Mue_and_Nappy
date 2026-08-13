@@ -30,11 +30,11 @@ export default function AdminPromotions() {
   const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
 
-  const { data: promotions, isLoading } = useQuery({
+  const { data: promotions = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/admin/promotions"],
   });
 
-  const { data: brands } = useQuery({
+  const { data: brands = [] } = useQuery<any[]>({
     queryKey: ["/api/brands"],
   });
 
