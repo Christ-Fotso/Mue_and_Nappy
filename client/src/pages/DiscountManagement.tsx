@@ -180,44 +180,6 @@ export default function DiscountManagement() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Gestion des Codes Promo</h1>
-            <p className="text-muted-foreground mt-2">
-              Créez et gérez les codes de réduction pour vos clients
-            </p>
-          </div>
-          <Button
-            onClick={() => setShowForm(!showForm)}
-            data-testid="button-toggle-form"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            {showForm ? "Annuler" : "Nouveau Code"}
-          </Button>
-        </div>
-
-        {showForm && (
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>{editingDiscount ? "Modifier le code promo" : "Créer un nouveau code promo"}</CardTitle>
-              <CardDescription>
-                Les codes peuvent être à usage unique ou réutilisables
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="code"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Code Promo</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="PROMO2024"
-                            {...field}
-                            onChange={(e) => field.onChange(e.target.value.toUpperCase())}
         <div>
           <h1 className="text-3xl font-bold">Promotions & Codes</h1>
           <p className="text-muted-foreground mt-2">
@@ -237,16 +199,22 @@ export default function DiscountManagement() {
 
           <TabsContent value="codes" className="space-y-6">
             <div className="flex justify-end">
-              <Button onClick={() => setShowForm(!showForm)}>
+              <Button onClick={() => {
+                setShowForm(!showForm);
+                if (!showForm) {
+                  setEditingDiscount(null);
+                  form.reset();
+                }
+              }}>
                 <Plus className="w-4 h-4 mr-2" />
-                Nouveau code promo
+                {showForm ? "Annuler" : "Nouveau code promo"}
               </Button>
             </div>
 
             {showForm && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Créer un code promo</CardTitle>
+                  <CardTitle>{editingDiscount ? "Modifier le code promo" : "Créer un nouveau code promo"}</CardTitle>
                   <CardDescription>
                     Créez un nouveau code promotionnel pour vos clients.
                   </CardDescription>
