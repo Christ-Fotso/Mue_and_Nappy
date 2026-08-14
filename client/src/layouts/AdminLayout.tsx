@@ -12,7 +12,8 @@ import {
     X,
     ShoppingCart,
     MessageSquarePlus,
-    ImagePlus
+    ImagePlus,
+    FileText
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -21,6 +22,7 @@ interface AdminLayoutProps {
 
 const menuItems = [
     { icon: LayoutDashboard, label: "Tableau de bord", href: "/admin" },
+    { icon: FileText, label: "Textes du site", href: "/admin/texts" },
     { icon: ImagePlus, label: "Images Hero", href: "/admin/hero-images" },
     { icon: Package, label: "Produits", href: "/admin/products" },
     { icon: ShoppingCart, label: "Commandes", href: "/admin/orders" },

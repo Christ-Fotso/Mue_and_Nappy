@@ -220,6 +220,17 @@ export async function runMigrations() {
       )
     `);
 
+    // === SITE TEXTS TABLE ===
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS site_texts (
+        key TEXT PRIMARY KEY,
+        fr TEXT,
+        en TEXT,
+        de TEXT,
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      )
+    `);
+
     console.log("✅ Toutes les tables sont prêtes.");
 
     // === AUTO-SEED: Create default admin if no users exist ===

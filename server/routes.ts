@@ -4,6 +4,7 @@ import multer from "multer";
 import path from "path";
 import Stripe from "stripe";
 import fs from "fs";
+import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { AuthService } from "./services/auth.service";
 import { ProductService } from "./services/product.service";
@@ -18,7 +19,7 @@ import { OrderRepository } from "./repositories/order.repository";
 import { SettingsRepository } from "./repositories/settings.repository";
 import { ReviewRepository } from "./repositories/review.repository";
 import { authenticate, optionalAuthenticate, requireAdmin, type AuthRequest } from "./middleware/auth.middleware";
-import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertGlobalPromotionSchema, insertSiteSettingsSchema, insertReviewSchema, insertShippingAddressSchema, users, heroImages, insertHeroImageSchema, globalPromotions } from "@shared/schema";
+import { insertUserSchema, insertProductSchema, insertDiscountCodeSchema, insertGlobalPromotionSchema, insertSiteSettingsSchema, insertReviewSchema, insertShippingAddressSchema, users, heroImages, insertHeroImageSchema, globalPromotions, siteTexts } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { AdminService } from "./services/admin.service";
@@ -1088,6 +1089,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const review = await reviewRepo.findByUserAndProduct(req.user!.userId, req.params.productId);
       res.json({ hasReview: !!review, review });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // --- Site Texts (CMS Multilingue) ---
+  app.get("/api/site-texts", async (req, res) => {
+    try {
+      const texts = await db.select().from(siteTexts);
+      const map: Record<string, { fr?: string; en?: string; de?: string }> = {};
+      for (const item of texts) {
+        map[item.key] = {
+          fr: item.fr || undefined,
+          en: item.en || undefined,
+          de: item.de || undefined,
+        };
+      }
+      res.json(map);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/admin/site-texts", authenticate, requireAdmin, async (req: AuthRequest, res) => {
+    try {
+      const { items } = req.body;
+      const toUpsert = Array.isArray(items) ? items : [req.body];
+      
+      for (const item of toUpsert) {
+        if (!item.key) continue;
+        await db
+          .insert(siteTexts)
+          .values({
+            key: item.key,
+            fr: item.fr ?? null,
+            en: item.en ?? null,
+            de: item.de ?? null,
+            updatedAt: new Date(),
+          })
+          .onConflictDoUpdate({
+            target: siteTexts.key,
+            set: {
+              fr: item.fr ?? null,
+              en: item.en ?? null,
+              de: item.de ?? null,
+              updatedAt: new Date(),
+            },
+          });
+      }
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // --- Admin Master Login ---
+  app.post("/api/auth/admin-login", async (req, res) => {
+    try {
+      const { password } = req.body;
+      const ADMIN_SECRET = process.env.ADMIN_SECRET || "mue-nappy-admin-2026";
+      const JWT_SECRET = process.env.JWT_SECRET || "8f4a3e2b9c7d6e5f8a4b3c2d1e9f0a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b";
+      if (password === ADMIN_SECRET) {
+        const token = jwt.sign({ userId: "admin_master", role: "ADMIN" }, JWT_SECRET, { expiresIn: "7d" });
+        res.json({ token, user: { role: "ADMIN", name: "Administrateur" } });
+      } else {
+        res.status(401).json({ error: "Mot de passe incorrect" });
+      }
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

@@ -175,6 +175,14 @@ export const siteSettings = pgTable("site_settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const siteTexts = pgTable("site_texts", {
+  key: text("key").primaryKey(),
+  fr: text("fr"),
+  en: text("en"),
+  de: text("de"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   orders: many(orders),
@@ -354,3 +362,9 @@ export const insertHeroImageSchema = createInsertSchema(heroImages).omit({
 
 export type HeroImage = typeof heroImages.$inferSelect;
 export type InsertHeroImage = z.infer<typeof insertHeroImageSchema>;
+
+export const insertSiteTextSchema = createInsertSchema(siteTexts).omit({
+  updatedAt: true,
+});
+export type SiteText = typeof siteTexts.$inferSelect;
+export type InsertSiteText = z.infer<typeof insertSiteTextSchema>;

@@ -11,7 +11,8 @@ import {
   Users,
   MessageSquarePlus,
   Link as LinkIcon,
-  Copy
+  Copy,
+  FileText
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -22,6 +23,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 
 const dashboardCards = [
+  {
+    title: "Textes du site",
+    description: "Modifier les textes (FR, EN, DE)",
+    icon: FileText,
+    href: "/admin/texts",
+    color: "text-amber-600"
+  },
   {
     title: "Produits",
     description: "Gérer les produits",

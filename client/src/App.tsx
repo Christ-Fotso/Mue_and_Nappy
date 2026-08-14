@@ -25,6 +25,8 @@ import AdminBrands from "@/pages/AdminBrands";
 import AdminProducts from "@/pages/AdminProducts";
 import AdminHeroImages from "@/pages/AdminHeroImages";
 import AdminOrders from "@/pages/AdminOrders";
+import AdminSiteTexts from "@/pages/AdminSiteTexts";
+import AdminLogin from "@/pages/AdminLogin";
 import DiscountManagement from "@/pages/DiscountManagement";
 import Checkout from "@/pages/Checkout";
 import CheckoutSuccess from "@/pages/CheckoutSuccess";
@@ -77,11 +79,13 @@ function Router() {
             <AdminDashboard />
           </ErrorBoundary>
         </Route>
+        <Route path="/admin/texts" component={AdminSiteTexts} />
         <Route path="/admin/products" component={AdminProducts} />
         <Route path="/admin/hero-images" component={AdminHeroImages} />
         <Route path="/admin/orders" component={AdminOrders} />
         <Route path="/admin/discounts" component={DiscountManagement} />
         <Route path="/admin/brands" component={AdminBrands} />
+        <Route path="/admin-login" component={AdminLogin} />
         <Route path="/checkout" component={Checkout} />
         <Route path="/checkout-success" component={CheckoutSuccess} />
         <Route path="/my-orders" component={MyOrders} />

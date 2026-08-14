@@ -6,6 +6,8 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  customTexts: Record<string, { fr?: string; en?: string; de?: string }>;
+  reloadTexts: () => Promise<void>;
 }
 
 const translations = {
@@ -874,6 +876,19 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("fr");
   const [isInitialized, setIsInitialized] = useState(false);
+  const [customTexts, setCustomTexts] = useState<Record<string, { fr?: string; en?: string; de?: string }>>({});
+
+  const reloadTexts = async () => {
+    try {
+      const response = await fetch("/api/site-texts");
+      if (response.ok) {
+        const data = await response.json();
+        setCustomTexts(data);
+      }
+    } catch (e) {
+      console.warn("Failed to fetch custom site texts:", e);
+    }
+  };
 
   useEffect(() => {
     const initializeLanguage = async () => {
@@ -899,6 +914,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     };
 
     initializeLanguage();
+    reloadTexts();
   }, []);
 
   useEffect(() => {
@@ -913,11 +929,15 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   const t = (key: string): string => {
+    const custom = customTexts[key]?.[language];
+    if (custom && custom.trim() !== "") {
+      return custom;
+    }
     return (translations[language] as any)[key] || key;
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, customTexts, reloadTexts }}>
       {children}
     </LanguageContext.Provider>
   );
