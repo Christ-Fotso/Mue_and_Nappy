@@ -86,160 +86,156 @@ export default function Navbar() {
         }`}
       >
         {/* ── Desktop Layout ──────────────────────────────── */}
-        <div className="hidden md:flex flex-col">
-          {/* Top row: Logo centered */}
-          <div className="flex items-center justify-between px-6 lg:px-8 pt-4 pb-2">
-            {/* Left: Nav links */}
-            <nav className="flex items-center gap-0">
-              {navLinks.map((link) => (
+        <div className="hidden md:flex items-center justify-between px-6 lg:px-10 h-20">
+          {/* Left: Brand Logo */}
+          <Link href="/">
+            <div className="flex flex-col cursor-pointer group" data-testid="link-home">
+              <p className="text-[10px] tracking-[0.35em] uppercase text-stone-500 font-medium mb-0.5 group-hover:text-primary transition-colors">
+                Müe &amp; Nappy
+              </p>
+              <h1 className="font-serif text-2xl lg:text-3xl font-semibold tracking-wide leading-none text-zinc-900">
+                Beauty Shop
+              </h1>
+              <div className="h-0.5 w-12 bg-primary/60 rounded-full mt-1 group-hover:w-full transition-all duration-300" />
+            </div>
+          </Link>
+
+          {/* Center: Nav links with high contrast and clarity */}
+          <nav className="flex items-center gap-1 lg:gap-2">
+            {navLinks.map((link) => {
+              const isActive = location === link.href;
+              return (
                 <Link key={link.href} href={link.href}>
                   <span
-                    className={`relative text-sm font-light tracking-wide px-4 py-2 transition-colors cursor-pointer hover:text-primary inline-block ${
-                      location === link.href
-                        ? "text-primary"
-                        : "text-foreground/65"
+                    className={`relative text-sm font-semibold tracking-wide px-3.5 py-2 rounded-md transition-all duration-200 cursor-pointer inline-block ${
+                      isActive
+                        ? "text-primary font-bold bg-primary/10 shadow-2xs"
+                        : "text-zinc-900 hover:text-primary hover:bg-stone-100"
                     }`}
                   >
                     {link.label}
-                    {/* Underline accent for active link */}
-                    {location === link.href && (
-                      <span className="absolute bottom-0 left-4 right-4 h-[1.5px] bg-primary rounded-full" />
+                    {isActive && (
+                      <span className="absolute bottom-1 left-3.5 right-3.5 h-[2px] bg-primary rounded-full" />
                     )}
                   </span>
                 </Link>
-              ))}
-            </nav>
+              );
+            })}
+          </nav>
 
-            {/* Center: Brand Logo */}
-            <Link href="/">
-              <div className="text-center cursor-pointer" data-testid="link-home">
-                <p className="text-[9px] tracking-[0.45em] uppercase text-muted-foreground font-light mb-1">
-                  Müe &amp; Nappy
-                </p>
-                <h1 className="font-serif text-3xl lg:text-4xl font-medium tracking-wide leading-none text-foreground">
-                  Beauty Shop
-                </h1>
-                <div className="h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent mt-1" />
-              </div>
-            </Link>
+          {/* Right: Language + User + Cart */}
+          <div className="flex items-center gap-2">
+            {/* Language selector */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 text-xs font-semibold text-zinc-800 border-stone-300 hover:border-primary hover:text-primary"
+                  data-testid="button-language"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  {language.toUpperCase()}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="bg-background/95 backdrop-blur-lg border-primary/20 shadow-lg font-medium">
+                {languages.map((lang) => (
+                  <DropdownMenuItem
+                    key={lang.code}
+                    onClick={() => setLanguage(lang.code as "fr" | "de" | "en")}
+                    data-testid={`button-lang-${lang.code}`}
+                    className={language === lang.code ? "text-primary font-bold bg-primary/10" : "font-medium"}
+                  >
+                    {lang.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-            {/* Right: Language + User + Cart */}
-            <div className="flex items-center gap-2">
-              {/* Language selector */}
+            {/* Cart */}
+            {user && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative w-9 h-9 text-zinc-900 hover:text-primary hover:bg-stone-100"
+                onClick={() => setCartOpen(true)}
+                data-testid="button-cart"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                {totalItems > 0 && (
+                  <Badge
+                    variant="destructive"
+                    className="absolute -top-1 -right-1 h-4 min-w-4 flex items-center justify-center rounded-full px-1 text-[10px] leading-none"
+                    data-testid="badge-cart-count"
+                  >
+                    {totalItems}
+                  </Badge>
+                )}
+              </Button>
+            )}
+
+            {/* User menu */}
+            {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="gap-1.5 text-xs text-muted-foreground"
-                    data-testid="button-language"
+                    size="icon"
+                    className="w-9 h-9 text-zinc-900 hover:text-primary hover:bg-stone-100"
+                    data-testid="button-user-menu"
                   >
-                    <Globe className="w-3.5 h-3.5" />
-                    {language.toUpperCase()}
+                    <User className="w-4 h-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-background/95 backdrop-blur-lg border-primary/20 shadow-lg font-bold">
-                  {languages.map((lang) => (
-                    <DropdownMenuItem
-                      key={lang.code}
-                      onClick={() => setLanguage(lang.code as "fr" | "de" | "en")}
-                      data-testid={`button-lang-${lang.code}`}
-                      className={language === lang.code ? "text-primary font-medium" : ""}
-                    >
-                      {lang.label}
+                <DropdownMenuContent align="end" className="w-48">
+                  <div className="px-2 py-1.5 text-sm">
+                    <p className="font-semibold text-zinc-900" data-testid="text-user-name">{user.name}</p>
+                    <p className="text-xs text-muted-foreground" data-testid="text-user-email">{user.email}</p>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setLocation("/my-orders")} data-testid="link-my-orders">
+                    <Package className="mr-2 w-4 h-4" />
+                    {t("myOrders.title")}
+                  </DropdownMenuItem>
+                  {isAdmin && (
+                    <DropdownMenuItem onClick={() => setLocation("/admin")} data-testid="link-admin">
+                      <Shield className="mr-2 w-4 h-4" />
+                      {t("nav.admin")}
                     </DropdownMenuItem>
-                  ))}
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => { logout(); setLocation("/"); }}
+                    data-testid="button-logout"
+                    className="text-destructive focus:text-destructive font-medium"
+                  >
+                    <LogOut className="mr-2 w-4 h-4" />
+                    {t("nav.logout")}
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-
-              {/* Cart */}
-              {user && (
+            ) : (
+              <Link href="/login">
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  className="relative w-8 h-8"
-                  onClick={() => setCartOpen(true)}
-                  data-testid="button-cart"
+                  variant="outline"
+                  size="sm"
+                  className="text-xs font-semibold h-8 border-primary/60 text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                  data-testid="link-login"
                 >
-                  <ShoppingCart className="w-4 h-4" />
-                  {totalItems > 0 && (
-                    <Badge
-                      variant="destructive"
-                      className="absolute -top-1 -right-1 h-4 min-w-4 flex items-center justify-center rounded-full px-1 text-[10px] leading-none"
-                      data-testid="badge-cart-count"
-                    >
-                      {totalItems}
-                    </Badge>
-                  )}
+                  {t("nav.login")}
                 </Button>
-              )}
-
-              {/* User menu */}
-              {user ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="w-8 h-8"
-                      data-testid="button-user-menu"
-                    >
-                      <User className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
-                    <div className="px-2 py-1.5 text-sm">
-                      <p className="font-medium" data-testid="text-user-name">{user.name}</p>
-                      <p className="text-xs text-muted-foreground" data-testid="text-user-email">{user.email}</p>
-                    </div>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => setLocation("/my-orders")} data-testid="link-my-orders">
-                      <Package className="mr-2 w-4 h-4" />
-                      {t("myOrders.title")}
-                    </DropdownMenuItem>
-                    {isAdmin && (
-                      <DropdownMenuItem onClick={() => setLocation("/admin")} data-testid="link-admin">
-                        <Shield className="mr-2 w-4 h-4" />
-                        {t("nav.admin")}
-                      </DropdownMenuItem>
-                    )}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => { logout(); setLocation("/"); }}
-                      data-testid="button-logout"
-                      className="text-destructive focus:text-destructive"
-                    >
-                      <LogOut className="mr-2 w-4 h-4" />
-                      {t("nav.logout")}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : (
-                <Link href="/login">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs h-8 border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
-                    data-testid="link-login"
-                  >
-                    {t("nav.login")}
-                  </Button>
-                </Link>
-              )}
-            </div>
+              </Link>
+            )}
           </div>
-
-          {/* Thin gold separator line */}
-          <div className="h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent mx-8" />
         </div>
 
         {/* ── Mobile Layout ────────────────────────────────── */}
-        <div className="flex md:hidden items-center justify-between px-4 h-14">
+        <div className="flex md:hidden items-center justify-between px-4 h-14 border-b border-stone-200/50">
           {/* Left: Hamburger */}
           <Button
             variant="ghost"
             size="icon"
-            className="w-9 h-9"
+            className="w-9 h-9 text-zinc-900"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Menu"
             data-testid="button-mobile-menu"
@@ -250,7 +246,7 @@ export default function Navbar() {
           {/* Center: Logo */}
           <Link href="/">
             <div className="text-center cursor-pointer" data-testid="link-home-mobile">
-              <h1 className="font-serif text-xl font-medium tracking-wide leading-none">
+              <h1 className="font-serif text-xl font-bold tracking-wide leading-none text-zinc-900">
                 Müe &amp; Nappy
               </h1>
             </div>
@@ -262,7 +258,7 @@ export default function Navbar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative w-9 h-9"
+                className="relative w-9 h-9 text-zinc-900"
                 onClick={() => setCartOpen(true)}
                 data-testid="button-cart-mobile"
               >
@@ -279,7 +275,7 @@ export default function Navbar() {
             )}
             {!user && (
               <Link href="/login">
-                <Button variant="ghost" size="icon" className="w-9 h-9" data-testid="link-login-mobile">
+                <Button variant="ghost" size="icon" className="w-9 h-9 text-zinc-900" data-testid="link-login-mobile">
                   <User className="w-4 h-4" />
                 </Button>
               </Link>
@@ -287,7 +283,7 @@ export default function Navbar() {
             {user && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="w-9 h-9">
+                  <Button variant="ghost" size="icon" className="w-9 h-9 text-zinc-900">
                     <User className="w-4 h-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -333,57 +329,55 @@ export default function Navbar() {
             onClick={() => setMobileOpen(false)}
           />
 
-          {/* Slide-in panel */}
+          {/* Slide-in panel with compact fitted width and snug layout */}
           <div
-            className={`absolute left-0 top-0 w-72 h-[calc(100vh-3.5rem)] bg-[#FAF8F5] dark:bg-zinc-900 border-r border-stone-200 dark:border-zinc-800 shadow-2xl transition-transform duration-300 ease-out flex flex-col justify-between p-4 ${
+            className={`absolute left-0 top-0 w-56 max-w-[78vw] bg-[#FAF8F5] dark:bg-zinc-900 border-r border-b border-stone-300/80 dark:border-zinc-800 shadow-2xl rounded-br-xl transition-transform duration-300 ease-out flex flex-col p-3.5 ${
               mobileOpen ? "translate-x-0" : "-translate-x-full"
             }`}
           >
-            <div className="flex flex-col">
-              {/* Brand header in drawer */}
-              <div className="pb-3 mb-2 border-b border-stone-200/80 dark:border-zinc-800">
-                <p className="text-[10px] tracking-[0.25em] uppercase text-stone-500 font-semibold mb-0.5">
-                  MÜE &amp; NAPPY
-                </p>
-                <p className="font-serif text-lg font-medium text-zinc-900 dark:text-zinc-100 leading-tight">
-                  Menu de navigation
-                </p>
-              </div>
-
-              {/* Nav links */}
-              <nav className="flex flex-col gap-1">
-                {navLinks.map((link) => {
-                  const isActive = location === link.href;
-                  return (
-                    <Link key={link.href} href={link.href}>
-                      <span
-                        className={`flex items-center px-3 py-2 rounded-md text-sm font-semibold tracking-wide transition-colors cursor-pointer ${
-                          isActive
-                            ? "text-primary bg-primary/10 border-l-2 border-primary"
-                            : "text-zinc-900 dark:text-zinc-100 hover:text-primary hover:bg-stone-100 dark:hover:bg-zinc-800"
-                        }`}
-                      >
-                        {link.label}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </nav>
+            {/* Header in drawer */}
+            <div className="pb-2 mb-2 border-b border-stone-200 dark:border-zinc-800">
+              <p className="text-[9px] tracking-[0.25em] uppercase text-stone-500 font-semibold mb-0.5">
+                MÜE &amp; NAPPY
+              </p>
+              <p className="font-serif text-base font-semibold text-zinc-900 dark:text-zinc-100 leading-tight">
+                Menu
+              </p>
             </div>
 
+            {/* Nav links */}
+            <nav className="flex flex-col gap-0.5">
+              {navLinks.map((link) => {
+                const isActive = location === link.href;
+                return (
+                  <Link key={link.href} href={link.href}>
+                    <span
+                      className={`flex items-center px-2.5 py-1.5 rounded text-sm font-semibold tracking-wide transition-colors cursor-pointer ${
+                        isActive
+                          ? "text-primary bg-primary/10 border-l-2 border-primary font-bold"
+                          : "text-zinc-900 dark:text-zinc-100 hover:text-primary hover:bg-stone-100 dark:hover:bg-zinc-800"
+                      }`}
+                    >
+                      {link.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </nav>
+
             {/* Language selector mobile */}
-            <div className="border-t border-stone-200/80 dark:border-zinc-800 pt-3 mt-2">
-              <p className="text-[11px] font-semibold tracking-wider uppercase text-stone-600 dark:text-stone-400 mb-2">
+            <div className="border-t border-stone-200 dark:border-zinc-800 pt-2.5 mt-2.5">
+              <p className="text-[10px] font-bold tracking-wider uppercase text-stone-600 dark:text-stone-400 mb-1.5">
                 Langue
               </p>
-              <div className="flex gap-2">
+              <div className="flex gap-1.5">
                 {languages.map((lang) => (
                   <button
                     key={lang.code}
                     onClick={() => setLanguage(lang.code as "fr" | "de" | "en")}
-                    className={`text-xs font-semibold px-3 py-1.5 rounded border transition-all ${
+                    className={`text-[11px] font-bold px-2.5 py-1 rounded border transition-all ${
                       language === lang.code
-                        ? "border-primary text-primary bg-primary/10 shadow-xs"
+                        ? "border-primary text-primary bg-primary/10 shadow-2xs"
                         : "border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-primary/50"
                     }`}
                   >

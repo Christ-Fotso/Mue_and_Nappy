@@ -279,3 +279,21 @@ export async function runMigrations() {
     throw error;
   }
 }
+
+export async function runMigrationsWithRetry(maxRetries = 12, delayMs = 2500) {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      console.log(`📦 Connexion et migrations base de données (tentative ${attempt}/${maxRetries})...`);
+      await runMigrations();
+      console.log("✅ Migrations de la base de données terminées avec succès.");
+      return;
+    } catch (error: any) {
+      console.warn(`⚠️ Tentative ${attempt}/${maxRetries} échouée (${error.message || error}). Nouvelle tentative dans ${delayMs / 1000}s...`);
+      if (attempt === maxRetries) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+

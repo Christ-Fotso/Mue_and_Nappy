@@ -21,7 +21,7 @@ if (!fs.existsSync(uploadsDir)) {
 
 async function start() {
   const express = (await import("express")).default;
-  const { runMigrations } = await import("./db/migrate");
+  const { runMigrationsWithRetry } = await import("./db/migrate");
   const { registerRoutes } = await import("./routes");
   const { serveStatic, log } = await import("./static");
   const {
@@ -97,8 +97,8 @@ async function start() {
       next();
   });
 
-  // === RUN DATABASE MIGRATIONS BEFORE STARTING ===
-  await runMigrations();
+  // === RUN DATABASE MIGRATIONS BEFORE STARTING (WITH RETRY) ===
+  await runMigrationsWithRetry();
 
   const server = await registerRoutes(app);
 
