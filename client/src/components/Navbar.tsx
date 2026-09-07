@@ -323,66 +323,73 @@ export default function Navbar() {
 
         {/* ── Mobile Drawer ────────────────────────────────── */}
         <div
-          className={`md:hidden fixed inset-0 top-14 z-40 transition-all duration-300 ${
+          className={`md:hidden fixed inset-0 top-14 z-50 transition-all duration-300 ${
             mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
           }`}
         >
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-foreground/30 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileOpen(false)}
           />
 
           {/* Slide-in panel */}
           <div
-            className={`absolute left-0 top-0 w-72 h-full bg-background shadow-xl transition-transform duration-300 ease-out ${
+            className={`absolute left-0 top-0 w-72 h-[calc(100vh-3.5rem)] bg-[#FAF8F5] dark:bg-zinc-900 border-r border-stone-200 dark:border-zinc-800 shadow-2xl transition-transform duration-300 ease-out flex flex-col justify-between p-4 ${
               mobileOpen ? "translate-x-0" : "-translate-x-full"
             }`}
           >
-            <div className="flex flex-col h-full p-6">
-              {/* Brand name in drawer */}
-              <div className="mb-8">
-                <p className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-0.5">
-                  Müe &amp; Nappy
+            <div className="flex flex-col">
+              {/* Brand header in drawer */}
+              <div className="pb-3 mb-2 border-b border-stone-200/80 dark:border-zinc-800">
+                <p className="text-[10px] tracking-[0.25em] uppercase text-stone-500 font-semibold mb-0.5">
+                  MÜE &amp; NAPPY
                 </p>
-                <div className="divider-gold mt-2" style={{ margin: 0 }} />
+                <p className="font-serif text-lg font-medium text-zinc-900 dark:text-zinc-100 leading-tight">
+                  Menu de navigation
+                </p>
               </div>
 
               {/* Nav links */}
-              <nav className="flex flex-col gap-1 flex-1">
-                {navLinks.map((link) => (
-                  <Link key={link.href} href={link.href}>
-                    <span
-                      className={`flex items-center px-3 py-3 rounded-md text-base font-light tracking-wide transition-colors cursor-pointer ${
-                        location === link.href
-                          ? "text-primary bg-primary/8"
-                          : "text-foreground hover:text-primary hover:bg-muted"
-                      }`}
-                    >
-                      {link.label}
-                    </span>
-                  </Link>
-                ))}
+              <nav className="flex flex-col gap-1">
+                {navLinks.map((link) => {
+                  const isActive = location === link.href;
+                  return (
+                    <Link key={link.href} href={link.href}>
+                      <span
+                        className={`flex items-center px-3 py-2 rounded-md text-sm font-semibold tracking-wide transition-colors cursor-pointer ${
+                          isActive
+                            ? "text-primary bg-primary/10 border-l-2 border-primary"
+                            : "text-zinc-900 dark:text-zinc-100 hover:text-primary hover:bg-stone-100 dark:hover:bg-zinc-800"
+                        }`}
+                      >
+                        {link.label}
+                      </span>
+                    </Link>
+                  );
+                })}
               </nav>
+            </div>
 
-              {/* Language selector mobile */}
-              <div className="border-t border-border pt-4 mt-4">
-                <p className="text-xs tracking-widest uppercase text-muted-foreground mb-3">Langue</p>
-                <div className="flex gap-2">
-                  {languages.map((lang) => (
-                    <button
-                      key={lang.code}
-                      onClick={() => setLanguage(lang.code as "fr" | "de" | "en")}
-                      className={`text-xs px-3 py-1.5 rounded border transition-colors ${
-                        language === lang.code
-                          ? "border-primary text-primary bg-primary/8"
-                          : "border-border text-muted-foreground hover:border-primary/50"
-                      }`}
-                    >
-                      {lang.code.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
+            {/* Language selector mobile */}
+            <div className="border-t border-stone-200/80 dark:border-zinc-800 pt-3 mt-2">
+              <p className="text-[11px] font-semibold tracking-wider uppercase text-stone-600 dark:text-stone-400 mb-2">
+                Langue
+              </p>
+              <div className="flex gap-2">
+                {languages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => setLanguage(lang.code as "fr" | "de" | "en")}
+                    className={`text-xs font-semibold px-3 py-1.5 rounded border transition-all ${
+                      language === lang.code
+                        ? "border-primary text-primary bg-primary/10 shadow-xs"
+                        : "border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-primary/50"
+                    }`}
+                  >
+                    {lang.code.toUpperCase()}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
