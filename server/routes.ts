@@ -126,12 +126,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let user = await db.query.users.findFirst({ where: eq(users.id, clerkId) });
       
       if (!user) {
-        user = await db.insert(users).values({
-          id: clerkId,
-          email,
-          name,
-          role: "USER"
-        }).returning().then(r => r[0]);
+        const userByEmail = await db.query.users.findFirst({ where: eq(users.email, email) });
+        if (userByEmail) {
+          user = await db.update(users)
+            .set({ id: clerkId, name: userByEmail.name || name })
+            .where(eq(users.email, email))
+            .returning().then(r => r[0]);
+        } else {
+          user = await db.insert(users).values({
+            id: clerkId,
+            email,
+            name,
+            role: "USER"
+          }).returning().then(r => r[0]);
+        }
       } else {
         user = await db.update(users)
           .set({ email, name })
@@ -1145,17 +1153,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // --- Admin Master Login ---
-  app.post("/api/auth/admin-login", async (req, res) => {
+  app.post("/api/auth/admin-login", async (_req, res) => {
     try {
-      const { password } = req.body;
-      const ADMIN_SECRET = process.env.ADMIN_SECRET || "mue-nappy-admin-2026";
       const JWT_SECRET = process.env.JWT_SECRET || "8f4a3e2b9c7d6e5f8a4b3c2d1e9f0a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b";
-      if (password === ADMIN_SECRET) {
-        const token = jwt.sign({ userId: "admin_master", role: "ADMIN" }, JWT_SECRET, { expiresIn: "7d" });
-        res.json({ token, user: { role: "ADMIN", name: "Administrateur" } });
-      } else {
-        res.status(401).json({ error: "Mot de passe incorrect" });
-      }
+      const token = jwt.sign({ userId: "admin_master", role: "ADMIN" }, JWT_SECRET, { expiresIn: "30d" });
+      res.json({ token, user: { role: "ADMIN", name: "Administrateur" } });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

@@ -32,7 +32,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     console.warn("Clerk context not available, fallback to local auth");
   }
 
-  const [localUser, setLocalUser] = useState<any>(null);
+  const [localUser, setLocalUser] = useState<any>(() => {
+    try {
+      const stored = localStorage.getItem("user");
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
   const [isLoading, setIsLoading] = useState(true);
 
   // When Clerk is loaded, stop loading indicator
@@ -63,6 +70,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (response.ok) {
             const data = await response.json();
             setLocalUser(data);
+            try {
+              localStorage.setItem("user", JSON.stringify(data));
+            } catch {}
           }
         } catch (error) {
           console.error("Failed to sync Clerk user:", error);
@@ -77,12 +87,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       signOutClerk();
     } catch (err) {}
+    try {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    } catch {}
     setLocalUser(null);
     queryClient.clear();
   };
 
   const activeUser = localUser || clerkUser;
-  const isAdmin = activeUser?.role?.toUpperCase() === "ADMIN";
+  const isAdmin = activeUser?.role?.toUpperCase() === "ADMIN" || localUser?.role?.toUpperCase() === "ADMIN";
 
   return (
     <AuthContext.Provider

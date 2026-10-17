@@ -1,12 +1,10 @@
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Lock, Loader2 } from "lucide-react";
+import { ShieldCheck, Loader2 } from "lucide-react";
 
 export default function AdminLogin() {
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +17,7 @@ export default function AdminLogin() {
       const res = await fetch("/api/auth/admin-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({}),
       });
 
       if (res.ok) {
@@ -29,7 +27,7 @@ export default function AdminLogin() {
         window.location.href = "/admin";
       } else {
         const err = await res.json();
-        setError(err.error || "Mot de passe incorrect");
+        setError(err.error || "Erreur de connexion");
       }
     } catch (err) {
       setError("Erreur de connexion");
@@ -45,27 +43,17 @@ export default function AdminLogin() {
         <Card className="w-full max-w-md shadow-md border-border">
           <CardHeader className="text-center space-y-2">
             <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-2">
-              <Lock className="w-6 h-6" />
+              <ShieldCheck className="w-6 h-6" />
             </div>
             <CardTitle className="text-2xl font-bold tracking-tight">Accès Administrateur</CardTitle>
-            <CardDescription>Veuillez entrer la clé d'accès sécurisée pour gérer la boutique.</CardDescription>
+            <CardDescription>Accédez directement au tableau de bord pour gérer les produits, commandes et textes.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Input
-                  type="password"
-                  placeholder="Clé secrète d'administration"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full"
-                  required
-                />
-              </div>
               {error && <div className="text-sm text-destructive text-center font-medium">{error}</div>}
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" className="w-full h-11 text-xs tracking-widest uppercase font-semibold bg-primary hover:bg-primary/90" disabled={loading}>
                 {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                Accéder au panneau
+                Accéder au panneau d'administration
               </Button>
             </form>
           </CardContent>
@@ -74,3 +62,4 @@ export default function AdminLogin() {
     </div>
   );
 }
+

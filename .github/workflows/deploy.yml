@@ -38,6 +38,7 @@ jobs:
           host: ${{ secrets.VPS_IP }}
           username: ${{ secrets.SERVER_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 10m
           script: |
             mkdir -p ~/muenappy
             cd ~/muenappy
@@ -94,5 +95,6 @@ jobs:
             export DOCKERHUB_USERNAME=${{ secrets.DOCKERHUB_USERNAME }}
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
             docker compose pull
-            docker compose up -d
-            docker image prune -f
+            docker compose up -d --remove-orphans
+            docker image prune -f || true
+            exit 0
