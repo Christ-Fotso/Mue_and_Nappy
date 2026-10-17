@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSignIn, useUser, useClerk } from "@clerk/clerk-react";
-import { Lock, Mail, ArrowRight, Loader2, KeyRound } from "lucide-react";
+import { Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 
 // Google icon SVG
 function GoogleIcon() {
@@ -33,10 +33,6 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Pour la validation d'un code OTP/facteur de sécurité
-  const [pendingVerification, setPendingVerification] = useState(false);
-  const [code, setCode] = useState("");
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password || !isLoaded) return;
@@ -49,69 +45,17 @@ export default function Login() {
         password,
       });
 
-      if (result.status === "complete") {
+      if (result.status === "complete" && result.createdSessionId) {
         await setActive({ session: result.createdSessionId });
         setLocation("/");
-      } else if (result.status === "needs_first_factor" || result.status === "needs_second_factor") {
-        // Préparer la vérification par code email si requis
-        const firstFactor = result.supportedFirstFactors?.find(
-          (f: any) => f.strategy === "email_code"
-        );
-        const secondFactor = result.supportedSecondFactors?.find(
-          (f: any) => f.strategy === "email_code"
-        );
-
-        if (firstFactor) {
-          await signIn.prepareFirstFactor({
-            strategy: "email_code",
-            emailAddressId: (firstFactor as any).emailAddressId,
-          });
-        } else if (secondFactor) {
-          await signIn.prepareSecondFactor({
-            strategy: "email_code",
-          });
-        }
-
-        setPendingVerification(true);
+      } else if (result.createdSessionId) {
+        await setActive({ session: result.createdSessionId });
+        setLocation("/");
       } else {
-        console.error("Clerk signIn status:", result.status);
-        setError("Une vérification supplémentaire est requise par email.");
+        setError("Email ou mot de passe incorrect.");
       }
     } catch (err: any) {
       setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err?.message || "Email ou mot de passe incorrect.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isLoaded || !code) return;
-    setLoading(true);
-    setError("");
-
-    try {
-      let completeSignIn;
-      if (signIn.status === "needs_first_factor") {
-        completeSignIn = await signIn.attemptFirstFactor({
-          strategy: "email_code",
-          code,
-        });
-      } else if (signIn.status === "needs_second_factor") {
-        completeSignIn = await signIn.attemptSecondFactor({
-          strategy: "email_code",
-          code,
-        });
-      }
-
-      if (completeSignIn?.status === "complete") {
-        await setActive({ session: completeSignIn.createdSessionId });
-        setLocation("/");
-      } else {
-        setError("Vérification non finalisée. Veuillez vérifier le code.");
-      }
-    } catch (err: any) {
-      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err?.message || "Code de vérification incorrect.");
     } finally {
       setLoading(false);
     }
@@ -178,7 +122,7 @@ export default function Login() {
                 </Button>
               </div>
             </div>
-          ) : !pendingVerification ? (
+          ) : (
             <>
               {/* Bouton Google */}
               <Button
@@ -200,7 +144,7 @@ export default function Login() {
                 <div className="flex-grow border-t border-border" />
               </div>
 
-              {/* Formulaire Email / Mot de passe */}
+              {/* Formulaire Email / Mot de passe direct sans code */}
               <form onSubmit={handleLogin} className="space-y-4">
                 {error && (
                   <div className="p-3 text-xs text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
@@ -262,8 +206,8 @@ export default function Login() {
                 </Button>
               </form>
 
-              {/* Lien Inscription */}
-              <div className="pt-2 border-t border-border text-center">
+              {/* Lien Inscription & Admin */}
+              <div className="pt-2 border-t border-border text-center space-y-2">
                 <p className="text-xs text-muted-foreground">
                   {t("auth.noAccount")}{" "}
                   <Link href="/register">
@@ -272,65 +216,15 @@ export default function Login() {
                     </span>
                   </Link>
                 </p>
-              </div>
-            </>
-          ) : (
-            /* Formulaire pour valider l'appareil avec le code envoyé */
-            <form onSubmit={handleVerify} className="space-y-4">
-              <div className="text-center space-y-2">
-                <div className="mx-auto w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <KeyRound className="w-5 h-5" />
-                </div>
-                <h2 className="text-lg font-serif font-medium text-foreground">
-                  Autorisation de cet équipement
-                </h2>
-                <p className="text-xs text-muted-foreground font-light">
-                  Un code de confirmation a été envoyé par email.<br />
-                  Veuillez le saisir ci-dessous pour valider la connexion sur cet appareil.
+                <p className="text-[11px] text-muted-foreground">
+                  <Link href="/admin-login">
+                    <span className="text-muted-foreground/70 hover:text-primary transition-colors cursor-pointer">
+                      Accès direct espace administrateur →
+                    </span>
+                  </Link>
                 </p>
               </div>
-
-              {error && (
-                <div className="p-3 text-xs text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
-                  {error}
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <Label htmlFor="verify-code" className="text-xs text-muted-foreground">
-                  Code de sécurité (6 chiffres)
-                </Label>
-                <Input
-                  id="verify-code"
-                  type="text"
-                  required
-                  placeholder="123456"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  className="h-11 text-center text-lg tracking-[0.4em] bg-background font-mono"
-                  maxLength={6}
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full h-11 text-xs tracking-widest uppercase font-light bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-all"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                Valider et connecter cet appareil
-              </Button>
-
-              <div className="text-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => setPendingVerification(false)}
-                  className="text-xs text-muted-foreground hover:text-primary underline"
-                >
-                  Revenir à la connexion
-                </button>
-              </div>
-            </form>
+            </>
           )}
 
         </div>
