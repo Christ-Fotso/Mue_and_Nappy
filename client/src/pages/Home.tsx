@@ -225,7 +225,7 @@ export default function Home() {
               {t("home.bannerTitle")}
             </h2>
             <div className="divider-gold mb-6" />
-            <p className="text-white/60 font-light mb-10 max-w-lg mx-auto text-sm md:text-base leading-relaxed">
+            <p className="text-white/60 font-light mb-10 max-w-lg mx-auto text-sm md:text-base leading-relaxed whitespace-pre-wrap [tab-size:4]">
               {t("home.bannerDesc")}
             </p>
             <Link href="/products">
@@ -272,7 +272,7 @@ export default function Home() {
                     <h3 className="font-serif text-xl md:text-2xl font-semibold mb-3">
                       {value.title}
                     </h3>
-                    <p className="text-muted-foreground font-light text-sm leading-relaxed">
+                    <p className="text-muted-foreground font-light text-sm leading-relaxed whitespace-pre-wrap [tab-size:4]">
                       {value.desc}
                     </p>
                   </div>
@@ -330,8 +330,8 @@ export default function Home() {
                 </h2>
                 <div className="divider-gold mb-6" style={{ margin: 0, marginBottom: "1.5rem" }} />
                 <div className="space-y-4 text-muted-foreground font-light text-sm md:text-base leading-relaxed">
-                  <p>{t("home.ourStoryText1")}</p>
-                  <p>{t("home.ourStoryText2")}</p>
+                  <p className="whitespace-pre-wrap [tab-size:4]">{t("home.ourStoryText1")}</p>
+                  <p className="whitespace-pre-wrap [tab-size:4]">{t("home.ourStoryText2")}</p>
                 </div>
                 <div className="mt-8">
                   <Link href="/about">
@@ -471,7 +471,7 @@ export default function Home() {
               <h2 className="font-serif text-3xl md:text-4xl font-medium mb-4">
                 {t("home.newsletterTitle")}
               </h2>
-              <p className="text-muted-foreground font-light text-sm mb-8 leading-relaxed">
+              <p className="text-muted-foreground font-light text-sm mb-8 leading-relaxed whitespace-pre-wrap [tab-size:4]">
                 {t("home.newsletterDesc")}
               </p>
               <form onSubmit={(e) => e.preventDefault()} className="flex flex-col sm:flex-row gap-3">

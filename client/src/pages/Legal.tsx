@@ -44,27 +44,27 @@ export default function Legal() {
               </CardHeader>
               <CardContent className="prose prose-sm max-w-none">
                 <h3>{t("legal.terms1Title")}</h3>
-                <p>
+                <p className="whitespace-pre-wrap [tab-size:4]">
                   {t("legal.terms1Text")}
                 </p>
 
                 <h3>{t("legal.terms2Title")}</h3>
-                <p>
+                <p className="whitespace-pre-wrap [tab-size:4]">
                   {t("legal.terms2Text")}
                 </p>
 
                 <h3>{t("legal.terms3Title")}</h3>
-                <p>
+                <p className="whitespace-pre-wrap [tab-size:4]">
                   {t("legal.terms3Text")}
                 </p>
 
                 <h3>{t("legal.terms4Title")}</h3>
-                <p>
+                <p className="whitespace-pre-wrap [tab-size:4]">
                   {t("legal.terms4Text")}
                 </p>
 
                 <h3>{t("legal.terms5Title")}</h3>
-                <p>
+                <p className="whitespace-pre-wrap [tab-size:4]">
                   {t("legal.terms5Text")}
                 </p>
               </CardContent>
@@ -76,17 +76,17 @@ export default function Legal() {
               </CardHeader>
               <CardContent className="prose prose-sm max-w-none">
                 <h3>{t("legal.privacy1Title")}</h3>
-                <p>
+                <p className="whitespace-pre-wrap [tab-size:4]">
                   {t("legal.privacy1Text")}
                 </p>
 
                 <h3>{t("legal.privacy2Title")}</h3>
-                <p>
+                <p className="whitespace-pre-wrap [tab-size:4]">
                   {t("legal.privacy2Text")}
                 </p>
 
                 <h3>{t("legal.privacy3Title")}</h3>
-                <p>
+                <p className="whitespace-pre-wrap [tab-size:4]">
                   {t("legal.privacy3Text")}
                 </p>
               </CardContent>

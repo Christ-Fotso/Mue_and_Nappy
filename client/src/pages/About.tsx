@@ -22,7 +22,7 @@ export default function About() {
               <h2 className="text-2xl font-serif font-semibold border-b pb-2">
                 {t("about.mission")}
               </h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
+              <p className="text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap [tab-size:4]">
                 {t("about.missionText")}
               </p>
             </section>
@@ -32,7 +32,7 @@ export default function About() {
               <h2 className="text-2xl font-serif font-semibold border-b pb-2">
                 {t("about.story")}
               </h2>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap [tab-size:4]">
                 {t("about.storyText")}
               </p>
             </section>
@@ -48,7 +48,7 @@ export default function About() {
                     <CardTitle className="text-lg">{t("about.value1")}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground whitespace-pre-wrap [tab-size:4]">
                       {t("about.value1Text")}
                     </p>
                   </CardContent>
@@ -59,7 +59,7 @@ export default function About() {
                     <CardTitle className="text-lg">{t("about.value2")}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground whitespace-pre-wrap [tab-size:4]">
                       {t("about.value2Text")}
                     </p>
                   </CardContent>
@@ -70,7 +70,7 @@ export default function About() {
                     <CardTitle className="text-lg">{t("about.value3")}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground whitespace-pre-wrap [tab-size:4]">
                       {t("about.value3Text")}
                     </p>
                   </CardContent>

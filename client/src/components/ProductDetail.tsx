@@ -83,7 +83,9 @@ export default function ProductDetail({
 
           <div>
             <h2 className="font-semibold mb-2">Description</h2>
-            <p className="text-muted-foreground leading-relaxed">{description}</p>
+            <div className="text-muted-foreground leading-relaxed whitespace-pre-wrap [tab-size:4] font-sans">
+              {description}
+            </div>
           </div>
 
           <Separator />

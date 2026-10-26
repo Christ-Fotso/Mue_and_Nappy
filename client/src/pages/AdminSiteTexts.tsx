@@ -724,13 +724,60 @@ export default function AdminSiteTexts() {
                           </div>
 
                           {item.type === "textarea" ? (
-                            <Textarea
-                              rows={3}
-                              value={currentVal}
-                              onChange={(e) => handleInputChange(item.key, activeLangTab, e.target.value)}
-                              placeholder={`Texte en ${langLabel}...`}
-                              className="bg-card resize-y"
-                            />
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between text-xs text-muted-foreground pb-0.5">
+                                <span className="text-[11px] text-primary/80 font-medium">
+                                  ✓ Retours à la ligne et tabulations conservés
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-6 px-2 text-[10px] text-muted-foreground hover:text-foreground"
+                                    onClick={() => {
+                                      handleInputChange(item.key, activeLangTab, currentVal + "\t");
+                                    }}
+                                  >
+                                    ⇥ Tabulation
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-6 px-2 text-[10px] text-primary hover:text-primary/80"
+                                    onClick={() => {
+                                      const separator = currentVal && !currentVal.endsWith("\n") ? "\n\n" : "";
+                                      handleInputChange(item.key, activeLangTab, currentVal + separator + "Conseils d'utilisation :\n\t• ");
+                                    }}
+                                  >
+                                    + Conseils
+                                  </Button>
+                                </div>
+                              </div>
+                              <Textarea
+                                rows={4}
+                                value={currentVal}
+                                onChange={(e) => handleInputChange(item.key, activeLangTab, e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Tab") {
+                                    e.preventDefault();
+                                    const target = e.currentTarget;
+                                    const start = target.selectionStart;
+                                    const end = target.selectionEnd;
+                                    const val = target.value;
+                                    const tabChar = "\t";
+                                    const nextVal = val.substring(0, start) + tabChar + val.substring(end);
+                                    handleInputChange(item.key, activeLangTab, nextVal);
+                                    setTimeout(() => {
+                                      target.selectionStart = target.selectionEnd = start + tabChar.length;
+                                    }, 0);
+                                  }
+                                }}
+                                placeholder={`Texte en ${langLabel}...`}
+                                className="bg-card resize-y font-sans [tab-size:4]"
+                              />
+                            </div>
                           ) : (
                             <Input
                               type="text"

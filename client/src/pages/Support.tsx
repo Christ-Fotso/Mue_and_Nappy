@@ -107,7 +107,7 @@ export default function Support() {
                 <h3 className="font-semibold mb-2">
                   {t("support.faq1Q")}
                 </h3>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground whitespace-pre-wrap [tab-size:4]">
                   {t("support.faq1A")}
                 </p>
               </div>
@@ -115,7 +115,7 @@ export default function Support() {
                 <h3 className="font-semibold mb-2">
                   {t("support.faq2Q")}
                 </h3>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground whitespace-pre-wrap [tab-size:4]">
                   {t("support.faq2A")}
                 </p>
               </div>
@@ -123,7 +123,7 @@ export default function Support() {
                 <h3 className="font-semibold mb-2">
                   {t("support.faq3Q")}
                 </h3>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground whitespace-pre-wrap [tab-size:4]">
                   {t("support.faq3A")}
                 </p>
               </div>

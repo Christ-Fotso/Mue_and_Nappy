@@ -560,6 +560,39 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
       setFormData((prev) => ({ ...prev, [key]: e.target.value })),
   });
 
+  const handleKeyDownTab = (
+    e: React.KeyboardEvent<HTMLTextAreaElement>,
+    key: "descriptionFr" | "descriptionDe" | "descriptionEn"
+  ) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const target = e.currentTarget;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      const val = target.value;
+      const tabChar = "\t";
+      const nextVal = val.substring(0, start) + tabChar + val.substring(end);
+      setFormData((prev) => ({ ...prev, [key]: nextVal }));
+      setTimeout(() => {
+        target.selectionStart = target.selectionEnd = start + tabChar.length;
+      }, 0);
+    }
+  };
+
+  const insertTextAtEnd = (
+    key: "descriptionFr" | "descriptionDe" | "descriptionEn",
+    textToInsert: string
+  ) => {
+    setFormData((prev) => {
+      const current = (prev[key] as string) || "";
+      const separator = current && !current.endsWith("\n") ? "\n\n" : "";
+      return {
+        ...prev,
+        [key]: current + separator + textToInsert,
+      };
+    });
+  };
+
   return (
     <>
       <DialogHeader>
@@ -669,21 +702,126 @@ function ProductForm({ product, onSuccess }: { product?: Product | null; onSucce
 
         {/* ── Descriptions ────────────────────────────── */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">
-            📄 Description
-          </h3>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              📄 Description du produit
+            </h3>
+            <span className="text-xs text-primary/80 font-medium">
+              ✓ Retours à la ligne et tabulations conservés
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground mb-4">
+            Vous pouvez faire des retours à la ligne (Entrée) et des tabulations (touche Tab) pour aérer la description ou créer une section Conseils d'utilisation.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Français */}
             <div className="space-y-2">
-              <Label htmlFor="descFr">Français <span className="text-destructive">*</span></Label>
-              <Textarea id="descFr" {...field("descriptionFr")} required rows={4} placeholder="Description du produit…" data-testid="input-desc-fr" />
+              <div className="flex items-center justify-between">
+                <Label htmlFor="descFr">Français <span className="text-destructive">*</span></Label>
+                <div className="flex gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground"
+                    onClick={() => insertTextAtEnd("descriptionFr", "\t")}
+                  >
+                    ⇥ Tab
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-1.5 text-[10px] text-primary hover:text-primary/80"
+                    onClick={() => insertTextAtEnd("descriptionFr", "Conseils d'utilisation :\n\t• ")}
+                  >
+                    + Conseils
+                  </Button>
+                </div>
+              </div>
+              <Textarea
+                id="descFr"
+                {...field("descriptionFr")}
+                onKeyDown={(e) => handleKeyDownTab(e, "descriptionFr")}
+                required
+                rows={7}
+                placeholder={"Description du produit…\n\nConseils d'utilisation :\n\t• Appliquer matin et soir"}
+                className="font-sans [tab-size:4] resize-y"
+                data-testid="input-desc-fr"
+              />
             </div>
+
+            {/* Allemand */}
             <div className="space-y-2">
-              <Label htmlFor="descDe">Allemand</Label>
-              <Textarea id="descDe" {...field("descriptionDe")} rows={4} placeholder="Produktbeschreibung…" data-testid="input-desc-de" />
+              <div className="flex items-center justify-between">
+                <Label htmlFor="descDe">Allemand</Label>
+                <div className="flex gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground"
+                    onClick={() => insertTextAtEnd("descriptionDe", "\t")}
+                  >
+                    ⇥ Tab
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-1.5 text-[10px] text-primary hover:text-primary/80"
+                    onClick={() => insertTextAtEnd("descriptionDe", "Anwendungshinweise :\n\t• ")}
+                  >
+                    + Tipps
+                  </Button>
+                </div>
+              </div>
+              <Textarea
+                id="descDe"
+                {...field("descriptionDe")}
+                onKeyDown={(e) => handleKeyDownTab(e, "descriptionDe")}
+                rows={7}
+                placeholder="Produktbeschreibung…"
+                className="font-sans [tab-size:4] resize-y"
+                data-testid="input-desc-de"
+              />
             </div>
+
+            {/* Anglais */}
             <div className="space-y-2">
-              <Label htmlFor="descEn">Anglais</Label>
-              <Textarea id="descEn" {...field("descriptionEn")} rows={4} placeholder="Product description…" data-testid="input-desc-en" />
+              <div className="flex items-center justify-between">
+                <Label htmlFor="descEn">Anglais</Label>
+                <div className="flex gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground"
+                    onClick={() => insertTextAtEnd("descriptionEn", "\t")}
+                  >
+                    ⇥ Tab
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-1.5 text-[10px] text-primary hover:text-primary/80"
+                    onClick={() => insertTextAtEnd("descriptionEn", "How to use :\n\t• ")}
+                  >
+                    + Tips
+                  </Button>
+                </div>
+              </div>
+              <Textarea
+                id="descEn"
+                {...field("descriptionEn")}
+                onKeyDown={(e) => handleKeyDownTab(e, "descriptionEn")}
+                rows={7}
+                placeholder="Product description…"
+                className="font-sans [tab-size:4] resize-y"
+                data-testid="input-desc-en"
+              />
             </div>
           </div>
         </div>

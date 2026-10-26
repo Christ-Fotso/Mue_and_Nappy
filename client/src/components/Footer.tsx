@@ -45,7 +45,7 @@ export default function Footer() {
               <div className="mt-3 h-[1.5px] bg-gradient-to-r from-primary/80 to-transparent" style={{ width: "48px" }} />
             </div>
 
-            <p className="text-muted-foreground text-sm font-light leading-relaxed mb-6">
+            <p className="text-muted-foreground text-sm font-light leading-relaxed mb-6 whitespace-pre-wrap [tab-size:4]">
               {t("footer.tagline")}
             </p>
 

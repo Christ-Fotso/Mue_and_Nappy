@@ -128,7 +128,7 @@ export default function Hero({
 
             {/* Subtitle */}
             <p
-              className="text-muted-foreground font-light mb-10 animate-fade-up leading-relaxed"
+              className="text-muted-foreground font-light mb-10 animate-fade-up leading-relaxed whitespace-pre-wrap [tab-size:4]"
               style={{
                 fontSize: "clamp(0.9rem, 1.5vw, 1.1rem)",
                 maxWidth: "38ch",
